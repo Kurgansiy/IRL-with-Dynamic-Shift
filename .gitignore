@@ -1,0 +1,17 @@
+# Python and experiment outputs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+code/runs/
+# TeX build artifacts (the preprint PDF is tracked)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+.DS_Store
