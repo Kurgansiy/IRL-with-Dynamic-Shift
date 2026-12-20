@@ -165,6 +165,55 @@ python -m unittest discover -s tests -p test_newton.py -v
 python -m unittest discover -s tests -p test_pair.py -v
 ```
 
+## Online reward estimation
+
+[Section 5](../paper/online.tex) learns a reward from one trajectory under
+the known source kernel. The example simulates a trajectory for reproducibility.
+`online_ls` itself accepts a one-pass iterator of integer state-action pairs.
+Run the commands from `code/`.
+
+```bash
+python - <<'PY'
+import numpy as np
+from shift.online import online_ls
+from shift.tabular import Routing
+
+env = Routing()
+expert = env.optimum(env.truth(), 0.)
+stream = iter(env.sample(expert, 8192, np.random.default_rng(42)))
+fit = online_ls(env.kernel(), stream, gamma=env.gamma, temp=env.temp, floor=.01)
+print(fit.count, env.optimum(fit.reward, .1)[0, 1])
+PY
+```
+
+The output shows the number of observations and the probability of action 1
+at state 0 after replanning at shift 0.1. The reward uses the averaged slow
+iterates. Each update costs $O(|S|+|A|)$ with $O(|S||A|)$ working memory
+beyond the source kernel. Training solves no linear system. Use a positive
+`floor` below the smallest expert probability to keep the smoothed logarithm
+exact at the population solution.
+
+The default amplitudes and offset illustrate finite steps. The proof assumes
+a sufficiently small slow-to-fast amplitude ratio and a sufficiently large
+offset $\lceil Kp^{1/a}\rceil$ at moment order $p$. For the quantitative
+coverage bound only, set $p=\lceil\log N\rceil$, $a=3/4$ and
+$b=3/4+\log\log N/\log N$ for sufficiently large $N$. This inference step
+also needs the half-count table and fitted model derivatives.
+
+```bash
+python check_online.py --plot runs/critical.pdf
+python -m unittest discover -s tests -p test_online.py -v
+```
+
+The first command reports $V,\sigma,\beta_D$ for routing, evaluates the
+equality threshold and plots the **limiting** adaptive risk from Section 5.
+To refresh the preprint, use `--plot ../paper/critical.pdf`. The function
+`adaptive_constant(r)` in [online.py](shift/online.py) takes
+$r=c^2|\beta_D|/\sigma$ and returns $|d_*|/\sigma$ and the optimized IRL
+risk divided by $c\sigma$. The tests compare the recursion with explicitly
+averaged iterates, the scalar constants with full matrix calculations, and
+the one-dimensional optimum with a grid search.
+
 ## Reading the comparison
 
 The score is normalized soft regret

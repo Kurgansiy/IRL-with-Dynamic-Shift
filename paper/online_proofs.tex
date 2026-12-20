@@ -1,0 +1,140 @@
+\section{Proofs for online estimation and local efficiency}
+\label[appendix]{app:online}
+
+\subsection{Verification of the Markov TTSA assumptions}
+\label[appendix]{app:online-check}
+
+We work in Euclidean coordinates and use the Euclidean norm inside $L^p$. In this appendix constants can depend on the fixed tabular experiment, the extension of the logarithm, the initialization and step amplitudes. They are uniform for $a,b$ in a fixed compact subinterval of $(1/2,1)$ with $a<b$, even as $b-a$ tends to zero. We write $\theta$ for the expert, and use $q$ and $z$ for the fast and slow variables. For instance one can extend $\log$ by integrating a bounded smooth derivative that agrees with $1/x$ above the floor and vanishes below half the floor.
+
+\paragraph{Mean fields.}
+At $x=(s,i)$ define $M_s$ as the diagonal mask of row $s$ in a policy table, $E_x=e_xe_x^\top$ and $\Lambda=\lambda L$ applied entrywise. We subtract the following fast and slow sample fields, respectively,
+\[
+ {\cal G}(z,q,x)=M_s q-e_x,\qquad
+ {\cal F}(z,q,x)=
+ \binom{E_x(u-\Lambda(q))}{b_x(b_x^\top f+\Lambda(q)_x)} .
+\]
+Here $M_s q$ denotes a flattened table. Write $A=\diag(\mu_\theta)\otimes I_{|\cA|}$, $D_\rho=\diag(\rho_\theta)$,
+$C=\diag(D_\rho,G_\theta)$ in block notation and $B=B_P$. Expectations below are under the invariant pair law. Directly,
+\begin{align}
+ {\cal G}(z,q)&=A(q-\theta),&
+ {\cal F}(z,q)&=\binom{D_\rho(u-\Lambda(q))}
+ {G_\theta f+B^\top D_\rho\Lambda(q)},&
+ {\cal F}(z,\theta)&=C(z-z_*).
+ \label{eq:online-mean}
+\end{align}
+This verifies the hypotheses of the nonlinear Markov TTSA moment and PR decomposition results as follows.
+\begin{enumerate}
+ \item The pair chain is unaffected by the updates. \Cref{ass:experiment} supplies uniform geometric ergodicity under either initial law. No independence between the two oracles is used.
+ \item The inner equilibrium is the constant map $z\mapsto\theta$. The two root monotonicity constants are $\min_s\mu_\theta(s)$ and $\min\{\min_x\rho_\theta(x),\lambda_{\min}(G_\theta)\}$. They have uniform positive lower bounds by \cref{prop:geometry,app:exact-pair} and compactness.
+ \item Every sample field is globally Lipschitz by $\norm{b_x}_2\le1+\gamma$ and bounded $\Lambda'$. The mean Jacobians are Lipschitz by bounded $\Lambda''$. All sample fields are uniformly bounded at equilibrium. In particular, a raw logarithm on arbitrary iterates would not meet the global hypotheses.
+ \item For $k_0$ in \cref{sec:ttsa}, $\eta_0\le1$, $p\eta_0\le c_f K^{-a}$, $\beta_0/\eta_0\le c_s/c_f$, and $k_0^{1-a},k_0^{1-b}$ can be made arbitrarily large. Thus any fixed upper bounds on the initial steps, their ratio and $p\tau^2\eta_0$, and fixed lower bounds on $c_f k_0^{1-a},c_s k_0^{1-b}$, hold by first choosing the amplitude ratio small and then increasing $K$. The ratio decreases thereafter.
+\end{enumerate}
+A Gaussian theorem requiring positive definite limiting covariance would need a separate check. We make that check only for the direction entering the loss. Below we prove the needed TTSA estimates directly, exploiting the constant fast equilibrium. This also specifies which parts hold for nonstationary starts.
+
+\subsection{Moment and bias bounds for the one-pass algorithm}
+\label[appendix]{app:online-moments}
+
+\paragraph{Deterministic weights.}
+For either pair $(s_k,M)=(\eta_k,A)$ or $(\beta_k,C)$ let
+\[
+ K_{j,t}^s=s_j\prod_{i=j+1}^{t-1}(I-s_i M),\quad 0\le j<t,
+ \qquad U^s_{j,t}=\prod_{i=j}^{t-1}(I-s_iM).
+\]
+Empty products are identities. With $\alpha$ the exponent of $s$, there are constants $c,C_1>0$ such that
+\begin{align}
+ \sum_{j<t}\norm{K_{j,t}^s}+\sup_j\sum_{t>j}\norm{K_{j,t}^s}&\le C_1,\nonumber\\
+ \max_{j<t}\norm{K_{j,t}^s}+\sum_{j=1}^{t-1}\norm{K_{j,t}^s-K_{j-1,t}^s}&\le C_1 s_t,\nonumber\\
+ \sum_{j<t}\norm{K_{j,t}^s}(j+k_0)^{-r}
+ &\le C_1(t+k_0)^{-r}\quad(0\le r\le 2).
+ \label{eq:online-kernel}
+\end{align}
+Indeed the spectrum of $M$ lies in a common interval $[m_0,m_1]\subset(0,\infty)$. Choose $k_0$ large enough that $s_0m_1\le1/2$ and $s_{i-1}/s_i\le1+m_0s_i/2$. The scalar bound $s_j\prod_{i=j+1}^{t-1}(1-m_0s_i)$ sums over $j$ to at most $1/m_0$ by telescoping. It increases with $j$ and dominates the matrix norm. In each eigendirection the weights also increase, giving the second line by summing scalar variations. For the forward sum, $s_j/s_t\le \exp((m_0/2)\sum_{i=j+1}^t s_i)$. Thus $\norm{K_{j,t}^s}\le C s_t\exp(-(m_0/2)\sum_{i=j+1}^{t-1}s_i)$, summable by telescoping again. For the last line, terms with $j+k_0\ge(t+k_0)/2$ use the first line. Earlier products contain at least $(t+k_0)/2-1$ factors bounded by $1-m_0 s_t$, so the exponential dominates any fixed power. The same argument gives $\norm{U^s_{0,t}}\lesssim p\eta_t$ for $t\ge k_0$, and for $t\le k_0$ use $p\eta_t\gtrsim1$.
+
+\paragraph{A Markov sum estimate.}
+Let $\Phi$ be a bounded centered matrix function of $X_j$, $v_j$ measurable before observing $X_j$ with respect to $\sigma(X_i:i<j)$, and $K_j$ deterministic. For $t\ge1$, with $v_j^{[p]}=\norm{v_j}_{L^p}$,
+\begin{align}
+ \left\|\sum_{j<t}K_j\Phi(X_j)v_j\right\|_{L^p}
+ \lesssim{}&
+ \left(p\sum_{j<t}\norm{K_j}^2(v_j^{[p]})^2\right)^{1/2}
+ +\norm{K_0}v_0^{[p]}+\norm{K_{t-1}}v_{t-1}^{[p]}\nonumber\\
+ &+\sum_{j=1}^{t-1}\left(\norm{K_j-K_{j-1}}v_j^{[p]}
+          +\norm{K_{j-1}}\norm{v_j-v_{j-1}}_{L^p}\right).
+ \label{eq:online-pois}
+\end{align}
+The constant includes the sup norm of $\Phi$ and the mixing time. For the pair transition $T=T_\theta$, the series $U=\sum_{l\ge0}T^l\Phi$ converges uniformly by \cref{ass:mix}. Write
+$\Phi(X_j)=U(X_{j+1})-TU(X_j)+U(X_j)-U(X_{j+1})$.
+The first difference gives martingale increments after multiplication by $K_j,v_j$. For such increments $D_j$, $\|\sum D_j\|_{L^p}^2\le(p-1)\sum\|D_j\|_{L^p}^2$. Indeed the second derivative of $\|Y+tD\|_{L^p}^2$ is bounded by $2(p-1)\|D\|_{L^p}^2$ by differentiation and H\"older's inequality, with continuity at a zero norm. At a preceding partial sum $Y$ the first derivative at zero vanishes by conditional centering. Integrate twice and iterate. Summation by parts of the second difference proves \eqref{eq:online-pois}.
+
+\paragraph{Linear approximation.}
+Write $e_j=q_j-\theta$, $w_j=z_j-z_*$, and
+\[
+ \xi(x)=e_x-M_s\theta,\qquad
+ \zeta(x)=\binom{0}{-b_x r_\theta(x)},\qquad
+ K_*=\binom{D_\rho}{-B^\top D_\rho}\lambda\diag(1/\theta).
+\]
+Both noise functions are centered, the first even conditionally given $S_j$ and the past. By \eqref{eq:online-mean}, the linear processes started at zero are
+\begin{align}
+ e'_{j+1}&=(I-\eta_j A)e'_j+\eta_j\xi(X_j),\nonumber\\
+ w'_{j+1}&=(I-\beta_j C)w'_j+\beta_j(K_*e'_j+\zeta(X_j)).
+ \label{eq:online-linear}
+\end{align}
+In the exact recursions replace the primed variables on the right by the actual ones and add, inside the respective step sizes,
+\[
+ \Phi_1(X_j)e_j,\qquad
+ \Phi_2(X_j)w_j+\Phi_3(X_j)e_j+R_j,\qquad
+ \norm{R_j}\le C_2\norm{e_j}^2 .
+\]
+The $\Phi_i$ are centered bounded deviations of the negative sample Jacobian blocks from their means. This expansion follows by Taylor's formula, since only the fast input enters nonlinearly. We claim
+\begin{align}
+ \norm{e_t}_{L^p}+\norm{w_t}_{L^p}&\lesssim\sqrt{p\eta_t},&
+ \norm{e_t-e'_t}_{L^p}+\norm{w_t-w'_t}_{L^p}&\lesssim p\eta_t .
+ \label{eq:online-remainder}
+\end{align}
+
+First, $q_t$ stays in the product of simplexes since $\eta_j\le1$. Thus $e_j$ is bounded and its increments are $O(\eta_j)$. Apply \eqref{eq:online-pois} with $K_j=K_{j,t}^{\eta}$ to $\xi$ and $\Phi_1 e_j$. By \eqref{eq:online-kernel}, $\sum\|K_j\|^2\lesssim\eta_t$ and the terms outside the square root are $O(\eta_t)$. Including initialization gives $\norm{e_t}_{L^{2p}}\lesssim\sqrt{p\eta_t}$, using the same argument at $2p$.
+
+Next write $M_t=1+\max_{j\le t}\norm{w_j}_{L^p}$. We have $\norm{w_j-w_{j-1}}_{L^p}\lesssim\beta_{j-1} M_{t-1}$ for $j\le t$. With $K_j=K^\beta_{j,t}$ the contribution of $\Phi_2 w_j$ is bounded by $C_3(\sqrt{p\beta_t}+\beta_t)M_{t-1}$. All other inputs are bounded since $e_j$ is bounded. Choose $K$ large enough that the coefficient is at most $1/2$. Induction gives $\sup_t M_t\lesssim1$. Reapply the bound to $\Phi_2w_j$ and $\zeta$, and use the Lipschitz bound $C\|e_j\|$ for the whole fast input. The last line of \eqref{eq:online-kernel} now yields the first part of \eqref{eq:online-remainder}.
+
+For either step sequence $s$, and either multiplier $v_j=e_j,w_j$, the first term of \eqref{eq:online-pois} is now $O(p\sqrt{s_t\eta_t})$ by \eqref{eq:online-kernel}. All other terms are $O(s_t+\eta_t)$ by bounded moments and the increment estimates. This proves the error bound for $e_t-e'_t$. In the slow recursion the additional inputs $K_*(e_j-e'_j)$ and $R_j$ are $O(p\eta_j)$ in $L^p$ by the fast estimate at $2p$. Convolution proves the second part of \eqref{eq:online-remainder}.
+
+\paragraph{Last iterates and averages.}
+In $w'_t$ the coefficients of $\zeta(X_j)$ and $\xi(X_j)$ are respectively
+\[
+ L_{j,t}=K^\beta_{j,t},\qquad
+ T_{j,t}=\sum_{i=j+1}^{t-1}K^\beta_{i,t}K_*K^\eta_{j,i}.
+\]
+Both have bounded norm sums over $j$ or $t$ by \eqref{eq:online-kernel}, and maximum over $j$ at most $C\beta_t$ by the forward sum for the fast kernel. Use \eqref{eq:online-pois} for $L_{j,t}\zeta(X_j)$ and the martingale inequality directly for $T_{j,t}\xi(X_j)$. This proves $\norm{w'_t}_{L^p}\lesssim\sqrt{p\beta_t}$. In particular the slow last iterate has rate $O(k^{-b/2})$ at fixed $p$, since $a>b/2$.
+
+Define $L_{j,N}^\Sigma=\sum_{t=j+1}^N L_{j,t}$ and $T_{j,N}^\Sigma=\sum_{t=j+1}^N T_{j,t}$. Averaging \eqref{eq:online-remainder} gives
+\begin{align}
+ \bar z_N-z_*&=\frac1N\sum_{j<N}
+ (L_{j,N}^\Sigma\zeta(X_j)+T_{j,N}^\Sigma\xi(X_j))+\mathcal R_N,
+ &\|\mathcal R_N\|_{L^p}&\lesssim pN^{-a}.
+ \label{eq:online-pr}
+\end{align}
+For later use the bounded coefficients satisfy, for $N\ge k_0$,
+\begin{equation}
+ \sum_{j<N}\big(\|L_{j,N}^\Sigma-C^{-1}\|
+   +\|T_{j,N}^\Sigma-C^{-1}K_* A^{-1}\|\big)\lesssim N^b.
+ \label{eq:online-weights}
+\end{equation}
+To see this for a generic kernel, use $M K^s_{j,t}=(K^s_{j,t}-K^s_{j,t+1})/s_t$ for $t>j$ to obtain
+\[
+ M\sum_{t=j+1}^{N} K^s_{j,t}-I
+ = (s_j/s_{j+1}-1) I
+ +\sum_{t=j+2}^{N}(s_t^{-1}-s_{t-1}^{-1}) K^s_{j,t}
+ - K^s_{j,N+1}/s_N .
+\]
+The sum of norms over $j$ is $O(1/s_N)$ by \eqref{eq:online-kernel} and monotonicity. In $T^\Sigma_{j,N}=\sum_{i=j+1}^{N-1} L^\Sigma_{i,N} K_* K^\eta_{j,i}$ first replace $L^\Sigma$ by $C^{-1}$ with summed cost $O(1/\beta_N)$, then use the fast version with horizon $N-1$ and count the missing last index separately.
+
+\begin{proof}[Proof of \cref{thm:online}]
+The last-iterate bounds follow from \eqref{eq:online-remainder} and the estimate for $w'_t$. The $\xi$ sum in \eqref{eq:online-pr} has zero mean and $L^p$ norm $O(\sqrt{p/N})$ after division by $N$. For $\zeta$ the mean costs $O(1/N)$ under either start by geometric mixing. To control its $L^p$ norm, note that $L_{j,N}^\Sigma=s_j I+(s_j/s_{j+1})(I-s_{j+1} C)L_{j+1,N}^\Sigma$ with $s=\beta$. In each eigendirection the backward recursion has positive multiplier and fixed point
+$1/(\lambda_i(C)-(s_{j+1}^{-1}-s_j^{-1}))$ decreasing in $j$. Starting at $L^\Sigma_{N-1,N}=s_{N-1}I$ below these fixed points, backward induction shows that the scalar weights decrease with $j$. Hence their total variation is bounded. Apply \eqref{eq:online-pois} with constant multiplier to the $\zeta$ sum. This proves \eqref{eq:online-rates} by the linear map $(u,f)\mapsto u+Bf$.
+
+For the adaptive risk apply \cref{thm:stat} and the second moment bound. For fixed truth use the identity in \cref{app:sharp-stat} with displacement $y=\widehat R_N-r_\theta$. The expected center divergence costs $O(N^{-1})$ and
+\[
+ \big\|\E_\theta[\nabla F_\delta(r_\theta+y)-\nabla F_\delta(r_\theta)]\big\|
+ \lesssim \|\E_\theta y\|+\E_\theta\|y\|^2 .
+\]
+Indeed Taylor's bound is uniform near zero, and occupancies are bounded outside. Every effective truth lies within $O(h)$ of $r_\theta$. Take the supremum after averaging, and use \cref{thm:local}. This gives \eqref{eq:online-transfer}, since $hN^{-a}\lesssim h^3+N^{-3a/2}$. The finitely many $N<k_0$ for fixed $p$ are covered by bounded true loss.
+\end{proof}

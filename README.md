@@ -155,6 +155,33 @@ give the proofs. The bounds use the same population reward set for all fits.
 
 The continuous examples illustrate behavior beyond the finite-state theorems.
 
+## Online rewards and local asymptotics
+
+[Section 5](paper/online.tex) fits a single LS reward while processing the
+expert actions in order. The fast iterate estimates conditional action
+probabilities. The slow iterates estimate the log policy reward and its
+shaping potential. Averaging the slow iterates gives root-$N$ accuracy and
+bias $O(N^{-a})$ for fast and slow step exponents $1/2<a<b<1$. Under A8
+and the rate theorem's lower bound conditions, $a\ge 2/3$ suffices to
+attain both IRL rates. See the [implementation](code/README.md#online-reward-estimation).
+
+The local constants concern $1/\sqrt N$ neighborhoods of an interior
+expert with a simple positive leading eigenvalue. The IRL lower bounds
+also use the condition on invisible directions in Eq. (27).
+
+* At $h=cN^{-1/3}$ with fixed truth, multiply excess by $N$. The statistical
+  cost is $V$ for both Target and IRL. A common reward adds
+  $c^3|\beta_D|/4$ in the optimum and $c^3|\beta_D|$ with uncorrected LS.
+  The exact fixed-truth TTSA limit uses $a>2/3$.
+* At $h=cN^{-1/4}$ with adaptive truth, multiply excess by $N^{3/4}$.
+  An optimally corrected common reward matches Target exactly in this
+  local limit if and only if $c^2|\beta_D|/\sigma\le 1.87812\ldots$.
+  Above the threshold there is a strict gap.
+
+Appendix C gives the [TTSA assumptions and moment bounds](paper/online_proofs.tex),
+the [limit laws and confidence bound](paper/critical_proofs.tex) and
+the [local minimax proofs for all three classes](paper/local_proofs.tex).
+
 ## Results at a shift of +0.4
 
 The entries below are normalized target regret multiplied by 1,000.
@@ -209,4 +236,6 @@ latexmk -pdf -halt-on-error main.tex
 ```
 
 For Overleaf, upload the contents of `paper/` and set `main.tex` as the main
-document. The included vector figures come from the default Python run.
+document. The default Python run produces the transfer figures.
+Use `python check_online.py --plot ../paper/critical.pdf` from `code/`
+to regenerate the local minimax curve.

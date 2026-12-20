@@ -64,7 +64,7 @@ Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
 \printAffiliationsAndNotice{Working preprint}
 
 \begin{abstract}
-Many rewards explain the same expert policy yet favor different actions after a change of dynamics. We study minimax regret over compatible rewards with bounded stationary second moment in finite entropy-regularized control. For any target kernel, the mean of a least favorable reward law is minimax. We give a certified Frank--Wolfe algorithm and, for small shifts under a spectral gap, a quadratically convergent Newton method initialized at the least-squares reward. In a regular tabular model with one trajectory of length $N$ and shifts up to $h$, the minimax expected excess for target-dependent decisions is of order $N^{-1}$ when the true reward is fixed before sampling and $N^{-1}+h/\sqrt N$ when it can depend on the fitted policy. Under nondegeneracy conditions, choosing one reward before the shift adds order $h^3$ even with randomization. Reusing one policy costs order $N^{-1}+h^2$.
+Many rewards explain the same expert policy yet favor different actions after a change of dynamics. We study minimax regret over compatible rewards with bounded stationary second moment in finite entropy-regularized control. For any target kernel, the mean of a least favorable reward law is minimax. We give a certified Frank--Wolfe algorithm and, for small shifts under a spectral gap, a quadratically convergent Newton method initialized at the least-squares reward. In a regular tabular model with one trajectory of length $N$ and shifts up to $h$, the minimax expected excess for target-dependent decisions is of order $N^{-1}$ when the true reward is fixed before sampling and $N^{-1}+h/\sqrt N$ when it can depend on the fitted policy. Under nondegeneracy conditions, choosing one reward before the shift adds order $h^3$ even with randomization. Reusing one policy costs order $N^{-1}+h^2$. A streaming estimator attains both single-reward rates. We identify the local minimax constants at the statistical thresholds.
 \end{abstract}
 
 \section{Introduction}
@@ -75,7 +75,7 @@ A dispatcher chooses a route and then serves the arriving job. When a routing up
 Consider an expert maximizing discounted reward plus an entropy bonus with known temperature $\lambda$. One compatible reward is $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} transition kernel, so planning with it always reproduces the expert. Other compatible rewards may favor different actions in the new environment. Which reward should we transfer, and what is the cost of choosing it before we know the target dynamics?
 
 \paragraph{Contributions.}
-We characterize and compute minimax rewards. For small shifts two active rewards suffice under a spectral gap. We derive the cubic cost of least squares (LS) and sharp lower bounds for arbitrary reward lotteries. With a fixed true reward, fitted LS achieves the target-dependent rate and improves in order on reusing a policy for $N^{-1/2}\ll h\ll N^{-1/3}$. Allowing nature to see the fitted policy moves the upper threshold to $N^{-1/4}$.
+We characterize and compute minimax rewards. For small shifts two active rewards suffice under a spectral gap. We derive the cubic cost of least squares (LS) and sharp lower bounds for arbitrary reward lotteries. With a fixed true reward, fitted LS achieves the target-dependent rate and improves in order on reusing a policy for $N^{-1/2}\ll h\ll N^{-1/3}$. Allowing nature to see the fitted policy moves the upper threshold to $N^{-1/4}$. At these thresholds we separate sampling error from transfer error and derive a confidence bound for realized excess.
 
 \section{The transfer problem}
 \label{sec:problem}
@@ -183,6 +183,7 @@ This is the symmetry-point comparison for minimax regret \citep{conde2012symmetr
 \input{minimax}
 \input{fixed}
 \input{newton}
+\input{online}
 
 \input{experiments}
 
@@ -193,8 +194,10 @@ Multiple environments enable identification under rank conditions \citep{rolland
 
 Minimum-norm rewards arise in \citet{skalse2024starc} and \citet{belomestny2025statistical}. \citet{hao2026transfer} estimate target soft action values with an anchor normalization. We leave the potential unspecified. Reward centroids optimize an average loss \citep{lazzati2026centroids}. For the worst-case criterion of \citet{lazzati2026robust}, we determine the averaging law by robust Bayes duality \citep{grunwald2004game}. This connects soft control to enclosing Bregman balls \citep{nielsen2008disk} after removing directions invisible to the target.
 
+Averaging nonlinear two-timescale algorithms has a long asymptotic theory \citep{mokkadem2006averaging}. \citet{butyrin2026gaussian} study Gaussian approximation for linear TTSA with Markov noise. Here the policy estimate enters the reward nonlinearly. We exploit the invariance of the transfer loss to source shaping at zero shift to isolate a scalar noise term.
+
 \section{Outlook}
-The cubic formulas assume a simple top eigenvalue. Repeated eigenvalues, growing state spaces and sharp constants at the statistical thresholds remain open.
+Repeated leading eigenvalues, growing state spaces and unknown source dynamics remain open. The sharp constants concern local neighborhoods of a fixed expert.
 
 \section*{Impact Statement}
 A small budget can exclude the true reward. Even within budget, BC can outperform transfer for a particular reward.
@@ -227,6 +230,12 @@ A small budget can exclude the true reward. Even within budget, BC can outperfor
 \input{fixed_random}
 \input{fixed_stat}
 \input{newton_proofs}
+\clearpage
+\input{online_proofs}
+\clearpage
+\input{critical_proofs}
+\clearpage
+\input{local_proofs}
 \clearpage
 \input{models}
 \end{document}

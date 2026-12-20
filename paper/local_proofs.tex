@@ -1,0 +1,182 @@
+\subsection{The local experiment and its information bound}
+\label[appendix]{app:local-lan}
+
+Use the first $|\cA|-1$ entries per row as coordinates. Extend a tangent vector to the last entry by making its row sum zero. Write $d=|\cS|(|\cA|-1)$ and $\theta_v=\theta_0+v/\sqrt N$. All expansions below are uniform for each fixed $\|v\|\le B$ before passing to $B\to\infty$. Use unsubscripted $\mu,m,H,Y,r_0,\ell,\beta_D$ at $\theta_0$ (in particular $r_0=r_{\theta_0}$). For positive state weights $w$ define
+\begin{align}
+ I_w&=\diag_s\left(w(s)\left[
+  \diag_{i<|\cA|}\frac1{\theta_0(i\mid s)}
+  +\frac{\mathbf1\mathbf1^\top}{\theta_0(|\cA|\mid s)}\right]\right),
+ & J&=\lambda I_m,\qquad W\sim{\cal N}(0,I_\mu^{-1}).
+ \label{eq:information}
+\end{align}
+For a vector $y$ in free coordinates, $\|y\|_J^2=y^\top J y$. Then $\E\|W\|_J^2/2=V$. Define a row vector $l$ on this space by
+\begin{equation}
+ lv=\ell(\partial_\theta r_{\theta_0}[v])
+   =\ell(\lambda v/\theta_0),\qquad l I_\mu^{-1}l^\top=\sigma^2.
+ \label{eq:local-l}
+\end{equation}
+The derivative of the source potential is killed by $\ell$. Inverting each block in \eqref{eq:information} gives the covariance of the first entries of $\chi$ in \eqref{eq:online-batch}, proving the variance identity. More explicitly the inverse block is $(\diag(p_s)-p_sp_s^\top)/\mu(s)$ for the vector $p_s$ of the first probabilities. Also $\sqrt N(\widehat\theta-\theta_v)\Rightarrow W$ under $\theta_v$ with convergence of all fixed moments, by \eqref{eq:online-batch} and conditional centering of $\chi$.
+
+\begin{lemma}[Gaussian lower bound with a common prior]
+\label[lemma]{lem:local-lan}
+Let $M$ be a fixed linear map, $g\ge0$ continuous and coercive with at most quadratic growth, and $T_N$ any possibly randomized statistic. Average the risk $\E_{\theta_v}[g(T_N-Mv)\wedge K_0]$ over $v$ uniform on the Euclidean ball of radius $B$. Its lower limit, successively as $N\to\infty$, $B\to\infty$ and $K_0\to\infty$, is at least
+\begin{equation}
+ \inf_d \E g(d+MW).
+ \label{eq:online-gaussian-game}
+\end{equation}
+The bound is uniform over statistics in the sense that one may take the infimum at each $N$. It applies termwise to any fixed positive weighted sum of such average risks.
+\end{lemma}
+
+\begin{proof}
+We give the local asymptotic normality argument explicitly, following the Gaussian experiment approach in \citet[Chapters~7--9]{vdv1998asymptotic}. The log likelihood ratio to $\theta_0$ on the common support satisfies
+\begin{equation}
+ \log\frac{d\mathbb P_{\theta_v}}{d\mathbb P_{\theta_0}}
+ = v^\top Z_N-\tfrac12v^\top I_\mu v+o_{\mathbb P_{\theta_0}}(1),
+ \qquad Z_N=N^{-1/2}\sum_{j<N}\partial_\theta\log\theta_0(A_j\mid S_j)
+ \ \Rightarrow\ {\cal N}(0,I_\mu).
+ \label{eq:local-lan}
+\end{equation}
+The derivative is the score in the free coordinates. Transition factors cancel. A parameter-dependent stationary initial state adds $O_B(N^{-1/2})$ by smooth positivity. Conditional on the state and past, the score is centered and its conditional covariance is the corresponding state block of \eqref{eq:information} without the weight. Its unconditional stationary covariance is $I_\mu$, also the negative mean log-policy Hessian. The central limit argument in \cref{app:critical} and the empirical frequency bound there give the score limit and convergence of the sample Hessian. Third derivatives are bounded nearby, so the expansion holds uniformly on the ball.
+
+Let $\Pi_B$ be the stated prior. Under $\theta_0$ integrate the likelihood ratio against $(g(t-Mv)\wedge K_0)\,d\Pi_B(v)$ and take the infimum over $t$ for each data set. This lower bounds the average risk of every rule, including kernels conditional on the data. The infimum is measurable by continuity and a countable dense set. As a function of the likelihood ratio on the ball it is $K_0$-Lipschitz in sup norm. By \eqref{eq:local-lan}, the continuous mapping theorem and truncation from above, the lower limit of the expectations dominates the corresponding quantity in the experiment observing $y=v+W$.
+
+In that experiment integrate first over $\|y\|\le B-\sqrt B$ and retain only $\|y-v\|\le\sqrt B$. Changing variables to $w=y-v$ gives a lower bound
+\[
+ (1-B^{-1/2})^d\inf_z\int_{\|w\|\le\sqrt B}(g(z+Mw)\wedge K_0)\,d\mathbb P_W(w).
+\]
+The discarded Gaussian tail for this last integral is uniformly at most $K_0\Pr(\|W\|>\sqrt B)$. As $K_0\to\infty$, approximate minimizers remain bounded, since an escaping sequence would have divergent costs by coercivity and Fatou's lemma, whereas $z=0$ gives bounded costs. A convergent subsequence and another application of Fatou prove \eqref{eq:online-gaussian-game}. The prior was common to all losses.
+\end{proof}
+
+\paragraph{From policy losses to estimation losses.}
+Let $\pi^o_{\theta,\delta}$ be the optimizer of $r_\theta$ in the target, or the exact center policy of \cref{thm:two-rewards}. At $\delta=0$ both equal $\theta$. For either map and $\delta=o(1)$, let $S^o_{\theta,\delta}$ be its planning reward. For every fixed cap $K_0$ and any policy $\pi$ we have
+\begin{align}
+ N\reg_\delta(\pi,S^o_{\theta_v,\delta})
+ &\ge \big(\tfrac12\|T_N-v\|_J^2\wedge K_0\big)-o(1),&
+ T_N&=\sqrt N(\pi-\pi^o_{\theta_0,\delta})
+ \label{eq:local-quadratic}
+\end{align}
+in free coordinates. Indeed \eqref{eq:gap} and the center-loss argument of \cref{lem:two-errors} give a uniform squared policy lower bound since the reference occupancy stays positive. Bounded left side therefore puts $\pi$ within $O(N^{-1/2})$ of the reference, where the Taylor expansion of KL in \eqref{eq:gap} has quadratic matrix tending to $J$. Analyticity gives $\sqrt N(\pi^o_{\theta_v,\delta}-\pi^o_{\theta_0,\delta})=v+o(1)$. The error is uniform on bounded left sides, and above the cap the inequality is automatic. Applying \cref{lem:local-lan} with $M=I$ gives $V$ for each such centered loss.
+
+\subsection{Sharp costs in the fixed-reward game}
+\label[appendix]{app:local-fixed}
+
+\begin{proof}[Fixed criterion in \cref{thm:efficient}]
+For Target use \eqref{eq:fixed-center} at zero shift and \eqref{eq:local-quadratic} for the lower bound. For the upper bound use the exact fitted center policy. At each fixed effective truth $R=r_\theta+\delta Y_\theta u$, Taylor expand in the fitted free coordinates at $\theta$. The first derivative of the loss is $O(|\delta|)$, since it vanishes at zero shift for every $\theta,u$. The Hessian tends to $J$ uniformly on local alternatives for $\delta=o(1)$ by \eqref{eq:gap} and the identity map at zero shift. Third derivatives are uniformly bounded on a smaller chart by \cref{app:exact-pair}. The bias, moment and tail estimates of \eqref{eq:online-batch} therefore add $V/N+o(N^{-1})$ to each population loss. Maximizing over truths gives the same excess since the population center attains $\val_{\theta,\delta}$. This proves the assertion for every $h=o(1)$.
+
+For IRL take $h=cN^{-1/3}$. For the upper bound use \eqref{eq:local-rewards} with the first correction. At the displaced population center \cref{lem:cubic-max} gives the excess
+\[
+ |\beta_D(\theta)|\,|\delta|\,|\delta^2-3h^2/4|+O(h^4).
+\]
+Its maximum is $|\beta_D(\theta)|h^3/4+O(h^4)$, attained to leading order at $|\delta|=h,h/2$. By \eqref{eq:online-fixed-taylor} and the coefficient estimates in \cref{app:critical}, fitting adds $V/N+o(N^{-1})$ uniformly. This uses $a>2/3$ for TTSA.
+
+\paragraph{Keeping the quadratic term in the four tests.}
+For the converse, fix the complement $V_0$ in \cref{lem:affine} at $\theta_0$. Let $P^V_\delta$ denote projection onto $V_0$ along $\imop B_{P_\delta}$. It is analytic for small shifts and independent of the expert. For a learned reward $S$ and $\theta=\theta_v$, write
+\[
+ y_\delta=P^V_\delta(S-r_\theta),\qquad
+ D_\delta=\reg_\delta(\Opt_\delta(S),r_\theta)
+          =\Breg_{F_\delta}(r_\theta,r_\theta+y_\delta).
+\]
+By \eqref{eq:affine-exact} at the base expert applied to $r_0+(S-r_\theta)$, the function $\ell(y_\delta)$ is affine in $\delta$. This uses \eqref{eq:no-hidden} only at the base point. The moving functional $\ell_\theta$ differs from $\ell$ by $O_B(N^{-1/2})$ in operator norm.
+
+Take the four pairs $(\delta,a)$ and weights $w_{\delta,a}$ of \eqref{eq:fixed-four} using the sign of $\beta_D$ at the base and the two pole truths of the current expert. Write $Z^\theta_{\delta,a}$ for the signed-test excess in \cref{app:fixed-random}. We claim uniformly over all $S$,
+\begin{equation}
+ \sum w_{\delta,a} Z^\theta_{\delta,a}(S)
+ \ge (1-o(1))\sum w_{\delta,a}D_\delta
+       +\tfrac14|\beta_D|h^3-o(N^{-1}).
+ \label{eq:local-retain}
+\end{equation}
+If all $\|y_\delta\|$ are small, the signed expansion in \cref{app:fixed-random}, before absorbing its quadratic term, reads
+\[
+ Z^\theta_{\delta,a}(S)=D_\delta+a\delta(\delta^2\beta_D(\theta)-\ell(y_\delta))
+ +O_B\big(h^4+(h^2+h/\sqrt N)\|y_\delta\|+h\|y_\delta\|^2\big).
+\]
+Here $D_\delta\ge c_0\|y_\delta\|^2$ by uniform curvature on $V_0$. Young's inequality bounds the error by $O_B(\sqrt h\,D_\delta+h^{7/2})$, and $h^{7/2}=o(N^{-1})$. Weighted summation cancels both affine coefficients exactly, leaving the desired cubic term by continuity. If any representative lies outside the fixed small ball, \cref{lem:transverse} and its proof give a constant lower bound on the corresponding $D_\delta$. For all four tests $Z^\theta_{\delta,a}\ge D_\delta-O(h)$ by Lipschitz dependence on the true effective reward. Thus sacrificing a fraction $\sqrt h$ of the weighted center loss pays for both the $O(h)$ error and the cubic term. This proves \eqref{eq:local-retain} with no bound on $S$.
+
+The distribution of $S$ conditional on a trajectory is common to all shifts. Integrate \eqref{eq:local-retain} against this law and the sample law. The supremum over tests dominates the weighted sum. Under the common local prior, each $ND_\delta$ contributes at least $V$ in the successive limits of \eqref{eq:local-quadratic} and \cref{lem:local-lan}. The weights sum to one, so the lower bound is $V+c^3|\beta_D|/4$. This is an additive bound, including for randomized rewards.
+\end{proof}
+
+\subsection{The adaptive game at the cubic threshold}
+\label[appendix]{app:local-adaptive}
+
+\begin{proof}[Adaptive criterion in \cref{thm:efficient}]
+Take $h=cN^{-1/4}$ and $\delta=tN^{-1/4}$. Adding $N^{-1/2}d\,z_1/(b_{\theta_0}\omega)$ shifts $\sqrt N\ell(y)$ by $d$. By \eqref{eq:online-fold} and \cref{thm:critical}, the normalized expected excess is
+\begin{equation}
+ J_t^+(d)=|t|\,\E|t^2\beta_D-d-\sigma Z|
+ \label{eq:adaptive-loss}
+\end{equation}
+up to $o(1)$, uniformly in $|t|\le c$ and bounded $v$. Using $d=d_*$ proves the IRL upper bound and $d=t^2\beta_D$ gives the Target upper bound. The latter is also the effective displacement of the correction in \cref{thm:correction}.
+
+\paragraph{Reduction to a scalar error.}
+Keep $P^V_\delta$ and $D_\delta$ from the preceding proof for IRL. For Target choose any fixed complement of source shaping and the corresponding projection. At each nonzero fixed $t$, whenever $N^{3/4}L_{\theta_v,\delta}(\pi)$ is bounded, \eqref{eq:lower-two-parts} implies that the center loss is $O(N^{-3/4})$. For a general policy the same assertion follows by averaging the two pole regrets using \eqref{eq:pair} and \eqref{eq:pole-average}. The policy is therefore close to the positive LS policy and has full support. It can be represented by $S=\lambda\log\pi$. For IRL use its actual chosen reward instead. Uniform curvature near zero and the positive lower bound away from zero on the complement give $\|y_\delta\|=O(N^{-3/8})$. Taking the larger pole loss and retaining the absolute half-difference in \cref{app:fixed-random} yields
+\begin{equation}
+ N^{3/4} L_{\theta_v,\delta}(\pi)
+ \ge |t|\,|t^2\beta_D-\sqrt N\ell(y_\delta)|-o(1).
+ \label{eq:adaptive-linear}
+\end{equation}
+Indeed the scaled errors $N^{3/4}(\delta^4+\delta^2\|y_\delta\|+|\delta|\|y_\delta\|^2)$ vanish, and replacing the moving coefficients by their base values costs $o(1)$. These estimates hold uniformly on bounded normalized losses.
+
+At the target $t=c$ define the statistic
+\[
+ T_N=\sqrt N\ell(P^V_\delta(\lambda\log\pi-r_0))-c^2\beta_D
+\]
+with an arbitrary value if the policy has zero entries. Since $\ell P^V_0=\ell$, Taylor expansion gives
+$\sqrt N\ell(P^V_\delta(r_{\theta_v}-r_0))=lv+o(1)$ by \eqref{eq:local-l}. Thus for each fixed cap the loss in \eqref{eq:adaptive-linear} dominates $(c|T_N-lv|\wedge K_0)-o(1)$ everywhere, including when the uncapped normalized loss exceeds the cap. By \cref{lem:local-lan}, any Target rule pays at least $\inf_d c\E|d+\sigma Z|=c\sigma\sqrt{2/\pi}$.
+
+For IRL take $T_N=\sqrt N\ell(S-r_0)$. Equation \eqref{eq:affine-exact} at $\theta_0$ implies that the average of $\sqrt N\ell(y_\delta)$ at opposite shifts is $\sqrt N\ell(S-r_{\theta_v})=T_N-lv+o(1)$. Thus averaging \eqref{eq:adaptive-linear} over both signs gives the convex loss $t|t^2\beta_D-(T_N-lv)|$ as a lower bound up to $o(1)$, for each $t>0$ with both normalized losses bounded.
+
+\paragraph{Selecting radii before sampling.}
+At $d_*$, the derivatives of the active functions $J_t^+$, $0\le t\le c$, have zero in their convex hull. In fact these derivatives are jointly continuous, and the one-sided directional derivative of the maximum is the largest active directional derivative, by compactness and passage to a convergent subsequence of maximizers. If all active slopes had the same strict sign, a small displacement would decrease the maximum. Hence at most two positive active radii $t_i$ with positive weights $\alpha_i$ summing to one suffice to make the weighted slope zero. Zero radius is inactive since $\sigma>0$. Define
+\[
+ g(x)=\sum_i\alpha_i t_i |t_i^2\beta_D-x|.
+\]
+Then $\inf_d\E g(d+\sigma Z)=\E g(d_*+\sigma Z)=J_c(d_*)$ by convexity. For the predetermined mixture of these radii and equiprobable signs, the average normalized loss dominates $(g(T_N-lv)\wedge K_0)-o(1)$. Indeed whenever the average is at most the cap all constituent losses are bounded by the cap divided by their positive weights, and otherwise the inequality is automatic. The risk supremum dominates this average, also after integrating private randomness. Apply \cref{lem:local-lan} with $M=l$ to finish.
+\end{proof}
+
+\subsection{Solving the scalar game}
+\label[appendix]{app:critical-ratio}
+
+\begin{proof}[Proof of \cref{cor:critical-ratio}]
+By symmetry and the interval restriction in \cref{app:critical}, write $D=|d|/\sigma\in[0,r]$. With $x=t/c$ the normalized objective is $\max_{0\le x\le1}x F(rx^2-D)$. The case $r=0$ is immediate. For $r>0$ the value at $x=1$ is at least $F(0)$, with equality only at $D=r$. At that choice all other values are at most $F(0)$ precisely when
+\[
+ \sqrt{1-z/r}\, F(z)\le F(0),\qquad 0\le z\le r .
+\]
+For $0<z\le r$ squaring gives $r\le z F(z)^2/(F(z)^2-F(0)^2)$. For $z>r$ this last inequality holds automatically. The ratio tends to infinity at both ends of $(0,\infty)$ since $F(z)=F(0)+O(z^2)$ at zero. This proves the threshold formula and strict separation above it. Finally $F(r y)/r\to |y|$ uniformly with error at most $F(0)/r$. Hence the limiting minimization over $w=D/r$ is that of
+\[
+ \max_{0\le x\le1}x|x^2-w|=\max\{1-w,\,2(w/3)^{3/2}\},\qquad 0\le w\le1 .
+\]
+The unique minimizer is $3/4$, giving convergence of the minimizers and limiting value $1/4$ in units of $c^3|\beta_D|$.
+\end{proof}
+
+\paragraph{Computation of \cref{fig:critical}.}
+For $r>r_*$, split the maximum at $x=\sqrt{D/r}$. Its two parts are $H(D)/\sqrt r$ and $F(r-D)$, where $H(D)=\max_{0\le z\le D}\sqrt{D-z}F(z)$. The former increases strictly and the latter decreases strictly, so their unique intersection gives the optimum. Write $\varphi,\Phi$ for the standard normal density and distribution function. Then
+\[
+ F(z)=2\varphi(z)+z(2\Phi(z)-1),\qquad
+ A(z)=z+\frac{F(z)}{2F'(z)},\qquad
+ A'(z)=\tfrac12\left(3-\frac{F(z)F''(z)}{F'(z)^2}\right).
+\]
+For $z>0$ the fraction decreases from infinity to zero. Its log derivative is $F'/F-z-2F''/F'<0$ since $F'(z)\le z F''(0)=z F(0)$. Thus $A$ has one minimum. The derivative of $\sqrt{D-z}F(z)$ has the sign of $D-A(z)$, so it suffices to test zero and the larger root of $A(z)=D$ when it exists. To compute $r_*$, the derivative of the ratio in \eqref{eq:critical-ratio} has the sign of
+$B(z)=F(z)(F(z)^2-F(0)^2)-2zF(0)^2 F'(z)$.
+At a positive root $D=zF(z)^2/(F(z)^2-F(0)^2)=A(z)$ and the interior candidate ties the endpoint zero. Such a tie requires $z$ on the increasing branch of $A$. There is only one tie because $H(D)/\sqrt D$ increases strictly once a positive maximizer exists, by evaluating that maximizer at any larger $D$. Bisection yields $r_*=1.87812367$ to the digits shown.
+
+For routing, \cref{app:cubic-routing} gives $\sigma=\lambda w_0 a\sqrt{p(1-p)/\mu_\theta(0)}$ since the hub logit is the only affected decision. The script \texttt{code/check\_online.py} gives $V=1.48544043$, $\sigma=0.38501695$ and $|\beta_D|=0.00424499$, so $c_*=\sqrt{r_*\sigma/|\beta_D|}\simeq13.05$. This is a threshold for the asymptotic multiplier in $h=cN^{-1/4}$, not a finite admissible shift.
+
+\subsection{The local cost of reusing one policy}
+\label[appendix]{app:local-eff}
+
+\begin{proof}[Proof of \cref{cor:bc-local}]
+Use $\delta=t/\sqrt N$, $|t|\le c$. At the true index $u$ a target representative is
+\[
+ \lambda\log\theta_v+\delta\big(\gamma D f_{\mathrm{LS},\theta_v}+Y_{\theta_v}u\big).
+\]
+The first summand alone yields $\theta_v$ for every kernel. The optimal policy therefore has free coordinates $\theta_v+t v_u/\sqrt N+O_B(N^{-1})$ uniformly in $u,t$. With $T_N=\sqrt N(\pi-\theta_0)$, expansion of \eqref{eq:gap} for bounded $T_N$ yields
+\begin{equation}
+ N\big(\reg_\delta(\pi,R_{\theta_v,u})-\val_{\theta_v,\delta}\big)
+ =\tfrac12\|T_N-v-tv_u\|_J^2-t^2 K(D)+o(1)
+ \label{eq:bc-local-expand}
+\end{equation}
+by \cref{thm:local}. The identity $\|\nabla_R\Opt_0(r_0)[y]\|_J^2=y^\top H y$ follows from \eqref{eq:policy-derivative} and \eqref{eq:hessian}. Testing a pair of opposite top directions shows $g_t(w)\ge0$ by averaging their quadratic losses, and $g_1(0)\ge\gamma^2\|D f_{\mathrm{LS},\theta_0}\|_H^2/2$.
+
+For the fixed criterion choose a maximizer $u$ for $g_1(0)$ and average the two tests $t=\pm c$ with this same truth index. The right side becomes $\|T_N-v\|_J^2/2+c^2g_1(0)+o(1)$. For the adaptive criterion maximize over $u$ first and average over $\pm t$, obtaining the even, convex, coercive function $[g_t(w)+g_t(-w)]/2$ of $w=T_N-v$. The capped lower bounds hold uniformly as before. In the fixed case each scaled test is bounded below by $-O(1)$ and bounded average forces bounded $T_N$ by the center-loss argument applied to either reference policy. For the adaptive case use the same argument at any one truth. Applying \cref{lem:local-lan} to the two even losses gives the claimed lower bounds, since for symmetric Gaussian noise the best deterministic displacement for an even convex loss is zero. For the adaptive case choose a maximizing $t$.
+
+For the upper bounds take the half-count table. Its normalized error converges to $W$ by \eqref{eq:online-batch}. Uniform integrability in \eqref{eq:bc-local-expand} follows from fourth moments and a quadratic upper bound on regret near the positive reference policies, with bounded regret and negligible tails outside. For the fixed rule the mean cross term vanishes, leaving $V+t^2g_1(0)$ after maximizing over $u$. For the adaptive rule the maximum is inside the expectation, giving $\E g_t(W)$. All statements are uniform in $|t|\le c$ by compactness and the same expansions along converging subsequences.
+\end{proof}
