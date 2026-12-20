@@ -50,6 +50,17 @@ On a fitted expert, the grid algorithm adds $O(h^2/(T+1))$ to the expected
 excess bound in Theorem 4.5. Taking $T=\max\{1,\lceil h\sqrt N\rceil\}$
 suffices to preserve the target-dependent statistical rate.
 
+For small shifts with a simple positive top eigenvalue,
+[Section 4.5](paper/newton.tex) gives a second solver. Starting from LS,
+[Newton's method](code/shift/newton.py) optimizes the two worst directions
+and their weight using three soft plans per step. The limit is a globally
+minimax reward for that target. The first three excess bounds are
+$O(h^3), O(h^5), O(h^9)$. All three powers are sharp in routing. With the
+gap throughout the expert class and exact derivatives, $O(\log\log(N+3))$
+steps suffice for either target-dependent rate below. See the
+[proofs and precision requirements](paper/newton_proofs.tex) and the
+[worked example](code/README.md#newtons-method-for-small-shifts).
+
 ## The cost of choosing one reward before the shift
 
 [Sections 3.4 and 3.5](paper/cubic.tex) give the results for a positive
@@ -74,29 +85,37 @@ residual radius and a simple, positive leading eigenvalue.
 
 ## Minimax rates from one trajectory
 
-[Section 4.3](paper/minimax.tex) compares the information available to
-three decision rules. The loss is the worst compatible regret of the
-realized policy minus the population minimax value. The maximum over
-compatible rewards is **inside** the expectation over demonstrations.
-The shift is fixed before sampling.
+The shift and expert are fixed before sampling. We measure excess above
+the population minimax value for this expert and target. The two columns
+differ in when nature chooses a compatible true reward.
 
-For a fixed finite model under Assumption A8 and the nondegeneracy
-conditions in Theorem 4.5, the following are matching rates for small
-shift radii $h$ and $N$ consecutive expert state-action pairs.
+* [Fixed reward](paper/fixed.tex) uses the largest **expected** regret over
+  compatible rewards. Nature chooses before the trajectory and the learner's
+  private randomization.
+* [Adaptive reward](paper/minimax.tex) uses the **expected largest** regret.
+  The worst reward can depend on the realized policy.
 
-| Rule | Minimax expected excess |
-| --- | --- |
-| A single policy for all targets | $N^{-1}+h^2$ |
-| One reward, replanned under each target kernel | $N^{-1}+h/\sqrt N+h^3$ |
-| A policy chosen using both the data and the target | $N^{-1}+h/\sqrt N$ |
+For one trajectory of $N$ consecutive expert state-action pairs and
+$|\delta|\le h$ with $h$ small, Theorems 4.5 and 4.7 give the following
+matching rates up to constants, including randomized rules.
 
-For $N^{-1/2}\ll h\ll N^{-1/4}$ the fitted LS reward matches the last
-rate and improves on reusing one policy. The comparison allows arbitrary
-randomized rules. The same rates hold for fixed quantiles above 75%.
-Under the additional hypotheses of Corollary 4.6, the large-shift
-asymptotic within the local model ($h\to0$, $N^{1/4}h\to\infty$) gives
-a factor of four between the LS risk and the best unrestricted
-single-reward risk.
+| Rule | Fixed reward | Adaptive reward |
+| --- | --- | --- |
+| BC, one policy for every target | $N^{-1}+h^2$ | $N^{-1}+h^2$ |
+| IRL, one reward with replanning | $N^{-1}+h^3$ | $N^{-1}+h/\sqrt N+h^3$ |
+| Target, a decision using the data and target | $N^{-1}$ | $N^{-1}+h/\sqrt N$ |
+
+The comparison assumes the finite tabular experiment A8 and the respective
+nondegeneracy conditions for the BC and IRL lower bounds. For the fixed-reward
+Target upper bound we require a simple positive top eigenvalue throughout
+the compact expert class. The adaptive rates also hold for fixed quantiles
+above 75%.
+
+Fitted LS matches Target and improves in order on BC for
+$N^{-1/2}\ll h\ll N^{-1/3}$ with fixed rewards. For adaptive rewards the
+upper threshold is $N^{-1/4}$. Under the additional hypotheses of Corollary 4.6
+and $B_*>0$, the LS risk divided by the optimal unrestricted IRL risk tends
+to four when $h$ tends to zero above the respective threshold.
 
 * [Appendix B.4](paper/exact_pair.tex) proves the local characterization
   by two least favorable rewards. The [rank-two numerical test](code/tests/test_pair.py)
@@ -106,12 +125,20 @@ single-reward risk.
 * [Appendices B.6 and B.7](paper/rate_upper.tex) prove the matching upper
   bounds, the quantile results and the sharper constants, and check the
   assumptions in a neighborhood of the routing expert.
+* [Appendix B.8](paper/fixed_random.tex) uses four predetermined pairs of
+  shifts and true rewards. Even an arbitrary distribution of the learned
+  reward cannot reduce the cubic coefficients. For draws in the population
+  compatible budget, their mean weakly improves each fixed test for small
+  shifts.
+* [Appendix B.9](paper/fixed_stat.tex) controls the bias of the fitted
+  policy table to order $N^{-1}$. A uniform Taylor bound for each fixed
+  true reward eliminates the $h/\sqrt N$ term.
 
 ## Estimation from one Markov trajectory
 
-[Sections 4.1 and 4.2](paper/statistics.tex) bounds the additional worst-case regret
+[Sections 4.1 and 4.2](paper/statistics.tex) bound the additional worst-case regret
 when the expert policy is estimated. [Appendices B.1–B.3](paper/statistical_proofs.tex)
-gives the proofs. The bounds use the same population reward set for all fits.
+give the proofs. The bounds use the same population reward set for all fits.
 
 * **Theorem 4.1** gives a deterministic transfer bound for any estimated
   reward. At a shift $\delta$ and stationary reward error $\varepsilon_N$,

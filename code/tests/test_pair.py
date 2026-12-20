@@ -5,6 +5,9 @@ import unittest
 import numpy as np
 from numpy.testing import assert_allclose
 
+from shift.minimax import _source_geometry
+from shift.newton import _geometry, _pair, _tilt, newton_reward
+
 
 class TestLeastFavorablePair(unittest.TestCase):
     def setUp(self):
@@ -19,6 +22,8 @@ class TestLeastFavorablePair(unittest.TestCase):
         pi = np.array([.65, .35, .77, .23, .30, .70])
         avg = self.E.T * pi
         self.center = np.log(pi) - self.E @ (avg @ np.log(pi))
+        self.expert = pi.reshape(3, 2)
+        self.budget = np.sqrt(.45**2 + (pi / 3) @ self.center**2)
         B = self.E - self.gamma * self.P
         eig, basis = np.linalg.eigh(B.T @ np.diag(pi / 3) @ B)
         Y = .45 * self.gamma * self.D @ ((basis / np.sqrt(eig)) @ basis.T)
@@ -58,6 +63,36 @@ class TestLeastFavorablePair(unittest.TestCase):
         equations = np.r_[gradients / shift, (losses[0] - losses[1]) / shift**2]
         return equations, losses, mean, values[2], occ[2]
 
+    def test_chart_derivatives_away_from_the_poles(self):
+        # Use non-unit temperature and nonzero coordinates in both tangent planes.
+        shift, temp = -.07, .73
+        D = self.D.reshape(3, 2, 3)
+        P = self.P.reshape(3, 2, 3)
+        Q = P + shift * D
+        *_, potential, root = _source_geometry(
+            P, Q, self.expert, self.expert / 3, self.nu, self.gamma, temp, self.budget)
+        Y = self.gamma * self.D @ root
+        _, _, gram = _geometry(P, self.expert, self.nu, Y, self.gamma, temp)
+        _, axes = np.linalg.eigh(gram)
+
+        def plan(u):
+            direction = self.gamma * (D @ (potential + root @ u))
+            pi, tilt = _tilt(Q, self.expert, direction, self.gamma, temp, shift, 1.e-14)
+            return pi, tilt, *_geometry(Q, pi, self.nu, Y, self.gamma, temp)
+
+        def evaluate(q):
+            grad, hess, dual, *_ = _pair(q, axes[:, -1], axes[:, :-1], plan,
+                                        Q, Y, self.gamma, temp, shift)
+            return np.r_[dual / shift**2, grad], np.vstack([grad, hess])
+
+        q = np.array([.02, -.12, .09, .04, -.06])
+        eps = 1.e-5
+        numeric = np.column_stack([
+            (evaluate(q + step)[0] - evaluate(q - step)[0]) / (2 * eps)
+            for step in eps * np.eye(len(q))
+        ])
+        assert_allclose(evaluate(q)[1], numeric, atol=2.e-9, rtol=1.e-8)
+
     def test_two_maxima_on_a_rank_two_disk(self):
         angles = np.linspace(0, 2 * np.pi, 4096, endpoint=False)
         grid = np.column_stack([np.cos(angles), np.sin(angles)])
@@ -84,3 +119,15 @@ class TestLeastFavorablePair(unittest.TestCase):
                 self.assertEqual(np.count_nonzero(peaks), 2)
                 self.assertLessEqual(risk.max(), losses[0] + 1.e-12)
                 assert_allclose(risk[peaks], losses[0], rtol=0., atol=1.e-8)
+
+                # The solver uses all three coordinates, including the null direction.
+                fit = newton_reward(
+                    self.P.reshape(3, 2, 3), self.D.reshape(3, 2, 3), shift,
+                    self.expert, self.expert / 3, self.nu, gamma=self.gamma,
+                    temp=1., budget=self.budget, steps=4)
+                d = occ.reshape(3, 2)
+                assert_allclose(fit.policy, d / d.sum(axis=1, keepdims=True), atol=1.e-11,
+                                rtol=0.)
+                assert_allclose(fit.dual, losses[0], rtol=0., atol=1.e-12)
+                self.assertLess(fit.residuals[-1], 1.e-11)
+                self.assertLess(fit.residuals[1], fit.residuals[0] * .01)

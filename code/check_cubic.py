@@ -20,8 +20,8 @@ def bernoulli_kl(x, y):
     return logistic(x) * (x - y) + softplus(y) - softplus(x)
 
 
-def routing_rows():
-    """Compute the source geometry once, then evaluate small KL gaps in decimal."""
+def routing_geometry():
+    """Shared double-precision geometry for the decimal KL comparisons."""
     model = Routing()
     expert = model.optimum(model.truth(), 0.0)
     rho, _, gram, potential = model.geometry(expert)
@@ -31,13 +31,17 @@ def routing_rows():
     spread = np.sqrt(slack * (contrast @ np.linalg.solve(gram, contrast)))
     hub = model.occupancy(expert, 0.0)[0].sum()
 
+    return tuple(Decimal(str(x)) for x in (
+        expert[0, 1], model.gamma * (contrast @ potential) / model.temp,
+        model.gamma * spread / model.temp, model.temp * hub))
+
+
+def routing_rows():
+    """Compute the source geometry once, then evaluate small KL gaps in decimal."""
     with localcontext() as ctx:
         ctx.prec = 50
-        p = Decimal(str(expert[0, 1]))
+        p, slope, a, weight = routing_geometry()
         log_odds = (p / (1 - p)).ln()
-        slope = Decimal(str(model.gamma * (contrast @ potential) / model.temp))
-        a = Decimal(str(model.gamma * spread / model.temp))
-        weight = Decimal(str(model.temp * hub))
         correction = (1 - 2 * p) * a**2 / 6
         cubic = weight * p * (1 - p) * a * abs(correction)
 

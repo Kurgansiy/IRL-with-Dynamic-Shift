@@ -1,0 +1,116 @@
+\subsection{A local Newton solver with a global minimax guarantee}
+\label[appendix]{app:newton}
+
+\begin{proof}[Proof of \cref{thm:newton}]
+Fix the expert and its source law. No sampling or mixing condition is needed for this part. Write $J_\delta^{\rm pair}$ for the function $J$ of \cref{sec:newton}. Subtracting the affine part of $F_\delta$ at $r_\theta$ replaces $f$ by \eqref{eq:normalized-F} without changing $J_\delta^{\rm pair}$ or any of its derivatives in $q$. This gives an analytic function of $(q,\delta)$ near zero by \cref{lem:derivatives}, including for a one-sided family of stochastic kernels.
+
+\paragraph{Identifying the limit.}
+At zero shift the objective is
+\begin{equation}
+ J_0^{\rm pair}(q)
+ =\tfrac12(1/4-s^2)
+ \left[\sigma\Big(\sqrt{1-\norm{v}_2^2}+\sqrt{1-\norm{w}_2^2}\Big)^2
+       +(v-w)^\top\Gamma_\theta(v-w)\right],
+ \label{eq:newton-even}
+\end{equation}
+where $\sigma$ is the largest eigenvalue. Its Hessian at zero is negative definite by the quadratic form in \cref{app:exact-pair}. Thus a unique local stationary point $q_*(\delta)$ with $q_*(0)=0$ exists analytically for small shifts, and $\norm{q_*}_2\le C_0|\delta|$ with $C_0\ge1$. The certification argument of \cref{app:exact-pair} applies verbatim with the expert fixed. The two poles remain the only possible neighborhoods of global maxima of the centered divergence, and stationarity equalizes their losses. This uses just the simple positive eigenvalue and uniform $C^2$ convergence in \eqref{eq:normalized-F}. Consequently the law putting masses $p,1-p$ at $x,y$ attains the full dual optimum. Its mean $m(q_*)$ gives a compatible minimax reward by \cref{lem:shift} and \eqref{eq:pair-certificate}. At zero all choices are equivalent.
+
+\paragraph{The extra factor of $|\delta|$.}
+Take a closed convex ball around zero lying strictly inside $\norm{v}_2,\norm{w}_2<1$, $|s|<1/2$. Shrink the ball and the shift range so that the Hessian $H(q)=\nabla^2J_\delta^{\rm pair}(q)$ satisfies $-H(q)\succeq \ell I$ for some $\ell>0$. All norms of derivatives below are Euclidean operator norms. By \eqref{eq:newton-even} the objective at zero shift is even in $q$, so its third derivative vanishes at zero. Bounded fourth and mixed derivatives on a compact neighborhood give
+\begin{equation}
+ \norm{\nabla^3 J_\delta^{\rm pair}(q)}_{\rm op}
+ \le C_1(|\delta|+\norm{q}_2).
+ \label{eq:newton-third}
+\end{equation}
+Write $d=|\delta|$. If $a_k\le C_0d$, the segment from $q_k$ to $q_*$ lies in $\norm{q}_2\le2C_0d$, inside the ball for small $d$. Since $\nabla J_\delta^{\rm pair}(q_*)=0$, the fundamental theorem of calculus gives
+\begin{align*}
+ q_{k+1}-q_*&=H(q_k)^{-1}
+ \int_0^1 [H(q_k)-H(q_*+t(q_k-q_*))](q_k-q_*)\,dt ,\\
+ a_{k+1}&\le \frac{C_1(1+2C_0)}{2\ell}\,d\,a_k^2=:C_2d\,a_k^2 .
+\end{align*}
+Choose $K\ge1$ with $K^2\ge C_0C_2$ and take $Kd\le1/2$. Induction from $a_0\le C_0d$ now gives
+\begin{equation}
+ a_k\le C_0d(Kd)^{2^{k+1}-2}.
+ \label{eq:newton-iterate}
+\end{equation}
+At $d=0$ all iterates are zero. Every iterate is feasible because its mean is a convex combination of two unit vectors. In particular $S_k$ converges in stationary norm since $\norm{S_k-S_*}_{\rhoE}=b_\theta\norm{m(q_k)-m(q_*)}_2$.
+
+\paragraph{Transferring the rate to regret.}
+For any $\norm{u}_2\le1$ define the effective reward $r(u)=r_\theta+\delta Y_\theta u$. By \cref{lem:shift,lem:bregman}, the loss of the reward indexed by $m$ at the true index $u$ is $\Breg_{F_\delta}(r(u),r(m))$. Its derivative in $m$ equals
+\[
+ \delta^2Y_\theta^\top\nabla^2 F_\delta(r(m))Y_\theta(m-u).
+\]
+This has norm at most $C d^2$ by \cref{lem:curvature}. The mean map is Lipschitz on the chart ball. Comparing to $m(q_*)$ and maximizing proves \eqref{eq:newton-rate}. Also $a_k\le\norm{\nabla J_\delta^{\rm pair}(q_k)}_2/\ell$ by negative definiteness, providing a local residual bound.
+
+\paragraph{Inexact steps.}
+The derivative of the exact Newton map $N_\delta(q)=q-H(q)^{-1}\nabla J_\delta^{\rm pair}(q)$ is zero at $(q,\delta)=(0,0)$ in the $q$ variables. By continuity we can take its Lipschitz constant at most $1/2$ throughout the ball. Decrease the shift radius so that $\norm{N_\delta(0)}_2$ is at most one quarter of the ball radius. For an error of at most $\xi\le\ell/2$ in both gradient and Hessian, the perturbed inverse norm is at most $2/\ell$ and the difference of inverses has norm at most $2\xi/\ell^2$ by the resolvent identity. As the gradient is bounded, each step differs from $N_\delta$ at its input by at most $C_3\xi$. Choose $C_3\xi$ at most one quarter of the radius. The inexact iterates stay in the ball and differ from the exact ones by at most $2C_3\xi$ by geometric summation. The preceding derivative bound adds at most $C d^2\xi$ to the loss.
+\end{proof}
+
+\paragraph{Computing a step.}
+Use $x,y,p,m$ from \cref{sec:newton}. Put $a_z=\nabla f(z)$, $H_z=\nabla^2 f(z)$, $d_z=d_\delta^{\Opt_\delta(r(z))}$ and $l=x-y$. For $\delta\ne0$, use \cref{lem:derivatives} to compute
+\[
+ a_z-a_m=Y_\theta^\top(d_z-d_m)/\delta,\qquad
+ H_z=Y_\theta^\top\nabla^2F_\delta(r(z))Y_\theta
+ \qquad(z=x,y,m).
+\]
+Thus only three soft planning calls are needed. For the Jensen gap as a function of unconstrained $x,y,p$, its gradient blocks are
+\[
+ G_x=p(a_x-a_m),\quad G_y=(1-p)(a_y-a_m),\quad
+ G_p=\Breg_f(x,m)-\Breg_f(y,m).
+\]
+Here $\Breg_f(z,m)=\delta^{-2}\reg_\delta(\Opt_\delta(r(m)),r(z))$, also computable by \eqref{eq:gap}. Differentiating once more gives the symmetric block Hessian with upper blocks
+\begin{align*}
+ H_{xx}^{J}&=pH_x-p^2 H_m,&
+ H_{xy}^{J}&=-p(1-p)H_m,&
+ H_{yy}^{J}&=(1-p)H_y-(1-p)^2H_m,\\
+ H_{xp}^{J}&=a_x-a_m-p H_m l,&
+ H_{yp}^{J}&=a_m-a_y-(1-p)H_m l,&
+ H_{pp}^{J}&=-l^\top H_m l .
+\end{align*}
+For the Jacobian $B$ of $q\mapsto(x,y,p)$, use gradient $B^\top(G_x^\top,G_y^\top,G_p)^\top$ and Hessian
+\[
+ B^\top H^J B+\operatorname{diag}\big(
+ \inner{G_x}{e}\nabla^2 t(v),-\inner{G_y}{e}\nabla^2 t(w),0\big),\qquad
+ t(v)=\sqrt{1-\norm{v}_2^2},\quad
+ \nabla^2 t(v)=-I/t(v)-vv^\top/t(v)^3.
+\]
+All tangent blocks use orthonormal coordinates. Solve the resulting linear system of size $2|\cS|-1$.
+
+\paragraph{Bellman precision.}
+In exact arithmetic, sup-norm Bellman residual $\eta$ gives value-vector error at most $\eta/(1-\gamma)$ and policy and occupancy errors $O(\eta)$ as in \cref{app:fw-grid}. Evaluating \eqref{eq:soft-derivatives} at these policies gives Hessian error $O(\eta)$, since the inverse of $I-\gamma P_\delta^\pi$ has sup operator norm at most $(1-\gamma)^{-1}$ and the resolvent identity controls its perturbation. Evaluating $G_p$ directly from returns and the center occupancy costs at most $C\eta/d^2$ in error. All remaining gradient and Hessian blocks have error at most $C\eta/d$ for $0<d\le1$, and chart derivatives are bounded. Thus $\eta\le c d^2\xi$ suffices for a small problem-dependent $c>0$. For fixed discount this takes $O(1+\log(1/(d^2\xi)))$ Bellman updates per plan by contraction. The double logarithm counts Newton steps, excluding these inner updates.
+
+\begin{proof}[Proof of \cref{cor:newton-stat}]
+On the good event of \cref{app:rate-upper}, use the finite cover in \cref{app:fixed-stat}. Choose local analytic frames by projecting a fixed tangent basis and orthonormalizing in a small neighborhood. The constants of \cref{thm:newton} are uniform by compactness. A change of frame acts orthogonally on coordinates, and flipping $e$ exchanges the poles and changes $s$ to $-s$. Both transformations preserve the exact Newton mean. Ties in numerical choices may be resolved by a fixed chart order.
+
+At the fitted table, let $S$ be the exact effective minimax center and $S'$ its computed approximation. By \eqref{eq:newton-iterate} and the inexact step bound, $\norm{S'-S}_\infty\le Ch[h(Kh)^{2^{k+1}-2}+\xi]$, with zero error at $h=0$. Every true effective reward $R$ lies within $C(h+\epsilon_N)$ of $S$. The three-point identity in \cref{app:sharp-stat} bounds the change of each loss by
+\[
+ C\big(\norm{S'-S}_\infty^2+(h+\epsilon_N)\norm{S'-S}_\infty\big)
+ \le C'\big(h^3(Kh)^{2^{k+1}-2}+h^2\xi+\epsilon_N^2\big).
+\]
+This uniform comparison holds for either order of expectation and supremum. Combine \cref{lem:root-risk}, the bounded loss on the exceptional event, and the exact fitted bounds in \cref{thm:rates,thm:fixed}. Since $Kh\le1/2$, taking $2^{k+1}-2\ge\log_2(N+1)$ makes the iteration term $O(N^{-1})$.
+\end{proof}
+
+\subsection{Exact small-shift orders of the Newton iterates}
+\label[appendix]{app:newton-sharp}
+
+\begin{proof}[Proof of \cref{cor:newton-sharp}]
+Retain the notation $p,a,w_0$ of \cref{cor:cubic-routing} and write $t$ for the mixture weight. Orient $e$ as in \cref{app:cubic-routing}. Because $D$ has rank one, $Y_\theta$ kills $e^\perp$. At $v=w=0$ the tangent gradients vanish for every $t$, as do their mixed derivatives with $t$. The Newton system therefore keeps both poles fixed. Only $t$ changes.
+
+Let $z_0$ be the LS hub log odds at shift $\delta$ and $A(z)=\log(1+\exp z)$, $P(z)=A'(z)$. The endpoints have logits $z_\pm=z_0\pm a\delta$. The mixture logit $z=z_0+(2t-1)a\delta$ is affine in $t$. By \eqref{eq:secant}, $z_*$ satisfies
+\[
+ P(z_*)=p_m=\frac{A(z_+)-A(z_-)}{2a\delta}.
+\]
+Indeed the derivative of the dual in $t$ is the difference of endpoint losses divided by $\delta^2$, hence $2\lambda w_0 a(p_m-P(z))/\delta$ by \eqref{eq:gap}. Thus for $\delta\ne0$ the exact recursion is
+\[
+ z_{k+1}=z_k+\frac{p_m-P(z_k)}{P'(z_k)}.
+\]
+As $P(z_0)\to p$, the symmetric difference expansion gives $p_m=P(z_0)+a^2\delta^2 P''(z_0)/6+O(\delta^4)$. Write $e_k=z_k-z_*$. Since $P''/P'=1-2P$, Taylor expansion first at $z_0$ and then at $z_k$ yields
+\[
+ e_0=-\tfrac16(1-2p)a^2\delta^2+o(\delta^2),\qquad
+ e_{k+1}=\frac{P''(z_k)}{2P'(z_k)}e_k^2+O(|e_k|^3).
+\]
+For each fixed $k$, $e_k\sim c_k|\delta|^{2^{k+1}}$, with $c_0=-(1-2p)a^2/6$ and $c_{k+1}=(1-2p)c_k^2/2$. None vanish. The derivative of the endpoint loss at logit $z$ is $\lambda w_0 P'(z)(z-z_\pm)$. On the segment from $z_*$ to $z_k$ this is $\lambda w_0 p(1-p)(\mp a\delta)+o(|\delta|)$ uniformly, as both logits differ from $z_0$ by $O(\delta^2)$. Integrating both derivatives and taking the larger loss above their common value at $z_*$ gives $C_k=\lambda w_0 p(1-p)a|c_k|$.
+\end{proof}
+
+\paragraph{Numerical check.}
+The script \texttt{code/check\_newton.py} uses the routing geometry of \cref{app:cubic-routing} and 90-digit decimal arithmetic for the scalar iterations and losses. At $\delta=10^{-6}$ the excesses divided by $\delta^3,\delta^5,\delta^9$ are $0.00424498$, $1.25688\cdot10^{-5}$ and $1.10186\cdot10^{-10}$, respectively. Independent tests compare the tabular solver with this scalar update and with a two-dimensional example where the active directions also move.

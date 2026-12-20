@@ -1,0 +1,51 @@
+\subsection{Minimax rates with the reward outside the expectation}
+\label[appendix]{app:fixed-stat}
+
+\begin{proof}[Proof of \cref{thm:fixed}]
+Write $R_{\theta,u}=r_\theta+b_\theta B_P G_\theta^{-1/2}u$ for $\norm{u}_2\le1$. All constants below are uniform over the fixed experiment and sufficiently small shifts.
+
+\paragraph{A common lower bound.}
+For every $\theta,\delta$, choose a dual optimal law as in \cref{thm:dual} with mean $\bar R$. Applying \eqref{eq:dual-average} and then averaging over the data and the learner gives
+\begin{equation}
+ \widetilde L_{\theta,\delta}(\widehat\pi)
+ \ge \E_\theta\reg_\delta(\widehat\pi_\delta,\bar R)\ge0 .
+ \label{eq:fixed-center}
+\end{equation}
+The data law is the same for all rewards compatible with $\theta$. Near $(\theta_0,0)$ use the pair of \cref{thm:two-rewards}. By the center-loss part of the proof of \cref{lem:two-errors}, the right side of \eqref{eq:fixed-center} dominates
+\[
+ c\,\E_\theta\!\left[
+ \norm{d_\delta^{\widehat\pi_\delta}-d^m_{\theta,\delta}}_1^2
+ +\norm{\widehat\pi_\delta-\pi^m_{\theta,\delta}}_\infty^2\right].
+\]
+Take the two experts in \cref{app:rate-lower} with $t=\epsilon/\sqrt N$. For any common output, the sum of squared occupancy errors is at least $\norm{d_1-d_0}_1^2/2\ge c't^2$ by \eqref{eq:active-separation}. The two data laws have overlap at least $1/2$ by \eqref{eq:path-kl} and the subsequent argument. Integrating against their pointwise minimum and the common conditional output law gives $\max_i\widetilde L_{\theta_i,h}\ge c''/N$. This includes randomized Target rules.
+
+\paragraph{Restrictions on the decision.}
+At $\theta_0$ the BC output law is the same at shifts $0,h$. The separation $\norm{\pi^m_{\theta_0,h}-\theta_0}_\infty\ge c h$ in \cref{app:rate-lower} and the squared policy bound just proved give a sum of fixed-reward excesses at least $c'h^2$. For IRL, take $\Lambda$ to be the unconditional law of the fitted reward at $\theta_0$, integrating both sample and private randomness. It is common to all shifts. By \eqref{eq:fixed-four} some fixed test has expected excess at least $|\beta_D(\theta_0)|h^3/4-Ch^4$. Decrease $h_0$ and combine each bound with $c''/N$ by taking their maximum.
+
+\paragraph{Bias of the policy fit.}
+In addition to \cref{lem:root-risk}, the half-count estimator satisfies
+\begin{equation}
+ \sup_{\theta\in\Theta}\norm{\E_\theta(\widehat\theta-\theta)}_\infty\le C/N .
+ \label{eq:table-bias}
+\end{equation}
+Indeed, \cref{ass:mix} bounds the bias of each empirical pair frequency by $N^{-1}\sum_{j\ge0}4^{-\lfloor j/\tau\rfloor}$ for either start. Its second moment about the stationary frequency is $O(N^{-1})$ by \cref{lem:root-risk}. In a fixed neighborhood of the stationary tables, state masses are uniformly positive. There the half-count fit differs by $O(N^{-1})$ from the row normalization of empirical frequencies, a map with uniformly bounded first two derivatives. Outside this neighborhood the probability is $O(N^{-1})$ by the second moment. Both the fit and the linear Taylor term are bounded there. Taking expectations in the Taylor expansion proves \eqref{eq:table-bias} without conditioning on visit counts.
+
+\paragraph{Smooth decisions.}
+Suppose a rule uses a map $\pi_{\delta,h}(\theta')$ of a candidate table, with uniformly bounded first two derivatives on a neighborhood of $\Theta$ and policy probabilities bounded away from zero there. Elsewhere allow any policy. With $\theta,u$ held fixed the function
+\[
+ \theta'\longmapsto\reg_\delta(\pi_{\delta,h}(\theta'),R_{\theta,u})
+\]
+has uniformly bounded first two derivatives there by \eqref{eq:occupancy}, bounded true rewards and smoothness of entropy in the interior. Applying Taylor's formula at $\theta$, \eqref{eq:table-bias} and \cref{lem:root-risk} gives
+\begin{equation}
+ \sup_{\theta,\,|\delta|\le h,\,\norm{u}_2\le1}
+ \left|\E_\theta\reg_\delta(\pi_{\delta,h}(\widehat\theta),R_{\theta,u})
+       -\reg_\delta(\pi_{\delta,h}(\theta),R_{\theta,u})\right|\le C/N .
+ \label{eq:fixed-taylor}
+\end{equation}
+Here again the complement of a fixed small neighborhood of the true table costs $O(N^{-1})$, since the loss and the linear term are bounded. Taking the supremum over $u$ \emph{after} this comparison bounds the difference between fixed-reward excess and population excess by $C/N$.
+
+\paragraph{Applying the comparison.}
+For BC use the table itself, and for IRL plan with the fitted LS reward. Both maps are analytic near $\Theta$ by \cref{app:exact-pair,lem:derivatives}. Their population excesses are uniformly $O(h^2)$ and $O(h^3)$, respectively, by \cref{app:rate-upper} with zero estimation error. For Target, the extra spectral assumption gives the analytic pair construction of \cref{app:exact-pair} around every $\theta\in\Theta$. Locally the proof applies also at boundary points of $\Theta$ by allowing nearby positive tables. The policies agree on overlaps. Each is minimax, so \eqref{eq:fixed-center} for the other's pair forces zero center loss and equality by positive occupancy as in \cref{lem:two-errors}. A finite cover and compactness give a common shift radius, positive policy floor and uniform derivative bounds on a smaller neighborhood. The exact fitted rule thus satisfies \eqref{eq:fixed-taylor} with zero population excess.
+
+Finally, under the hypotheses of \cref{cor:sharp-stat} the three centers in \cref{app:sharp-stat} also yield smooth decisions with uniform second derivatives. The eigenvector products are analytic on the local charts and invariant under sign changes. Applying \eqref{eq:fixed-taylor} to each transfers their population expansions with error $O(N^{-1})$. At a maximizer of $|\beta_D|$ satisfying \eqref{eq:no-hidden}, \eqref{eq:fixed-four} gives the matching lower bound for arbitrary reward laws. This proves the refinements.
+\end{proof}

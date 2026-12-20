@@ -105,6 +105,28 @@ Worst case & 128 & $9.480\pm1.866$ & $-0.806\pm0.409$ & $44.384\pm3.799$\\
 \end{table}
 
 \clearpage
+\subsection{Transfer under new dynamics}
+\label[appendix]{app:transfer}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.955\textwidth]{transfer.pdf}
+\caption{Normalized target regret in units of $10^{-3}$. The first two columns use the population expert. The last shows mean fixed-reward regret at $\delta=0.4$ over 64 trajectories, with one standard error and logarithmic axes. LS and minimax nearly coincide in the first two rows.}
+\label{fig:transfer}
+\end{figure}
+
+The routing contrast changes sign for $\delta>0.25$. LS then reduces the probability of the previously favored action. We take $M=0.50$ for routing, $b=0.30$ for the compact model and $M=0.75$ for the Gaussian regulator.
+
+\paragraph{Local check.}
+In the routing example, evaluating \eqref{eq:hessian} and \eqref{eq:spectral} gives $K(D)=0.0675613$. The independent minimax calculation at $\delta=10^{-3}$ gives $\val_\delta/\delta^2=0.0675683$. Equation~\eqref{eq:rho-routing} predicts $|\beta_D|=0.00424499$. At the same shift $\mathcal E_\delta(\rLS)/|\delta|^3=0.00423755$. The ratios $W_\delta(\pLS^\delta)/\val_\delta$ in the three models are $1.000063$, $1.000021$ and $1.000425$. The finite-state guarantee in \cref{thm:local} applies to routing. The other two ratios are numerical observations in continuous spaces.
+
+\paragraph{Checking the certificate.}
+For routing at $\delta=0.4$, \cref{alg:fw} with $T=512$ and Bellman tolerance $10^{-12}$ certifies $2.1392\cdot10^{-7}$. The excess from \eqref{eq:secant} is $2.1383\cdot10^{-7}$.
+
+\paragraph{One trajectory per fit.}
+All methods share prefixes of one stationary trajectory per run. The fits use no population ambiguity set. In the compact model, the paired BC minus LS difference in worst-case regret is $(-0.806\pm0.409)\cdot10^{-3}$ at $N=128$ and $(1.426\pm0.060)\cdot10^{-3}$ at $N=32{,}768$ (one standard error). \Cref{fig:transfer,tab:paired} report the sampling results.
+
+\clearpage
 \subsection{What if the expert were motivated by a different reward?}
 
 In \cref{fig:diagnostics} we hold the population expert fixed. On the left, the reward $R_t$ ranges from one boundary of the ambiguity set to the other, with $R_{1/2}=\rLS$. In each model the two endpoint rewards produce identical source trajectories in distribution. The target planners see the same inputs for every $t$. Only the evaluator changes the reward.

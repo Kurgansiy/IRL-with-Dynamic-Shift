@@ -1,0 +1,50 @@
+\subsection{Newton's method for small shifts}
+\label{sec:newton}
+
+The two active rewards in \cref{thm:two-rewards} let us dispense with the grid. For a known expert $\theta$, let $e$ be a unit top eigenvector of $\Gamma_\theta=Y_\theta^\top H_\theta Y_\theta$. For $q=(v,w,s)$ with $v,w\perp e$, put
+\begin{align*}
+ x&=\sqrt{1-\norm{v}_2^2}\,e+v,\quad
+ y=-\sqrt{1-\norm{w}_2^2}\,e+w,\\
+ p&=1/2+s,\qquad m=px+(1-p)y.
+\end{align*}
+For $\delta\ne0$ write $f(u)=F_\delta(r_\theta+\delta Y_\theta u)/\delta^2$ and set
+\[
+ J(q)=pf(x)+(1-p)f(y)-f(m).
+\]
+Affine terms in $f$ cancel. At zero use $f(u)=u^\top\Gamma_\theta u/2$. In orthonormal coordinates on $e^\perp$, iterate
+\begin{align}
+ q_0&=0,\qquad q_{k+1}=q_k-[\nabla^2J(q_k)]^{-1}\nabla J(q_k),\nonumber\\
+ S_k&=r_\theta+b_\theta B_PG_\theta^{-1/2}m(q_k).
+ \label{eq:newton}
+\end{align}
+
+\begin{theorem}[Quadratic convergence to a minimax reward]
+\label{thm:newton}
+Under \crefrange{ass:env}{ass:budget}, assume $\Gamma_\theta$ has a simple positive top eigenvalue. For all sufficiently small admissible shifts, \eqref{eq:newton} stays feasible and converges to $q_*$ whose reward attains $\val_{\theta,\delta}$. For constants $C,K$ independent of $k,\delta$ with $K|\delta|\le1/2$, writing $a_k=\norm{q_k-q_*}_2$,
+\begin{align}
+ a_0&\le C|\delta|,\qquad a_{k+1}\le C|\delta|a_k^2,\nonumber\\
+ L_{\theta,\delta}(\Opt_\delta(S_k))
+ &\le C|\delta|^3(K|\delta|)^{2^{k+1}-2}.
+ \label{eq:newton-rate}
+\end{align}
+Each step requires three soft plans and linear algebra. Uniform gradient and Hessian errors at most $\xi$ add at most $C\delta^2\xi$ to the excess bound for sufficiently small $\xi$.
+\end{theorem}
+
+We use $t^0=1$ also at $t=0$. For a fixed small shift, $O(\log\log(1/\epsilon))$ steps suffice for excess $\epsilon$ with exact planning.
+
+\begin{corollary}[Newton with demonstrations]
+\label[corollary]{cor:newton-stat}
+Under \cref{ass:experiment} and a simple positive top eigenvalue throughout $\Theta$, fit the half-count table and apply \eqref{eq:newton}, falling back to LS if undefined. Uniformly for small $h$, the fixed-reward risk is at most
+\begin{equation}
+ C\left[N^{-1}+h^3(Kh)^{2^{k+1}-2}+h^2\xi\right].
+ \label{eq:newton-stat}
+\end{equation}
+For the adaptive risk \eqref{eq:stat-game} add $Ch/\sqrt N$. Exact Newton attains both Target rates in $O(\log\log(N+3))$ steps.
+\end{corollary}
+
+\begin{corollary}[Sharpness in routing]
+\label[corollary]{cor:newton-sharp}
+In \cref{cor:cubic-routing} with $p\ne1/2$, for fixed $k$ the excess after $k$ exact Newton steps is asymptotic to $C_k|\delta|^{2^{k+1}+1}$ with $C_k>0$. The first three powers are $3,5,9$.
+\end{corollary}
+
+See \cref{app:newton,app:newton-sharp} for proofs and implementation details.

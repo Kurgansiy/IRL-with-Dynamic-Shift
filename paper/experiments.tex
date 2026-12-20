@@ -1,23 +1,7 @@
 \section{Three solvable transfer experiments}
 \label{sec:experiments}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.955\textwidth]{transfer.pdf}
-\caption{Normalized target regret in units of $10^{-3}$. The first two columns use the population expert. The last shows mean fixed-reward regret at $\delta=0.4$ over 64 trajectories, with one standard error and logarithmic axes. LS and minimax nearly coincide in the first two rows.}
-\label{fig:transfer}
-\end{figure*}
-
-We fix $\gamma=0.9$ and $\lambda=1$, compute the expert and hide the prescribed reward. We compare LS, the log policy (BC), an anchor setting one action's reward to zero at every state, and the population minimax oracle. \Cref{app:models} gives exact target scores without rollouts.
-
-\paragraph{Routing.}
-At a hub, the contrast in probabilities of reaching the expensive outlet changes from $-0.25$ to $-0.25+\delta$, reversing the route ordering for $\delta>0.25$. LS reduces the probability of the previously favored action while BC keeps it fixed. We use $M=0.50$.
-
-\paragraph{Compact state space.}
-A state on $[-1,1]$ controls service utility. An independent steering decision gains influence over the next state as $\delta$ moves away from zero. Its optimal log odds depend on one moment of the unidentified state reward. We use \eqref{eq:ball} with $b=0.30$.
-
-\paragraph{Gaussian regulator.}
-Varying a noisy actuator's gain gives a nonlinear path of kernels with unbounded states, continuous actions and differential entropy. We use even quadratic rewards with $M=0.75$. Gaussian moments and a scalar Riccati equation give the exact solution.
+With $\gamma=0.9$, $\lambda=1$, we vary routing probabilities in a three-state MDP, steering on $[-1,1]$ and Gaussian actuator gain. We hide the prescribed reward. The anchor sets one action's reward to zero at every state. See \cref{app:models,app:transfer} for exact evaluations and trajectory results.
 
 \begin{table}[t]
 \caption{Population results at $\delta=0.4$ in units of $10^{-3}$. The fixed column uses the prescribed reward, $W$ uses \eqref{eq:minimax}, and the control uses the population log reward.}
@@ -46,14 +30,6 @@ Gaussian & LS & 5.539 & 16.974 & 11.583\\
 \end{tabular}
 \end{table}
 
-\paragraph{What changes when we change the criterion?}
-At $\delta=0.4$, LS reduces worst-case regret relative to BC by factors of $2.40$, $1.95$ and $3.28$, respectively (\cref{tab:main}). The corresponding LS losses exceed the minimax benchmark by $0.63\%$, $0.73\%$ and $15.89\%$. The Gaussian example illustrates the cost of a finite shift. LS can improve on the minimax decision for a particular reward while losing to it in the worst case. On the log-reward control, BC wins in all three models.
+At $\delta=0.4$, LS reduces worst-case regret relative to BC by factors of $2.40$, $1.95$ and $3.28$, respectively (\cref{tab:main}). Its losses exceed the minimax value by $0.63\%$, $0.73\%$ and $15.89\%$. In the Gaussian example, LS beats the minimax policy on the prescribed reward. BC wins all three log-reward controls. With short trajectories the advantage of LS can disappear (\cref{fig:transfer,tab:paired}).
 
-\paragraph{Local check.}
-In the routing example, evaluating \eqref{eq:hessian} and \eqref{eq:spectral} gives $K(D)=0.0675613$. The independent minimax calculation at $\delta=10^{-3}$ gives $\val_\delta/\delta^2=0.0675683$. Equation~\eqref{eq:rho-routing} predicts $|\beta_D|=0.00424499$. At the same shift $\mathcal E_\delta(\rLS)/|\delta|^3=0.00423755$. The ratios $W_\delta(\pLS^\delta)/\val_\delta$ in the three models are $1.000063$, $1.000021$ and $1.000425$. The finite-state guarantee in \cref{thm:local} applies to routing. The other two ratios are numerical observations in continuous spaces.
-
-\paragraph{Checking the certificate.}
-For routing at $\delta=0.4$, \cref{alg:fw} with $T=512$ and Bellman tolerance $10^{-12}$ certifies $2.1392\cdot10^{-7}$. The excess from \eqref{eq:secant} is $2.1383\cdot10^{-7}$.
-
-\paragraph{One trajectory per fit.}
-All methods share prefixes of one stationary trajectory per run. The fits use no population ambiguity set. In the compact model, the paired BC minus LS difference in worst-case regret is $(-0.806\pm0.409)\cdot10^{-3}$ at $N=128$ and $(1.426\pm0.060)\cdot10^{-3}$ at $N=32{,}768$ (one standard error). \Cref{fig:transfer,tab:paired} report the sampling results.
+For \eqref{eq:fixed-game}, take the larger of the two mean endpoint losses. For \eqref{eq:stat-game}, average their maximum across trajectories. Both subtract the same minimax value.

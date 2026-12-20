@@ -63,23 +63,15 @@ def _grid(rank, steps, max_directions):
     return grid / np.linalg.norm(grid, axis=1, keepdims=True)
 
 
-def minimax_reward(P, Q, expert, rho, nu, *, gamma, temp, budget, steps,
-                   max_directions=100_000):
-    """Compute a minimax reward for known kernels of shape (states, actions, states).
-
-    expert and rho are the positive source policy and its stationary pair law,
-    both shaped (states, actions). nu is the initial target state law.
-    Bounds account for grid and Bellman errors, subject to floating-point
-    roundoff and the numerical rank decision in _basis.
-    """
+def _source_geometry(P, Q, expert, rho, nu, gamma, temp, budget):
+    """Validate the tabular experiment and compute LS and the potential ellipsoid."""
     P, Q, expert, rho, nu = (np.asarray(x, dtype=float) for x in (P, Q, expert, rho, nu))
     n, actions = expert.shape
     if (P.shape != (n, actions, n) or Q.shape != P.shape or
             rho.shape != expert.shape or nu.shape != (n,)):
         raise ValueError("Incompatible kernel, policy or distribution shapes.")
-    if (not 0 < gamma < 1 or not 0 < temp < np.inf or not 0 <= budget < np.inf or
-            not isinstance(steps, (int, np.integer)) or steps < 1):
-        raise ValueError("Require 0 < gamma < 1, temp > 0, budget >= 0 and integer steps >= 1.")
+    if not 0 < gamma < 1 or not 0 < temp < np.inf or not 0 <= budget < np.inf:
+        raise ValueError("Require 0 < gamma < 1, temp > 0 and budget >= 0.")
     for probs in (P, Q, expert, nu):
         if np.any(probs < 0) or not np.allclose(probs.sum(axis=-1), 1., rtol=0, atol=1e-10):
             raise ValueError("Each row must be a probability distribution.")
@@ -93,7 +85,8 @@ def minimax_reward(P, Q, expert, rho, nu, *, gamma, temp, budget, steps,
     weights = rho.ravel()
     gram = B.T @ (weights[:, None] * B)
     log_reward = temp * np.log(expert.ravel())
-    center = log_reward - B @ np.linalg.solve(gram, B.T @ (weights * log_reward))
+    potential = -np.linalg.solve(gram, B.T @ (weights * log_reward))
+    center = log_reward + B @ potential
     slack = budget**2 - weights @ center**2
     if slack < -1e-13 * budget**2:
         raise ValueError("The compatible reward set is empty.")
@@ -101,6 +94,23 @@ def minimax_reward(P, Q, expert, rho, nu, *, gamma, temp, budget, steps,
     if eig[0] <= 0:
         raise ArithmeticError("The source Gram matrix is numerically singular.")
     root = (basis * np.sqrt(max(slack, 0.) / eig)) @ basis.T
+    return P, Q, expert, nu, B, center, potential, root
+
+
+def minimax_reward(P, Q, expert, rho, nu, *, gamma, temp, budget, steps,
+                   max_directions=100_000):
+    """Compute a minimax reward for known kernels of shape (states, actions, states).
+
+    expert and rho are the positive source policy and its stationary pair law,
+    both shaped (states, actions). nu is the initial target state law.
+    Bounds account for grid and Bellman errors, subject to floating-point
+    roundoff and the numerical rank decision in _basis.
+    """
+    if not isinstance(steps, (int, np.integer)) or steps < 1:
+        raise ValueError("Require integer steps >= 1.")
+    P, Q, expert, nu, B, center, _, root = _source_geometry(
+        P, Q, expert, rho, nu, gamma, temp, budget)
+    n, actions = expert.shape
     Y = gamma * (Q - P).reshape(-1, n) @ root
     axes = _basis(Q, nu, gamma, Y)
     rank = axes.shape[1]

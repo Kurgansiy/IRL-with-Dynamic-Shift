@@ -102,6 +102,69 @@ mathematical guarantee. The grid is intended for low effective ranks.
 python -m unittest discover -s tests -p test_minimax.py -v
 ```
 
+## Newton's method for small shifts
+
+[shift/newton.py](shift/newton.py) implements Theorem 4.9 for
+$Q=P+\delta D$. It optimizes the two unit directions and the weight
+jointly, starting at the leading eigenvector, its negative and equal
+weights. Each iterate uses three soft plans. Both the gradient and the
+Hessian are analytic. The solver evaluates normalized regret and occupancy
+differences with scaled Bellman updates to avoid subtracting close returns.
+
+```bash
+python - <<'PY'
+import numpy as np
+from shift.newton import newton_reward
+from shift.tabular import Routing
+
+env = Routing()
+P = env.kernel()
+D = (env.kernel(.5) - P) / .5
+expert = env.optimum(env.truth(), 0.)
+delta = .1
+fit = newton_reward(P, D, delta, expert, env.stationary(expert),
+                    [1., 0., 0.], gamma=env.gamma, temp=env.temp,
+                    budget=env.budget, steps=4)
+exact = env.minimax(env.endpoints(expert), delta)
+print("normalized gradient norms", fit.residuals)
+print("dual lower bound", fit.dual)
+print("maximum policy error", np.abs(fit.policy - exact).max())
+np.testing.assert_allclose(fit.policy, exact, atol=1.e-12, rtol=0.)
+np.testing.assert_allclose(env.optimum(fit.reward, delta), exact, atol=1.e-12, rtol=0.)
+PY
+```
+
+The returned `reward` is a source-compatible mixture of `endpoints`, with
+`weight` on the first entry. Replan with this reward under the target.
+The solver also returns that `policy` and the current dual value `dual`
+up to numerical errors. The dual value is a lower bound on the true
+minimax value for the supplied expert in exact arithmetic.
+
+* `steps` limits Newton updates. With zero updates the result is LS.
+  The algorithm stops earlier if the normalized gradient norm is at most
+  `tolerance`. Check `residuals[-1]` when using a small iteration limit.
+  `bellman_tol` is a residual tolerance for the value divided by the shift.
+* The proof requires a simple positive leading eigenvalue and a sufficiently
+  small shift. The code checks the numerical gap, chart feasibility and
+  local concavity. Passing those checks does not certify global optimality
+  for a large shift. Use the grid algorithm above for a global certificate.
+* With data, supply the positive fitted policy and its stationary source
+  law. Corollary 4.10 uses LS as a fallback if the fitted problem is
+  undefined. Roundoff and numerical rank decisions are outside the theorem.
+
+To check sharpness, the first command below evaluates the routing
+iterations with 90-digit decimal arithmetic after computing the source
+geometry. It reports excess divided by $h^3,h^5,h^9$ at steps 0, 1 and 2.
+The tests also check a rank-two example against an independent solution,
+guard against a repeated leading eigenvalue and compare fixed and
+adaptive true rewards for a randomized learner.
+
+```bash
+python check_newton.py
+python -m unittest discover -s tests -p test_newton.py -v
+python -m unittest discover -s tests -p test_pair.py -v
+```
+
 ## Reading the comparison
 
 The score is normalized soft regret
@@ -121,6 +184,15 @@ floating-point precision. There are no Monte Carlo target rollouts.
 4. **Minimax** uses the population expert and a known ambiguity budget. It
    minimizes the maximum regret over compatible rewards. It is an oracle
    benchmark. No fitted method sees its inputs or outputs.
+
+To compare the two risks in Theorems 4.5 and 4.7, take rows of
+`samples.csv` for a single model, shift, method and trajectory length.
+Write `left` and `right` for their two columns of endpoint losses.
+For a fixed true reward, compute `max(left.mean(), right.mean())`.
+For an adaptive true reward, compute `np.maximum(left, right).mean()`.
+Subtract the same population minimax regret in either case. These are
+empirical comparisons at one expert and shift. Taking the maximum of
+two sample means can still have upward bias at finite replication count.
 
 For `fixed` the evaluator always uses the hand-specified reward in each
 model's `truth()`. We choose this reward before computing the expert or LS.
