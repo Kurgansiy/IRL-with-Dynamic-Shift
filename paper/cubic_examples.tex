@@ -1,0 +1,55 @@
+\subsection{A fixed reward can sometimes implement the correction}
+\label[appendix]{app:exception}
+
+Here is a three-state example where $\beta_D\ne0$ but \eqref{eq:no-hidden} fails. Take two actions $-,+$, let every row of $P$ be uniform on the three states, and use $\pE(+\mid s)=p\in(0,1)\setminus\{1/2\}$ at every state. Set $M>\norm{R_0}_{\rhoE}$. The stationary state law is uniform and the discounted state law has full support. The centered log reward $R_0=\lambda(\log\pE-\E_{\rhoE}\log\pE)$ is compatible and has conditional mean zero at each state. This verifies the normal equations in \cref{prop:geometry} since all rows of $P$ coincide.
+
+Let $g,v$ be a basis of the zero-sum subspace of $\R^3$ and put $z(s,a)=\mathbf 1\{a=+\}$. Specify the linear map $D$ on a basis by
+\[
+ D\mathbf 1=0,\qquad Dg=B_Pv,\qquad Dv=z.
+\]
+Strict positivity of $P$ allows both signs of the shift. The action-independent dynamics give
+\[
+ F_0(R_0+t z)-F_0(R_0)=\lambda\log(1-p+p e^{t/\lambda}).
+\]
+Consequently $z^\top H z=p(1-p)/\lambda>0$ and $T[z,z,z]=p(1-p)(1-2p)/\lambda^2\ne0$. Since $H B_P=0$, $A^\top H A$ has rank one and $z_1=\alpha z+B_P f$ with $\alpha\ne0$. Adding $tB_P f$ changes $F_0$ by a linear function of $t$, so $T[z_1,z_1,z_1]=\alpha^3 T[z,z,z]\ne0$. Yet $B_Pv\in\imop D$ and $z_1^\top H Dv=\alpha z^\top H z\ne0$. Thus a nonzero cubic excess for LS alone does not imply a cubic lower bound for arbitrary fixed rewards.
+
+\subsection{Sharpness in the routing model}
+\label[appendix]{app:cubic-routing}
+
+\begin{proof}[Proof of \cref{cor:cubic-routing}]
+Use the notation of \cref{app:routing}. The source chain reaches every state and the source routing contrast lies strictly between $-1$ and $1$, so \cref{ass:coverage} and two-sided admissibility hold. Let $d(0,u)=u/2$ for $u=\pm1$ and set $d=0$ at the outlets. Then $D=d c^\top$.
+
+A change from $R_0$ to $R_0+td$ leaves the outlet policies unchanged and adds $t/\lambda$ to the optimal hub log odds. More explicitly, if the change in the unnormalized hub value is $x$, both outlet values change by $\gamma r x/[1-\gamma(1-r)]$. The hub Bellman equation therefore yields
+\[
+ x=\frac{\gamma^2r}{1-\gamma(1-r)}x+
+ \lambda\log\!\left((1-p)e^{-t/(2\lambda)}+p e^{t/(2\lambda)}\right).
+\]
+Since $\nu$ puts unit mass at the hub, the change in $F_0$ is $(1-\gamma)x$, equal to the log term multiplied by $\lambda w_0$ with $w_0=[1-\gamma(1-r)]/(1+\gamma r)$. Differentiating twice and three times gives
+\[
+ d^\top H d=\frac{w_0}{\lambda}p(1-p)>0,\qquad
+ T[d,d,d]=\frac{w_0}{\lambda^2}p(1-p)(1-2p).
+\]
+In particular $\imop D=\spanop\{d\}$ intersects $\ker H=\cU_P$ only at zero, which implies \eqref{eq:no-hidden}. The matrix $A^\top H A$ has rank one, with a unit top eigenvector $u_1=G^{-1/2}c/\sqrt{c^\top G^{-1}c}$. Hence $b z_1=\lambda a d$, proving \eqref{eq:rho-routing} and the asserted lower bounds. In this model the correction \eqref{eq:corrected-reward} adds $(1-2p)a^2\delta^2/6$ to the target hub log odds of LS.
+\end{proof}
+
+\paragraph{Numerical check.}
+For the parameters in \cref{sec:experiments}, $p=0.58310430$, $a=1.13408712$ and $(1-2p)a^2/6=-0.03562830$. Write $R_h=\rLS+3 h^2 c_D z_1/4$ and $\mathcal T_h=\{-h,-h/2,h/2,h\}$. We use the two endpoint losses and the secant in \eqref{eq:secant} to compute the excesses below. At positive shift $h$ the first column of excesses approaches $|\beta_D|=0.00424499$, and the second tests the fourth-order bound. The last column checks the four specific shifts used in the lower bound, with predicted limit $|\beta_D|/4=0.00106125$.
+
+\begin{table}[h]
+\centering
+\caption{Rescaled excess regret in routing. The last column uses the same reward at all four shifts.}
+\label{tab:cubic}
+\begin{tabular}{rrrr}
+\toprule
+$h$ & $\mathcal E_h(\rLS)/h^3$ & $\mathcal E_h(R_{\rm corr}^h)/h^4$ &
+$\max_{\delta\in \mathcal T_h}\mathcal E_\delta(R_h)/h^3$\\
+\midrule
+$10^{-2}$ & 0.00417046 & 0.00783156 & 0.00113775\\
+$10^{-3}$ & 0.00423755 & 0.00781369 & 0.00106892\\
+$10^{-4}$ & 0.00424424 & 0.00781189 & 0.00106201\\
+$10^{-5}$ & 0.00424491 & 0.00781171 & 0.00106132\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The script \texttt{code/check\_cubic.py} computes the source geometry in double precision and uses 50-digit decimal arithmetic for the endpoint and secant calculations to resolve the small differences of regrets.

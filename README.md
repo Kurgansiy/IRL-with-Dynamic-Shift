@@ -25,6 +25,28 @@ up to constants that is locally minimax to second order in every direction.
 
 See the [statements](paper/theory.tex) and [proofs](paper/proofs.tex).
 
+## The cost of choosing one reward before the shift
+
+[Sections 3.4 and 3.5](paper/cubic.tex) give the results for a positive
+residual radius and a simple, positive leading eigenvalue.
+
+* **Theorems 3.7 and 3.8.** The excess of LS over the population minimax
+  value is $|\beta_D|\,|\delta|^3+O(\delta^4)$. A source-compatible
+  correction for a known shift reduces the excess to $O(\delta^4)$.
+  The correction uses the budget and the third derivative of the optimal
+  return. See the [expansion and proof](paper/cubic_proofs.tex).
+* **Theorem 3.9.** Choose one reward to use at all shifts in $[-h,h]$ and let
+  the planner use the realized dynamics. Under the stated coverage and
+  linear-algebraic condition, the best worst-case excess has cubic
+  coefficient $|\beta_D|$ for source-compatible rewards and
+  $|\beta_D|/4$ for unrestricted rewards. This allows the reward to depend
+  on the radius. The [proof](paper/universal_proofs.tex) also covers random
+  choices and derives the unrestricted constant for one-sided shifts.
+* **Corollary 3.11.** The [examples](paper/cubic_examples.tex) verify the
+  lower bound in routing and show why the extra condition matters.
+  Run `cd code && python check_cubic.py` from the repository root to
+  reproduce the numerical check.
+
 ## Estimation from one Markov trajectory
 
 [Section 4](paper/statistics.tex) bounds the additional worst-case regret

@@ -22,6 +22,7 @@ Let $\pi_t$ optimize $R_t=(1-t)R_-+tR_+$, $t\in[0,1]$. It minimizes the weighted
 Indeed the other decisions use their common optimum and the visiting weight of this decision is the same for both losses. The secant lies between the two optimal probabilities. Since log odds are affine in $t$ here, some mixture realizes $p_m$.
 
 \subsection{Routing}
+\label[appendix]{app:routing}
 
 Label the states $0,L,R$ and actions $u=-1,+1$ in that order. Start at the hub $0$. The next outlet is $R$ with probability $[1+(q+\delta)u]/2$ and $L$ otherwise, with $q=-0.25$. Either outlet returns to the hub with probability $r=0.65$ and stays in place otherwise. The fixed reward has rows $(0,0),(0,0),(-3,-0.4)$. For any reward matrix write $z_i=\lambda\log\sum_u\exp(R_{i,u}/\lambda)$. Subtracting the outlet Bellman equations cancels the common continuation to the hub, giving
 \[

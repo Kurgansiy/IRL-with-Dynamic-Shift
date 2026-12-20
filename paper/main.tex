@@ -62,7 +62,7 @@ Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
 \printAffiliationsAndNotice{Working preprint}
 
 \begin{abstract}
-An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. We compute the common quadratic coefficient by a generalized eigenvalue problem and bound the excess regret by a cubic remainder. For arbitrary target kernels we give a multiplicative guarantee that approaches one as the kernels approach each other. For one Markov trajectory we bound the excess regret of the fitted policy with high probability, accounting for estimation of the stationary law in the projection. Three solvable examples compare reward transfer with copying the expert.
+An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. When the leading eigenvalue is positive and simple and the reward ball has positive residual radius, we compute the cubic excess and give a compatible correction with fourth-order excess for a known shift. We characterize when a single reward chosen before the shift must pay a cubic cost. In that case we obtain sharp constants for both unrestricted and source-compatible rewards. We also give a relative bound for arbitrary target kernels and a high-probability bound for learning from one Markov trajectory.
 \end{abstract}
 
 \section{Introduction}
@@ -73,17 +73,17 @@ Consider a dispatcher who chooses a route and then serves the arriving job. If a
 There is a particularly simple trap. Suppose the expert maximizes discounted reward plus an entropy bonus with known temperature $\lambda$. A compatible reward is
 $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} transition kernel. Planning with it reproduces the expert after any dynamics change. The choice of representative can therefore determine whether a second stage of control changes anything at all.
 
-We investigate the minimum-norm reward in the stationary geometry of the expert \citep[Definition~3.2]{belomestny2025statistical}. We ask two questions. How much performance must any decision rule lose when rewards observationally equivalent in the source disagree in the target? How much additional loss comes from estimating a reward from one trajectory? Our benchmark allows for the possibility that the true reward lies far from the minimum-norm solution.
+We investigate the minimum-norm reward in the stationary geometry of the expert \citep[Definition~3.2]{belomestny2025statistical}. How much performance must any decision rule lose when rewards that agree on source behavior favor different target actions? What is the additional cost of committing to one reward before observing the target dynamics? The planner sees the new dynamics in either case.
 
 \paragraph{Contributions.}
-For finite state and action spaces we characterize the local minimax value, give a relative bound for arbitrary target kernels and compare fixed compatible rewards across directions of change. We then bound the additional loss from fitting the expert on a single Markov trajectory. The bound covers the stationary weights computed from the fitted policy and gives a sufficient sample size for attaining the population minimax constant.
+For finite models we compute the leading minimax regret and the cubic excess of least squares (LS) under a spectral gap. We give a correction for a known shift and sharp lower bounds for one reward across a family of targets. We identify when a single reward can achieve fourth-order accuracy. For an estimated expert we control the loss from a single trajectory, including the effect of estimating the stationary weights in the LS projection.
 
 \section{The transfer problem}
 \label{sec:problem}
 
 \begin{assumption}[Environment]
 \label{ass:env}
-The state and action sets $\cS,\cA$ are finite and nonempty, $\gamma\in(0,1)$ and $\lambda>0$. The source kernel $P$ and the target kernel $Q$ are known. The reward, discount and temperature are unchanged. For the local analysis, $Q=P_\delta=P+\delta D$ with fixed $D$ satisfying $D\mathbf 1=0$. We take $\delta\to0$ through stochastic kernels, allowing a one-sided limit.
+The state and action sets $\cS,\cA$ are finite and nonempty, $\gamma\in(0,1)$ and $\lambda>0$. The planner knows the source kernel $P$ and target kernel $Q$. The reward, discount and temperature are unchanged. For the local analysis, $Q=P_\delta=P+\delta D$ with fixed $D$ satisfying $D\mathbf 1=0$. We take $\delta\to0$ through stochastic kernels, allowing a one-sided limit.
 \end{assumption}
 
 For a fixed initial state law $\nu$ and stationary randomized policy $\pi$, write
@@ -177,6 +177,7 @@ Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
 This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. Proofs appear in \cref{app:proofs,app:statistics}.
 
 \input{theory}
+\input{cubic}
 
 \input{statistics}
 
@@ -186,13 +187,13 @@ This is the symmetry-point comparison for minimax regret \citep{conde2012symmetr
 \label{sec:related}
 
 \paragraph{Transfer and identifiability.}
-\citet{rolland2022identifiability} give rank conditions for exact generalization from multiple experts. Active selection of source dynamics can reveal additional reward directions \citep{villin2026active}. For one expert, \citet[Theorem~3.12]{schlaginhaufen2024transfer} use the largest principal angle between shaping subspaces to give a quadratic upper bound for small shifts. We identify the leading minimax constant and a reward attaining it.
+\citet{rolland2022identifiability} give rank conditions for exact generalization from multiple experts. Active selection of source dynamics can reveal additional reward directions \citep{villin2026active}. For one expert, \citet[Theorem~3.11]{schlaginhaufen2024transfer} use the largest principal angle between shaping subspaces to give a quadratic upper bound for small shifts. We compute the leading minimax constant and quantify the cost of choosing a reward before the shift.
 
 \paragraph{Choosing a reward.}
 Weighted minimum-norm canonicalization appears in \citet{skalse2024starc}. We use the stationary projection studied statistically by \citet{belomestny2025statistical}. Reward centroids minimize a weighted average loss \citep{lazzati2026centroids}. Our criterion is the worst-case planning loss of \citet{lazzati2026robust}, specialized to the compatible ball and soft control. \citet{hao2026transfer} study coupled estimation of the target soft action values after an anchor normalization. Here we leave the true potential unspecified.
 
 \section{Outlook}
-In each example a single contrast captures the relevant ambiguity. A next step is to test \eqref{eq:spectral} when several potential directions affect distinct decisions. Matching statistical lower bounds for \cref{cor:tabular-rate} and extensions to continuous spaces remain open.
+The cubic formulas assume a simple top eigenvalue. With a repeated eigenvalue, several potential directions may determine the excess simultaneously. Sharp statistical lower bounds for \cref{cor:tabular-rate} and extensions to continuous spaces remain open.
 
 \section*{Impact Statement}
 Transfer changes decisions without new reward data. A misspecified budget can exclude the true reward from the guarantee. Our synthetic controls illustrate how transfer can reduce performance relative to copying the expert.
@@ -204,6 +205,12 @@ Transfer changes decisions without new reward data. A misspecified budget can ex
 \appendix
 \onecolumn
 \input{proofs}
+\clearpage
+\input{cubic_proofs}
+\clearpage
+\input{universal_proofs}
+\clearpage
+\input{cubic_examples}
 \clearpage
 \input{statistical_proofs}
 \clearpage

@@ -1,0 +1,107 @@
+\subsection{Cubic excess and a correction to LS}
+\label{sec:cubic}
+
+Keep the source expert fixed. Define
+\[
+ A=\gamma DG^{-1/2},\enspace
+ H_\delta=\nabla_R^2 F_\delta(\rLS),\enspace
+ T=\nabla_R^3 F_0(\rLS).
+\]
+Thus $H_0=H$. Suppose $b>0$ and the largest eigenvalue $\omega$ of $A^\top H A$ is positive and simple. For a unit top eigenvector $u_1$, put
+\begin{align}
+ z_1&=Au_1,\qquad \omega=z_1^\top H z_1,\nonumber\\
+ K_3(D)&=\tfrac{b^2}{2}z_1^\top\dot H_0z_1,\qquad
+ \beta_D=\tfrac{b^3}{6}T[z_1,z_1,z_1].
+ \label{eq:cubic-coefficients}
+\end{align}
+The dot denotes differentiation in $\delta$ at fixed reward. The two cubic terms play different roles. $K_3(D)$ describes how the minimax value changes with the sign of the shift. $|\beta_D|$ measures the additional cost of LS.
+
+\begin{theorem}[Cubic excess of LS]
+\label{thm:cubic}
+Under \crefrange{ass:env}{ass:budget} and the conditions above, as $\delta\to0$ through admissible shifts,
+\begin{align}
+ \val_\delta
+ &=\delta^2 K(D)+\delta^3 K_3(D)+O(\delta^4),\nonumber\\
+ W_\delta(\pLS^\delta)-\val_\delta
+ &=|\beta_D|\,|\delta|^3+O(\delta^4).
+ \label{eq:cubic-excess}
+\end{align}
+In particular, the order in \eqref{eq:excess} is sharp whenever $\beta_D\ne0$.
+\end{theorem}
+
+\begin{theorem}[Correction for a known shift]
+\label{thm:correction}
+Under the conditions of \cref{thm:cubic}, let
+\begin{align}
+ c_D&=\frac{\beta_D}{b\omega}
+     =\frac{b^2T[z_1,z_1,z_1]}{6z_1^\top H z_1},\nonumber\\
+ R_{\rm corr}^\delta&=\rLS+\delta c_D B_PG^{-1/2}u_1.
+ \label{eq:corrected-reward}
+\end{align}
+This reward is independent of the sign chosen for $u_1$. It belongs to $\cC_M$ whenever $|\delta c_D|\le b$ and satisfies
+\begin{equation}
+ 0\le W_\delta\big(\Opt_\delta(R_{\rm corr}^\delta)\big)-\val_\delta
+ =O(\delta^4).
+ \label{eq:fourth}
+\end{equation}
+\end{theorem}
+
+The correction uses the budget and the realized shift. The derivative in \eqref{eq:corrected-reward} can be evaluated by the linear systems in \cref{lem:third} with $Q=P$, $R=\rLS$ and direction $z_1$.
+
+\subsection{The price of using one reward across targets}
+\label{sec:universal}
+
+Suppose the reward is chosen knowing $\pE,P,D,M$ and a radius $h$, before the shift $\delta\in[-h,h]$ is revealed. The planner then uses the realized kernel $P_\delta$. Write
+\begin{align}
+ \mathcal E_\delta(R)&=W_\delta(\Opt_\delta(R))-\val_\delta,\nonumber\\
+ \mathfrak U_h(\mathcal R)&=
+ \inf_{R\in\mathcal R}\ \sup_{|\delta|\le h}\mathcal E_\delta(R).
+ \label{eq:universal-problem}
+\end{align}
+The reward may depend on $h$. We compare all finite rewards $\mathcal R_{\rm all}=\R^{|\cS||\cA|}$ with the source-compatible class $\cC_P(\pE)$. The worst case in $W_\delta$ always uses $\cC_M$.
+
+\begin{theorem}[Sharp cost of one reward]
+\label{thm:universal}
+Assume the hypotheses of \cref{thm:cubic}, \cref{ass:coverage} and admissibility of small shifts of both signs. Consider the condition
+\begin{equation}
+ z_1^\top H Dv=0
+ \quad\text{for every }v\text{ with }B_Pv\in\imop D.
+ \label{eq:no-hidden}
+\end{equation}
+If \eqref{eq:no-hidden} holds, then as $h\downarrow0$,
+\begin{align}
+ \mathfrak U_h(\mathcal R_{\rm all})
+ &=\tfrac14|\beta_D|h^3+O(h^4),\nonumber\\
+ \mathfrak U_h(\cC_P(\pE))
+ &=|\beta_D|h^3+O(h^4).
+ \label{eq:universal-price}
+\end{align}
+The rewards $\rLS+\tfrac34 h^2 c_D z_1$ and $\rLS$ attain these respective coefficients. The second expansion also holds for $\cC_M$. Randomizing the reward before observing the shift leaves both expansions unchanged when the supremum is taken over expected excesses.
+
+If \eqref{eq:no-hidden} fails, a single $R\in\cC_P(\pE)$ independent of $h$ satisfies $\sup_{|\delta|\le h}\mathcal E_\delta(R)=O(h^4)$.
+\end{theorem}
+
+A sufficient condition for \eqref{eq:no-hidden} is $\imop D\cap\cU_P=\{0\}$. The alternative in \cref{thm:universal} concerns a potential whose first-order effect is itself source shaping. An example appears in \cref{app:exception}.
+
+\begin{corollary}[One-sided shifts]
+\label[corollary]{cor:oneside}
+Under the assumptions of \cref{thm:universal} including \eqref{eq:no-hidden}, but requiring only $0\le\delta\le h$ to be admissible for small $h$, one has
+\begin{equation}
+ \inf_{R\in\mathcal R_{\rm all}}\ \sup_{0\le\delta\le h}
+ \mathcal E_\delta(R)=
+ \frac{|\beta_D|\,h^3}{4(1+\sqrt{3}/2)^3}+O(h^4).
+ \label{eq:one-sided}
+\end{equation}
+\end{corollary}
+
+\begin{corollary}[Routing]
+\label[corollary]{cor:cubic-routing}
+In the three-state model of \cref{app:routing} with $b>0$, let $p=\pE(+1\mid0)$, $c=(0,-1,1)^\top$, and let $w_0$ be the discounted hub mass. With $a=\gamma b\sqrt{c^\top G^{-1}c}/\lambda$,
+\begin{equation}
+ |\beta_D|=\tfrac{\lambda w_0}{6}p(1-p)|1-2p|\,a^3 .
+ \label{eq:rho-routing}
+\end{equation}
+Both expansions in \eqref{eq:universal-price} apply. Thus for $p\ne1/2$ every choice of a single reward incurs worst-case excess at least of order $h^3$, even with the expert known exactly.
+\end{corollary}
+
+Proofs appear in \crefrange{app:cubic}{app:cubic-routing}.

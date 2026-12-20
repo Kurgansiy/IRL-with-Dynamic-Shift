@@ -5,10 +5,11 @@ import unittest
 import numpy as np
 from numpy.testing import assert_allclose
 
+from check_cubic import routing_rows
 from shift.compact import Compact, log_moments
 from shift.experiment import Evaluation, sampling, summarize, transfer
 from shift.gaussian import LinearGaussian
-from shift.tabular import Routing
+from shift.tabular import Routing, logit
 
 MODELS = (Routing(), Compact(), LinearGaussian())
 
@@ -93,6 +94,32 @@ class TestRouting(unittest.TestCase):
         small = 1.e-3
         ratios = [Evaluation(m, pi, d).radius/d**2 for d in (-small, small)]
         assert_allclose(np.mean(ratios), m.local_coefficient(pi), rtol=1e-6)
+
+    def test_cubic_excess_and_correction(self):
+        m = Routing()
+        expert = m.optimum(m.truth(), 0.)
+        center = m.recover(expert)["ls"]
+        low, high = m.endpoints(expert)
+        # The difference of endpoint logits at shift 1/2 is the half-width per unit shift.
+        a = logit(m.optimum(high, .5)[0, 1]) - logit(m.optimum(low, .5)[0, 1])
+        scale = (1 - 2 * expert[0, 1]) * a / 6
+        cubic, rows = routing_rows()
+        h, raw, corrected, fixed = map(float, rows[0])
+        one_reward = center.copy()
+        one_reward[0] += .75 * h**2 * m.temp * scale * a * np.array([-.5, .5])
+        costs = []
+        for d in (h, -h, h/2, -h/2):
+            t = Evaluation(m, expert, d)
+            costs.append(t.score(m.optimum(one_reward, d))["excess"])
+            adjusted = center + d * scale * (high - center)
+            assert_allclose(m.optimum(adjusted, 0.), expert, atol=1.e-13, rtol=0)
+            if d == h:
+                assert_allclose(t.score(m.optimum(center, d))["excess"], raw*h**3, atol=5.e-15)
+                assert_allclose(t.score(m.optimum(adjusted, d))["excess"],
+                                corrected*h**4, atol=5.e-15)
+        assert_allclose(max(costs), fixed*h**3, atol=5.e-15)
+        assert_allclose(float(rows[-1][1]), float(cubic), rtol=2.e-5)
+        assert_allclose(float(rows[-1][3]), float(cubic)/4, rtol=1.e-4)
 
     def test_ball_and_orthogonality(self):
         m = Routing()

@@ -1,0 +1,64 @@
+\subsection{The cubic expansion and the corrected reward}
+\label[appendix]{app:cubic}
+
+Throughout this subsection assume the hypotheses of \cref{thm:cubic}. Recall $R_0=\rLS$. Use the linear functional $\ell(y)=b z_1^\top H y$ and the scalar
+\[
+ m_\delta=\tfrac12 b^2\delta^2 z_1^\top H_\delta z_1.
+\]
+Every effective reward in \cref{lem:shift} is $R_0+\delta b Au$ for some $\norm{u}_2\le1$. We first give a common expansion that also covers rewards selected using only an upper bound on $|\delta|$.
+
+\begin{lemma}[Uniform maximization over the reward ball]
+\label[lemma]{lem:cubic-max}
+Fix $0\le L<\infty$. Uniformly over admissible $|\delta|\le h$ and $\norm{y}_2\le Lh^2$, as $h\downarrow0$,
+\begin{equation}
+ W_\delta\big(\Opt_\delta(R_0+y)\big)
+ =m_\delta+|\delta|\left|\delta^2\beta_D-\ell(y)\right|+O(h^4).
+ \label{eq:small-center}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $x=\delta b Au$. By \cref{lem:bregman}, the regret at the effective reward $R_0+x$ equals
+\begin{align*}
+ \Breg_{F_\delta}(R_0+x,R_0+y)
+ &=\Breg_{F_\delta}(R_0+x,R_0)+\Breg_{F_\delta}(R_0,R_0+y)\\
+ &\quad-\inner{\nabla F_\delta(R_0+y)-\nabla F_\delta(R_0)}{x}.
+\end{align*}
+By \cref{lem:derivatives}, all derivatives used below are bounded on a fixed compact neighborhood of $(0,R_0)$. Expanding in reward, then replacing the third derivative at $\delta$ by $T$ and the Hessian in the mixed term by $H$, gives
+\begin{align}
+ \Breg_{F_\delta}(R_0+x,R_0+y)
+ &=\tfrac{\delta^2b^2}{2}\,u^\top A^\top H A u + p_{\delta,y}(u)+O(h^4),\nonumber\\
+ p_{\delta,y}(u)&=
+ \tfrac{\delta^2b^2}{2}\,u^\top A^\top(H_\delta-H)A u
+ +\tfrac{\delta^3b^3}{6}T[Au,Au,Au]-\delta b(Au)^\top H y .
+ \label{eq:odd-perturbation}
+\end{align}
+Indeed, the absolute remainder is bounded by a constant times
+$\norm{x}_2^4+|\delta|\norm{x}_2^3+\norm{y}_2^2+
+\norm{x}_2(|\delta|\norm{y}_2+\norm{y}_2^2)$, uniformly on the ball. The Lipschitz constant of $p_{\delta,y}$ there is at most $C|\delta|h^2$ since $H_\delta-H=O(|\delta|)$.
+
+Write $u=t u_1+u_\perp$ with $u_\perp\perp u_1$, and let $s\in\{-1,1\}$ minimize $r=\norm{u-su_1}_2$. If $\omega_2$ denotes the largest eigenvalue on $u_1^\perp$ (zero for a trivial complement), then
+\begin{align*}
+ \omega-u^\top A^\top H A u
+ &\ge \omega(1-\norm{u}_2^2)+(\omega-\omega_2)\norm{u_\perp}_2^2
+ \ge (\omega-\omega_2)(1-t^2)\\
+ &\ge \tfrac12(\omega-\omega_2)r^2 .
+\end{align*}
+Here $r^2\le 2(1-|t|)$ and $\omega-\omega_2>0$. Thus the polynomial in \eqref{eq:odd-perturbation} at $u$ exceeds its value at $su_1$ by at most
+\[
+ -c_0\delta^2 r^2+C|\delta|h^2r\le C^2h^4/(4c_0),
+ \qquad c_0=b^2(\omega-\omega_2)/4 .
+\]
+This bound is uniform down to $\delta=0$. Both poles are feasible, so the maximum equals the larger of the two pole values up to $O(h^4)$. Those values are $m_\delta\pm(\delta^3\beta_D-\delta\ell(y))$. This proves \eqref{eq:small-center}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cubic,thm:correction}]
+The pair $u=\pm u_1$ gives a lower bound for every policy by \eqref{eq:two-point}. Odd powers of the reward displacement cancel in the average, so
+\begin{equation}
+ \val_\delta\ \ge\ S_{P_\delta}(\delta b z_1)=m_\delta+O(\delta^4).
+ \label{eq:pole-average}
+\end{equation}
+For an upper bound use $\Opt_\delta(R_0+\delta^2 c_Dz_1)$. Since $\ell(c_Dz_1)=\beta_D$, \cref{lem:cubic-max} with $h=|\delta|$ gives $m_\delta+O(\delta^4)$. This policy is precisely the one from \eqref{eq:corrected-reward}, since \cref{lem:shift} sends the added shaping term $\delta c_D B_PG^{-1/2}u_1$ to $\delta^2 c_D z_1$ in the target. Its source potential relative to $R_0$ is $\delta c_DG^{-1/2}u_1$, whose $G$-norm is $|\delta c_D|$. This proves feasibility under the stated bound. Changing the sign of $u_1$ also changes the sign of $c_D$, leaving their product invariant.
+
+Consequently $\val_\delta=m_\delta+O(\delta^4)$ and \eqref{eq:fourth} follows. Now $H_\delta=H+\delta\dot H_0+O(\delta^2)$ and $K(D)=b^2\omega/2$ by \cref{cor:spectral}. This gives the expansion of $\val_\delta$. Taking $y=0$ in \eqref{eq:small-center} and subtracting $\val_\delta$ proves the LS excess formula.
+\end{proof}

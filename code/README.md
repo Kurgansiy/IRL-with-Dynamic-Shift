@@ -134,6 +134,13 @@ The entire compatible norm ball has budget $M=0.50$. Transfer depends
 only on the right-minus-left potential. Its extrema are obtained by solving
 one linear system with $B_P^\top\operatorname{diag}(\rho_E)B_P$.
 
+Run `python check_cubic.py` to reproduce the routing calculation in Appendix A.10.
+The script evaluates the exact minimax secant and both endpoint KL losses
+using 50-digit decimal arithmetic after fitting the source geometry. The
+three columns compare the LS cubic excess, the fourth-order bound after
+correction, and one unrestricted reward evaluated at four shifts. The
+last column is a maximum over just those four points.
+
 ### Compact — continuous state, four actions
 
 The state and initial law are on $[-1,1]$, with uniform initial law. An action
