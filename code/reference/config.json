@@ -1,0 +1,39 @@
+{
+  "models": [
+    {
+      "gamma": 0.9,
+      "temp": 1.0,
+      "routing": -0.25,
+      "reset": 0.65,
+      "budget": 0.5,
+      "name": "routing",
+      "seed": 2027
+    },
+    {
+      "gamma": 0.9,
+      "temp": 1.0,
+      "alpha": 0.72,
+      "b": 1.0,
+      "noise_sd": 0.35,
+      "budget": 0.75,
+      "name": "gaussian",
+      "seed": 2028
+    },
+    {
+      "gamma": 0.9,
+      "temp": 1.0,
+      "radius": 0.3,
+      "name": "compact",
+      "seed": 2029
+    }
+  ],
+  "sizes": [
+    128,
+    512,
+    2048,
+    8192,
+    32768
+  ],
+  "repeats": 64,
+  "shift": 0.4
+}
