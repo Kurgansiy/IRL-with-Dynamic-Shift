@@ -1,6 +1,6 @@
 # Inverse reinforcement learning under a change of dynamics
 
-Given one stationary expert trajectory, which compatible reward should we use
+Given one expert trajectory, which compatible reward should we use
 to plan after a change in the transition kernel? We study fully observed,
 entropy-regularized control with known source and target dynamics. The expert's
 reward, temperature and discount stay fixed. The learner observes neither
@@ -47,10 +47,45 @@ residual radius and a simple, positive leading eigenvalue.
   Run `cd code && python check_cubic.py` from the repository root to
   reproduce the numerical check.
 
+## Minimax rates from one trajectory
+
+[Section 4.3](paper/minimax.tex) compares the information available to
+three decision rules. The loss is the worst compatible regret of the
+realized policy minus the population minimax value. The maximum over
+compatible rewards is **inside** the expectation over demonstrations.
+The shift is fixed before sampling.
+
+For a fixed finite model under Assumption A8 and the nondegeneracy
+conditions in Theorem 4.5, the following are matching rates for small
+shift radii $h$ and $N$ consecutive expert state-action pairs.
+
+| Rule | Minimax expected excess |
+| --- | --- |
+| A single policy for all targets | $N^{-1}+h^2$ |
+| One reward, replanned under each target kernel | $N^{-1}+h/\sqrt N+h^3$ |
+| A policy chosen using both the data and the target | $N^{-1}+h/\sqrt N$ |
+
+For $N^{-1/2}\ll h\ll N^{-1/4}$ the fitted LS reward matches the last
+rate and improves on reusing one policy. The comparison allows arbitrary
+randomized rules. The same rates hold for fixed quantiles above 75%.
+Under the additional hypotheses of Corollary 4.6, the large-shift
+asymptotic within the local model ($h\to0$, $N^{1/4}h\to\infty$) gives
+a factor of four between the LS risk and the best unrestricted
+single-reward risk.
+
+* [Appendix B.4](paper/exact_pair.tex) proves the local characterization
+  by two least favorable rewards. The [rank-two numerical test](code/tests/test_pair.py)
+  checks the pair equations and the two worst directions on a grid.
+* [Appendix B.5](paper/rate_lower.tex) derives the statistical lower
+  bounds using nearby expert policies with overlapping trajectory laws.
+* [Appendices B.6 and B.7](paper/rate_upper.tex) prove the matching upper
+  bounds, the quantile results and the sharper constants, and check the
+  assumptions in a neighborhood of the routing expert.
+
 ## Estimation from one Markov trajectory
 
-[Section 4](paper/statistics.tex) bounds the additional worst-case regret
-when the expert policy is estimated. [Appendix B](paper/statistical_proofs.tex)
+[Sections 4.1 and 4.2](paper/statistics.tex) bounds the additional worst-case regret
+when the expert policy is estimated. [Appendices B.1–B.3](paper/statistical_proofs.tex)
 gives the proofs. The bounds use the same population reward set for all fits.
 
 * **Theorem 4.1** gives a deterministic transfer bound for any estimated

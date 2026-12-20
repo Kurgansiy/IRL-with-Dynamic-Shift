@@ -23,6 +23,15 @@ including the two figures as PNG and vector PDF. The checked-in summaries in
 The per-replicate CSV is regenerated locally. Figures require Matplotlib.
 All commands below assume that the working directory is `code/`.
 
+The test suite includes a three-state example for Theorem 4.4 with two
+independent directions of reward ambiguity. It solves the stationarity
+and equal-loss equations for the two rewards, then checks the result
+against 4,096 directions for shifts of both signs. Run the following command for this check alone.
+
+```bash
+python -m unittest discover -s tests -p test_pair.py -v
+```
+
 ```bash
 # Fast check with no graphics
 python run.py --no-plots --repeats 4 --sizes 512 2048 --out runs/smoke

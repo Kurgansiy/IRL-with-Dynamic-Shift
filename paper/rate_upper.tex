@@ -1,0 +1,120 @@
+\subsection{Upper bounds without a logarithmic factor}
+\label[appendix]{app:rate-upper}
+
+Let $\widehat\theta(a\mid s)=(N_{sa}+1/2)/(N_s+|\cA|/2)$ and write $\epsilon_N=\norm{\widehat\theta-\theta}_\infty$. The next argument uses second moments for a fixed finite model. The high-probability results of \cref{thm:trajectory} also allow misspecified policy classes and penalties.
+
+\begin{lemma}[Estimation and perturbation of the robust loss]
+\label[lemma]{lem:root-risk}
+Under \cref{ass:experiment}, $\sup_{\theta\in\Theta}\E_\theta\epsilon_N^2\le C/N$. If $\theta'$ is sufficiently close to $\theta\in\Theta$, then uniformly over policies and $|\delta|\le h_0$,
+\begin{align}
+ \left|\sqrt{W_{\theta,\delta}(\pi)}-\sqrt{W_{\theta',\delta}(\pi)}\right|
+ &\le C\norm{\theta-\theta'}_\infty,\qquad
+ \left|\sqrt{\val_{\theta,\delta}}-\sqrt{\val_{\theta',\delta}}\right|
+ \le C\norm{\theta-\theta'}_\infty .
+ \label{eq:root-stability}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For $\widehat\rho^{\,\rm emp}(s,a)=N_{sa}/N$, \cref{ass:mix} gives
+\[
+ \E_\theta\big(\widehat\rho^{\,\rm emp}(s,a)-\rho_\theta(s,a)\big)^2
+ \le\frac1N\left(1+2\sum_{j\ge1}4^{-\lfloor j/\tau\rfloor}\right).
+\]
+Indeed, for $X_i=\mathbf 1\{Z_i=(s,a)\}-\rho_\theta(s,a)$ the bound on $|\E_\theta[X_{i+j}\mid Z_i]|$ also bounds $|\E_\theta[X_iX_{i+j}]|$ for either initial law. On summing over all pairs, $U=\norm{\widehat\rho^{\,\rm emp}-\rho_\theta}_1$ satisfies $\E_\theta U^2\le C/N$ in fixed dimension. Put $\mu_*=\min_{\theta\in\Theta,s}\mu_\theta(s)>0$. When $U\le\mu_*/2$, all empirical state frequencies are at least $\mu_*/2$, so subtraction of the two conditional proportions gives $\epsilon_N\le C(U+N^{-1})$. Otherwise use $\epsilon_N\le1$ and $\Pr_\theta(U>\mu_*/2)\le C/N$.
+
+\paragraph{The square root of regret.}
+For a fixed $\pi$ put $g(R)=\reg_\delta(\pi,R)\ge0$. By \cref{lem:curvature}, the second derivative along $v$ is at most $L\norm{v}_\infty^2$, with $L=1/[\lambda(1-\gamma)]$. For every real $t$,
+\[
+ 0\le g(R+tv)\le g(R)+t\inner{\nabla g(R)}{v}
+                       +\tfrac L2t^2\norm{v}_\infty^2 .
+\]
+The quadratic on the right has nonpositive discriminant when $v\ne0$. Substituting the resulting slope bound at $t=1$, then interchanging the rewards, yields
+\begin{equation}
+ \left|\sqrt{\reg_\delta(\pi,R+v)}-\sqrt{\reg_\delta(\pi,R)}\right|
+ \le\sqrt{L/2}\,\norm{v}_\infty .
+ \label{eq:root-regret}
+\end{equation}
+Compare $r_\theta+\delta Y_\theta u$ and $r_{\theta'}+\delta Y_{\theta'}u$ for the same $\norm{u}_2\le1$. By \cref{app:exact-pair}, their distance is at most $C\norm{\theta-\theta'}_\infty$ uniformly in $u$. Taking the supremum over $u$, then the infimum over policies, preserves this Lipschitz bound and proves \eqref{eq:root-stability}.
+\end{proof}
+
+\begin{proof}[Upper bounds in \cref{thm:rates}]
+Fix a small radius $a_0>0$ so that on $\epsilon_N\le a_0$ the fitted expert lies in the regular neighborhood of \cref{lem:root-risk}. All bounds below are uniform there. The complementary event costs $O(N^{-1})$ in expectation for any rule, since its probability is at most $C/N$ and $W_{\theta,\delta}(\pi)$ is bounded for every policy. Indeed, all true effective rewards are uniformly bounded and the action entropy lies in $[0,\log|\cA|]$.
+
+\paragraph{Target-dependent decisions.}
+For any nearby table $\theta'$, $\val_{\theta',\delta}\le C\delta^2$ by planning with $r_{\theta'}$ and using \cref{lem:bregman,lem:curvature} for the displacements $\delta Y_{\theta'}u$. Let $\widehat\pi_\delta$ minimize $W_{\widehat\theta,\delta}$ over policies. For any infeasible estimated budget set $\widehat b=\sqrt{(M^2-\norm{r_{\widehat\theta}}_{\rho_{\widehat\theta}}^2)_+}$. In that case the fitted class consists of its LS reward alone. The minimum exists by continuity and compactness. A measurable choice follows by subdividing the policy cube into closed dyadic subcubes. At each level take the first child of the preceding cube whose intersection with the policy simplex contains a global minimizer. For each fixed sample and nonempty intersection this test compares two minima of continuous functions over fixed compact sets, hence is Borel in $\delta$. The nested cubes shrink to a minimizer, and the set of samples is finite. On the good event,
+\[
+ \sqrt{W_{\theta,\delta}(\widehat\pi_\delta)}
+ \le\sqrt{\val_{\widehat\theta,\delta}}+C\epsilon_N
+ \le\sqrt{\val_{\theta,\delta}}+2C\epsilon_N.
+\]
+Squaring gives $L_{\theta,\delta}(\widehat\pi_\delta)\le C(h\epsilon_N+\epsilon_N^2)$.
+
+\paragraph{One reward.}
+The fitted LS reward is $r_{\widehat\theta}$, including the stationary weights of the fitted chain. It differs from $r_\theta$ by at most $C\epsilon_N$ in sup norm. The deterministic bound \eqref{eq:global-stat} with $s_{P_\delta}\le C h$ therefore gives excess at most $C(h^3+h\epsilon_N+\epsilon_N^2)$.
+
+\paragraph{One policy.}
+The fitted policy $\widehat\theta$ is optimal for $\lambda\log\widehat\theta$ under every kernel. Under $P_\delta$ this reward is equivalent to
+\[
+ r_\theta-\delta\gamma D f_{\mathrm{LS},\theta}
+   +\lambda(\log\widehat\theta-\log\theta).
+\]
+Its distance to any true effective reward is at most $C(h+\epsilon_N)$ since the policy entries are bounded away from zero on the good event. The Bregman and curvature bounds give $W_{\theta,\delta}(\widehat\theta)\le C(h+\epsilon_N)^2$. Taking expectations in all three bounds and using \cref{lem:root-risk} proves the stated upper rates.
+\end{proof}
+
+\begin{proof}[Quantile assertion in \cref{thm:rates}]
+Use the quantile $q_{1-\eta}(X)=\inf\{x:\Pr(X\le x)\ge 1-\eta\}$ separately at each expert and shift. For fixed $\eta$ the expectation bounds imply the upper rates by Markov's inequality. For the common lower bound, \eqref{eq:pointwise-separation} ensures that at each sample and output at least one of the losses is at least $c_2(t^2+ht)/2$. Integrating the sum of the two event indicators against the overlap of the sample laws and the common conditional decision rule gives
+\[
+ \max_{i=0,1}\mathbb P_i\{L_{\theta_i,h}(\widehat\pi_h)\ge c_2(t^2+ht)/2\}\ge 1/4 ,
+\]
+where the probabilities include any internal randomization. For IRL, draw the reward once and consider its four counterfactual deployments in \eqref{eq:four-tests}. At least one excess is at least $|\beta_D(\theta_0)|h^3/8$ for each draw and small enough $h$. Hence some fixed shift has probability at least $1/4$ of this event. For BC the analogous two shifts $0,h$ give probability at least $1/2$ at a threshold of order $h^2$. In each class take the larger of the applicable lower bounds. Since $\eta<1/4$, these probabilities imply the required quantile bounds.
+\end{proof}
+
+\clearpage
+\subsection{Uniform constants and the routing experiment}
+\label[appendix]{app:sharp-stat}
+
+\begin{proof}[Proof of \cref{cor:sharp-stat}]
+The compactness of $\Theta$ and the simple positive leading eigenvalue at each table yield uniform positive lower bounds on the eigenvalue, its gap and $b_\theta$. After shrinking the regular neighborhood, the same holds for nearby fitted tables. A unit top eigenvector can be chosen analytically on local charts by the implicit function theorem for a simple eigenpair. The products $c_D z_1$ and $c_D B_PG^{-1/2}u_1$ are independent of its sign and hence locally Lipschitz with uniform constants on a finite cover. The same argument bounds the Taylor remainders and the inverse spectral gap in \cref{lem:cubic-max} uniformly. The maximum $B_*$ exists by continuity of $|\beta_D(\theta)|$.
+
+Consider the following effective target rewards, with the right sides evaluated at the indicated table $\theta$,
+\[
+ R_\theta^{(1)}=r_\theta,\qquad
+ R_\theta^{(2)}=r_\theta+\tfrac34 h^2 c_D z_1,\qquad
+ R_\theta^{(3)}=r_\theta+\delta^2 c_D z_1.
+\]
+The first two are independent of the realized shift. The third is equivalent to \eqref{eq:corrected-reward} under target shaping. For each fitted rule evaluate the same expressions at $\widehat\theta$. If its residual radius or spectral gap makes the correction undefined, use the fitted LS reward. On $\epsilon_N\le a_0$ with $a_0$ sufficiently small, each fitted reward differs from its population version by at most $C\epsilon_N$ and every true effective reward differs from that population version by at most $Ch$.
+
+For a true effective reward $R'$ and any of the three centers $R=R_\theta^{(j)}$, put $v=R_{\widehat\theta}^{(j)}-R$. The exact identity
+\[
+ \Breg_{F_\delta}(R',R+v)-\Breg_{F_\delta}(R',R)
+ =\Breg_{F_\delta}(R,R+v)
+   -\inner{\nabla F_\delta(R+v)-\nabla F_\delta(R)}{R'-R}
+\]
+and \cref{lem:curvature} bound the absolute difference by $C(\epsilon_N^2+h\epsilon_N)$. This remains true after maximizing over the common population class and subtracting the common minimax value. By \cref{lem:root-risk} and the bounded-loss argument for the complementary event, each expected excess differs from the corresponding population excess by at most $Cs_N(h)$.
+
+For the first rule, \cref{thm:cubic} gives worst population excess $B_* h^3+O(h^4)$. For the second, \cref{lem:cubic-max} gives
+\[
+ \mathcal E_{\theta,\delta}(R_\theta^{(2)})
+ =|\beta_D(\theta)|\,|\delta|\,|\delta^2-3h^2/4|+O(h^4),
+ \qquad \mathcal E_{\theta,\delta}(R)=L_{\theta,\delta}\big(\Opt_\delta(R)\big).
+\]
+The leading maximum equals $B_* h^3/4$. This upper bound uses no condition on hidden shaping directions. At a maximizer satisfying \eqref{eq:no-hidden}, \eqref{eq:four-tests} gives the matching lower bound $B_*h^3/4-O(h^4)$ for any data-dependent single reward. Finally, \cref{thm:correction} gives $O(h^4)$ for the third rule. If $h\lesssim N^{-1/6}$ then $h^4\lesssim h/\sqrt N$, as claimed.
+\end{proof}
+
+\paragraph{Verification for routing.}
+The source chain is irreducible and has self-loops at the outlets, so some power of the pair kernel is strictly positive. On a sufficiently small closed ball of positive policy tables the entries of this power have a common positive lower bound. Hence its action contracts total variation by a common factor strictly less than one. Taking a further power gives \cref{ass:mix}. Both signs of the shift are admissible.
+
+Use the fixed reward and transition parameters in \cref{app:routing}. The right outlet has lower soft value and the source contrast $q$ is negative, so $p=\pE(+1\mid0)>1/2$. Thus the probability of entering the right outlet from the hub is less than $1/2$ and its stationary mass is at most $1/[2(1+r)]$. The conditional probability of the action with cost $3$ there is $1/(1+e^{2.6})<0.07$. Consequently
+\[
+ \norm{\rLS}_{\rhoE}^2\le \norm{R^\star}_{\rhoE}^2
+ \le\frac{9\cdot0.07+0.16\cdot0.93}{2(1+r)}<0.25=M^2 .
+\]
+By \cref{app:cubic-routing} the top eigenvalue is simple and positive, \eqref{eq:no-hidden} holds and $\beta_D\ne0$.
+
+It remains to check that the optimal LS decision moves at first order. Suppose $f_{\mathrm{LS}}(R)=f_{\mathrm{LS}}(L)$, where $R,L$ here denote the two outlet states. Let $\bar r_j$ be the mean LS reward at outlet $j$ under the expert. The shaping term is then identical at both outlets. Since the left policy is uniform and the right one is not, the mean log probability is strictly larger on the right. Thus $\bar r_R>\bar r_L$. On the other hand the outlet columns of the normal equations $B_P^\top\diag(\rhoE)\rLS=0$ give
+\[
+ [1-\gamma(1-r)]\,\bar r_j
+ =\gamma r\,\E_{\pE}[\rLS(0,A)\mid S=0,S'=j],\qquad j\in\{L,R\}.
+\]
+Indeed, the stationary flow from the hub to $j$ equals $r\mu_E(j)$. At the hub, equality of the outlet potentials makes the shaping term independent of the action. Hence $\rLS(0,+1)>\rLS(0,-1)$ because $p>1/2$. The positive action is less likely conditional on reaching $R$ than on reaching $L$, since $q<0$. The displayed equations imply $\bar r_R<\bar r_L$, a contradiction. Therefore $c^\top f_{\mathrm{LS}}\ne0$ for the contrast in \cref{cor:cubic-routing}. Since $D=d c^\top$ and $d^\top H d>0$, the separation condition for behavioral cloning follows. All strict inequalities persist on a sufficiently small closed ball, and the rank-one calculation in \cref{app:cubic-routing} applies throughout.
