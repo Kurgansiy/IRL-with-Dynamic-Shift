@@ -24,8 +24,27 @@ kernel and at least two actions, LS is the unique fixed compatible reward
 up to constants that is locally minimax to second order in every direction.
 
 See the [statements](paper/theory.tex) and [proofs](paper/proofs.tex).
-The population results assume a known expert policy. The statistical
-excess bound for an estimated policy remains a conjecture.
+
+## Estimation from one Markov trajectory
+
+[Section 4](paper/statistics.tex) bounds the additional worst-case regret
+when the expert policy is estimated. [Appendix B](paper/statistical_proofs.tex)
+gives the proofs. The bounds use the same population reward set for all fits.
+
+* **Theorem 4.1** gives a deterministic transfer bound for any estimated
+  reward. At a shift $\delta$ and stationary reward error $\varepsilon_N$,
+  the excess over the population minimax value is at most a constant times
+  $|\delta|^3+|\delta|\varepsilon_N+\varepsilon_N^2$.
+* **Theorem 4.2** combines [Belomestny et al., Theorem 4.5](https://arxiv.org/pdf/2512.06956v2)
+  with a perturbation bound for the fitted stationary law. With high
+  probability the result holds for every target kernel on the same event.
+* **Corollary 4.3** specializes the rate to tabular policies, including
+  the half-count fit in routing under the stated interior condition.
+  For a fixed finite model with positive leading constant, LS attains
+  the population minimax ratio almost surely along one trajectory when
+  $\delta_N\to0$ and $N\delta_N^2/\log N\to\infty$.
+
+The continuous examples illustrate behavior beyond the finite-state theorems.
 
 ## Results at a shift of +0.4
 

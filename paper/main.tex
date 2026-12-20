@@ -15,11 +15,9 @@
 \theoremstyle{definition}
 \newtheorem{assumption}{Assumption}
 \renewcommand{\theassumption}{A\arabic{assumption}}
-\newtheorem{conjecture}[theorem]{Conjecture}
 \crefname{assumption}{Assumption}{Assumptions}
 \Crefname{assumption}{Assumption}{Assumptions}
-\crefname{conjecture}{Conjecture}{Conjectures}
-\Crefname{conjecture}{Conjecture}{Conjectures}
+\newcommand{\pen}{\operatorname{pen}}
 \newcommand{\fLS}{f_{\mathrm{LS}}}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\imop}{\operatorname{im}}
@@ -64,7 +62,7 @@ Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
 \printAffiliationsAndNotice{Working preprint}
 
 \begin{abstract}
-An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. We compute the common quadratic coefficient by a generalized eigenvalue problem and bound the excess regret by a cubic remainder. For arbitrary target kernels we give a multiplicative guarantee that approaches one as the kernels approach each other. We also identify shifts for which copying the expert incurs strictly larger worst-case regret. Three solvable examples illustrate the role of reward ambiguity and the effect of estimating the expert from one trajectory.
+An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. We compute the common quadratic coefficient by a generalized eigenvalue problem and bound the excess regret by a cubic remainder. For arbitrary target kernels we give a multiplicative guarantee that approaches one as the kernels approach each other. For one Markov trajectory we bound the excess regret of the fitted policy with high probability, accounting for estimation of the stationary law in the projection. Three solvable examples compare reward transfer with copying the expert.
 \end{abstract}
 
 \section{Introduction}
@@ -78,7 +76,7 @@ $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} 
 We investigate the minimum-norm reward in the stationary geometry of the expert \citep[Definition~3.2]{belomestny2025statistical}. We ask two questions. How much performance must any decision rule lose when rewards observationally equivalent in the source disagree in the target? How much additional loss comes from estimating a reward from one trajectory? Our benchmark allows for the possibility that the true reward lies far from the minimum-norm solution.
 
 \paragraph{Contributions.}
-For finite state and action spaces we characterize the local minimax value, give a relative bound for arbitrary target kernels and compare fixed compatible rewards across directions of change. These results assume access to the expert policy. We separate this population problem from the statistical question of estimating the policy from demonstrations. The latter motivates a conjecture and paired trajectory experiments.
+For finite state and action spaces we characterize the local minimax value, give a relative bound for arbitrary target kernels and compare fixed compatible rewards across directions of change. We then bound the additional loss from fitting the expert on a single Markov trajectory. The bound covers the stationary weights computed from the fitted policy and gives a sufficient sample size for attaining the population minimax constant.
 
 \section{The transfer problem}
 \label{sec:problem}
@@ -105,7 +103,7 @@ The subscript $Q$ denotes any target, and $0$ denotes the source $P$. The soft B
 
 \begin{assumption}[Expert]
 \label{ass:expert}
-The population expert $\pE=\Opt_0(R^\star)$ is known at every state for some unknown finite reward $R^\star$. In particular, $\pE(a\mid s)>0$ for every $(s,a)$.
+The expert satisfies $\pE=\Opt_0(R^\star)$ at every state for some unknown finite reward $R^\star$. In particular, $\pE(a\mid s)>0$ for every $(s,a)$.
 \end{assumption}
 
 \begin{assumption}[Source law]
@@ -113,7 +111,7 @@ The population expert $\pE=\Opt_0(R^\star)$ is known at every state for some unk
 Fix a stationary state distribution $\mu_E$ of the source chain under $\pE$ with $\mu_E(s)>0$ for all $s$. Write $\rhoE(s,a)=\mu_E(s)\pE(a\mid s)$ and $\norm{R}_{\rhoE}^2=\E_{\rhoE}R^2$.
 \end{assumption}
 
-The population results require no mixing rate. The initial law $\nu$ can differ from $\mu_E$.
+The population analysis assumes access to $\pE$ and requires no mixing rate. The initial law $\nu$ can differ from $\mu_E$.
 
 \begin{assumption}[Reward budget]
 \label{ass:budget}
@@ -176,39 +174,11 @@ Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
  W_Q(\pLS^Q)\le 2\val_Q,\qquad \pLS^Q=\Opt_Q(\rLS).
 \]
 \end{proposition}
-This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. All proofs are in \cref{app:proofs}.
+This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. Proofs appear in \cref{app:proofs,app:statistics}.
 
 \input{theory}
 
-\section{Estimation from one trajectory}
-\label{sec:statistics}
-
-In the sample problem the learner observes $\mathcal D_N=(S_t,A_t)_{t=0}^{N-1}$ from the stationary source expert. The expert policy is unknown. The data contain no rewards or target demonstrations.
-
-Fit a positive policy $\widehat\pi_E$ from the sample. Given $P$, compute a full-support stationary state-action law $\widehat\rho$ under $\widehat\pi_E$ and set
-\begin{align}
- \widehat f&\in\argmin_f
- \norm{\lambda\log\widehat\pi_E+B_Pf}_{\widehat\rho}^2,
- \nonumber\\
- \widehat R&=\lambda\log\widehat\pi_E+B_P\widehat f,
- \qquad \widehat\pi_\delta=\Opt_\delta(\widehat R).
- \label{eq:plugin}
-\end{align}
-For an estimated policy, the worst case in \eqref{eq:minimax} always uses the \emph{population} set. Our statistical criterion is the excess $W_\delta(\widehat\pi_\delta)-\val_\delta$. It measures estimation and decision error separately from the unavoidable loss. The evaluator can also report $\reg_\delta(\widehat\pi_\delta,R^\star)$ on a specified data-generating reward.
-
-\begin{conjecture}[Statistical excess]
-\label[conjecture]{conj:stat}
-In the finite model, on the event
-$\norm{\widehat R-\rLS}_{\rhoE}\le\varepsilon_N$, for small $\varepsilon_N,|\delta|$ and exact planning, we conjecture that
-\begin{equation}
- W_\delta(\widehat\pi_\delta)-\val_\delta
- \lesssim |\delta|^3+|\delta|\varepsilon_N+\varepsilon_N^2.
- \label{eq:stat}
-\end{equation}
-\end{conjecture}
-The constants may depend on coverage, temperature and discount. For a nonzero $K(D)$, \eqref{eq:stat} predicts asymptotic minimax efficiency when $\varepsilon_N=o(|\delta|)$.
-
-For general state spaces the corresponding program requires bounds on density ratios and the action of $D$ on potentials. We plan to separate the estimation of the expert, the stationary projection and the accuracy of target planning. A lower bound for estimating a reward alone cannot settle a lower bound for control. We will need statistically close source laws whose optimal target actions are separated.
+\input{statistics}
 
 \input{experiments}
 
@@ -216,16 +186,16 @@ For general state spaces the corresponding program requires bounds on density ra
 \label{sec:related}
 
 \paragraph{Transfer and identifiability.}
-\citet{rolland2022identifiability} give rank conditions for exact generalization from multiple experts. For one expert, \citet[Theorem~3.12]{schlaginhaufen2024transfer} bound transfer error through the largest principal angle of the two shaping subspaces. In particular, a quadratic upper bound in the size of a small shift is already available. Our question concerns the leading minimax constant and which representative attains it. Active selection of several source dynamics can expose additional reward directions \citep{villin2026active}. We fix one source.
+\citet{rolland2022identifiability} give rank conditions for exact generalization from multiple experts. Active selection of source dynamics can reveal additional reward directions \citep{villin2026active}. For one expert, \citet[Theorem~3.12]{schlaginhaufen2024transfer} use the largest principal angle between shaping subspaces to give a quadratic upper bound for small shifts. We identify the leading minimax constant and a reward attaining it.
 
 \paragraph{Choosing a reward.}
 Weighted minimum-norm canonicalization appears in \citet{skalse2024starc}. We use the stationary projection studied statistically by \citet{belomestny2025statistical}. Reward centroids minimize a weighted average loss \citep{lazzati2026centroids}. Our criterion is the worst-case planning loss of \citet{lazzati2026robust}, specialized to the compatible ball and soft control. \citet{hao2026transfer} study coupled estimation of the target soft action values after an anchor normalization. Here we leave the true potential unspecified.
 
 \section{Outlook}
-The source data identify a set of plausible rewards. The target kernel determines which disagreements within that set matter. In the examples a single contrast suffices. The next test is a target where different potential directions change different decisions. In this setting the local spectral formula in \eqref{eq:constant} remains computable even when evaluating the exact minimax policy becomes difficult. The statistical question is how much data are needed to realize this local advantage.
+In each example a single contrast captures the relevant ambiguity. A next step is to test \eqref{eq:spectral} when several potential directions affect distinct decisions. Matching statistical lower bounds for \cref{cor:tabular-rate} and extensions to continuous spaces remain open.
 
 \section*{Impact Statement}
-Transfer can change decisions despite the absence of new reward data. The norm budget specifies which errors the procedure protects against. Misspecifying it can give misleading guarantees. The examples use synthetic systems and include a control where the transferred policy is worse than the original expert.
+Transfer changes decisions without new reward data. A misspecified budget can exclude the true reward from the guarantee. Our synthetic controls illustrate how transfer can reduce performance relative to copying the expert.
 
 \bibliography{references}
 \bibliographystyle{icml2027}
@@ -234,6 +204,8 @@ Transfer can change decisions despite the absence of new reward data. The norm b
 \appendix
 \onecolumn
 \input{proofs}
+\clearpage
+\input{statistical_proofs}
 \clearpage
 \input{models}
 \end{document}

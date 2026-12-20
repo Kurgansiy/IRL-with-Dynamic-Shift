@@ -1,0 +1,183 @@
+\section{Proofs for estimation from a single trajectory}
+\label[appendix]{app:statistics}
+
+We first prove a deterministic inequality for an arbitrary estimated reward. The only probabilistic input will be the source policy and reward bounds in \citet[Theorem~4.5]{belomestny2025statistical}. We account separately for the fitted stationary weights in \eqref{eq:plugin}.
+
+\subsection{Curvature and the cost of reward estimation}
+\label{app:curvature}
+
+\begin{lemma}[Uniform curvature]
+\label[lemma]{lem:curvature}
+For any finite $R$, any stochastic $Q$ and any reward directions $h,k$,
+\begin{align}
+ 0\le h^\top\nabla_R^2F_Q(R)h
+ &\le \frac{\norm{h}_{d_Q^{\pi_{Q,R}}}^2}{\lambda(1-\gamma)},\qquad
+ |h^\top\nabla_R^2 F_Q(R)k|
+ \le\frac{\norm{h}_\infty\norm{k}_\infty}{\lambda(1-\gamma)}.
+ \label{eq:curvature}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Write $\pi=\pi_{Q,R}$, $d=d_Q^\pi$, $\mu=\mu_Q^\pi$, $v=(I-\gamma Q^\pi)^{-1}\Pi_\pi h$ and $q=h+\gamma Qv$. Then $v=\Pi_\pi q$. By \cref{lem:derivatives} and conditional centering,
+\[
+ \lambda h^\top\nabla_R^2F_Q(R)h
+ =\norm{q-Ev}_d^2=\norm{q}_d^2-\norm{v}_\mu^2.
+\]
+Convexity of the square gives $q^2\le h^2/(1-\gamma)+\gamma Q(v^2)$ pointwise. The balance equation in \eqref{eq:occupancy} gives
+$\gamma\mu^\top Q^\pi=\mu^\top-(1-\gamma)\nu^\top$. Consequently
+\[
+ \norm{q}_d^2-\norm{v}_\mu^2
+ \le\frac{\norm{h}_d^2}{1-\gamma}-(1-\gamma)\norm{v}_\nu^2
+ \le\frac{\norm{h}_d^2}{1-\gamma}.
+\]
+The mixed bound follows by Cauchy--Schwarz for the positive semidefinite Hessian and $\norm{h}_d\le\norm{h}_\infty$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:stat}]
+Fix a target $Q$. Write $R_0=\rLS$ and choose a minimizer $v$ in \eqref{eq:effective-error}, which exists since $\imop B_Q$ is a closed finite-dimensional subspace. Put $e=\widehat R-R_0-B_Qv$. Then $\norm{e}_\infty=a_Q$, and target shaping leaves the planner unchanged, so $\widehat\pi_Q=\Opt_Q(R_0+e)$. For any $f\in\F_b$, the effective displacement $z=\gamma(Q-P)f$ in \cref{lem:shift} satisfies $\norm{z}_\infty\le s_Q$. By \cref{lem:bregman},
+\begin{align}
+ &\reg_Q(\widehat\pi_Q,R_0+z)-\reg_Q(\pLS^Q,R_0+z)\nonumber\\
+ &\quad=\Breg_{F_Q}(R_0+z,R_0+e)-\Breg_{F_Q}(R_0+z,R_0)\nonumber\\
+ &\quad=\Breg_{F_Q}(R_0,R_0+e)
+       +\inner{\nabla F_Q(R_0)-\nabla F_Q(R_0+e)}{z}.
+ \label{eq:three-points}
+\end{align}
+The two terms are controlled by \cref{lem:curvature} along the same segment,
+\begin{align*}
+ \Breg_{F_Q}(R_0,R_0+e)
+ &=\int_0^1 t\,e^\top\nabla^2 F_Q(R_0+te)e\,dt
+ \le\frac{a_Q^2}{2\lambda(1-\gamma)},\\
+ \left|\inner{\nabla F_Q(R_0)-\nabla F_Q(R_0+e)}{z}\right|
+ &\le\int_0^1|z^\top\nabla^2 F_Q(R_0+te)e|\,dt
+ \le\frac{s_Qa_Q}{\lambda(1-\gamma)} .
+\end{align*}
+Taking the maximum over $f$ bounds $W_Q(\widehat\pi_Q)-W_Q(\pLS^Q)$ by their sum. This comparison does not require the two policies to have a common worst reward. Applying \cref{lem:curvature} to $\Breg_{F_Q}(R_0+z,R_0)$ also yields
+\[
+ \val_Q\le W_Q(\pLS^Q)\le\frac{s_Q^2}{2\lambda(1-\gamma)}.
+\]
+Thus \cref{thm:relative} bounds the population excess by
+$W_Q(\pLS^Q)-\val_Q\le c_{\gamma,\lambda}s_Q\val_Q\le c_{\gamma,\lambda}s_Q^3/[2\lambda(1-\gamma)]$.
+Adding the two comparisons proves \eqref{eq:global-stat}. Finally,
+$a_Q\le\norm{\widehat R-R_0}_\infty\le\norm{\widehat R-R_0}_{\rhoE}/\sqrt{r_{\min}}$
+and $s_{P_\delta}=L_D|\delta|$. This gives \eqref{eq:stat} without any small-error assumption. If $\varepsilon_N=o(|\delta|)$, its right side is $o(\delta^2)$. The ratio claim follows from $\val_\delta/\delta^2\to K(D)>0$ in \cref{thm:local}.
+\end{proof}
+
+\subsection{Replacing the expert stationary law by the fitted law}
+\label{app:weights}
+
+For each fitted policy, define the auxiliary LS projection using the population weights,
+\begin{equation}
+ f^\circ=\argmin_f\norm{\widehat r+B_Pf}_{\rhoE}^2,\qquad
+ R^\circ=\widehat r+B_Pf^\circ .
+ \label{eq:population-projection}
+\end{equation}
+This is the reconstruction in Algorithm~1 of \citet{belomestny2025statistical}. It is used only in the analysis. The estimator \eqref{eq:plugin} can be computed from the trajectory and $P$.
+
+\begin{lemma}[Perturbation of the stationary projection]
+\label[lemma]{lem:weights}
+Under the assumptions of \cref{thm:trajectory}, $r_{\mathcal P}>0$. For every $\widehat\pi_E\in\mathcal P$,
+\begin{align}
+ \norm{\widehat R-R^\circ}_{\rhoE}
+ &\le \lambda A_{\mathcal P}\sqrt{\mathcal K(\widehat\pi_E)},\label{eq:weight-bound}\\
+ a_Q&\le\frac{\norm{R^\circ-\rLS}_{\rhoE}}{\sqrt{r_{\min}}}
+       +\kappa_Q\norm{\widehat R-R^\circ}_{\rhoE}
+ \qquad\text{for every }Q.
+ \label{eq:effective-projection}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $T=T_{\pE}$ and $\widehat T=T_{\widehat\pi_E}$. By \cref{ass:source,ass:mix}, a sufficiently high power of $T$ has strictly positive entries. Each $\pi\in\mathcal P$ satisfies $T_\pi\ge\alpha T$ entrywise. A common power of all $T_\pi$ is therefore strictly positive, with a common positive lower bound on all entries. In particular each chain has a unique stationary law with full support. This law depends continuously on $\pi$ by the stationary linear system with normalization, so the minimum defining $r_{\mathcal P}$ is attained on the compact class and is strictly positive.
+
+\paragraph{Stationary distribution.}
+We use $\norm{p-q}_{\rm TV}=\norm{p-q}_1/2$ for probability vectors. With $x=\widehat\rho-\rhoE$ as a column vector, $\mathbf 1^\top x=0$. Hence \cref{ass:mix} implies
+\[
+ \norm{x^\top T^\tau}_1
+ =\left\|\sum_z x_z\big(T^\tau(z,\cdot)-\rhoE^\top\big)\right\|_1
+ \le\tfrac12\norm{x}_1 .
+\]
+By stationarity,
+$x^\top=x^\top T^\tau+\widehat\rho^\top(\widehat T^\tau-T^\tau)$.
+Telescoping the powers and using the $\ell^1$ contraction of multiplication of row vectors by stochastic matrices gives
+\begin{align}
+ \norm{\widehat\rho-\rhoE}_1
+ &\le2\tau\max_z\norm{\widehat T(z,\cdot)-T(z,\cdot)}_1
+ \le2\tau\max_s\norm{\widehat\pi_E(\cdot\mid s)-\pE(\cdot\mid s)}_1\nonumber\\
+ &\le2\tau\sqrt{2\mathcal K(\widehat\pi_E)/\mu_{\min}} .
+ \label{eq:stationary-perturbation}
+\end{align}
+The last step is Pinsker's inequality applied at each state, followed by the lower bound on its stationary mass.
+
+\paragraph{Normal equations.}
+Let $u=\widehat f-f^\circ$ and $w=B_Pu=\widehat R-R^\circ$. The two projections satisfy
+$\inner{R^\circ}{w}_{\rhoE}=\inner{\widehat R}{w}_{\widehat\rho}=0$. It follows that
+\[
+ \norm{w}_{\rhoE}^2
+ =\sum_z\big(\rhoE(z)-\widehat\rho(z)\big)\widehat R(z)w(z)
+ \le\norm{\widehat\rho-\rhoE}_1
+       \norm{\widehat R}_\infty\norm{w}_{\rhoE}/\sqrt{r_{\min}}.
+\]
+Comparing the fitted objective with $f=0$ shows
+\[
+ \norm{\widehat R}_\infty
+ \le\frac{\norm{\widehat R}_{\widehat\rho}}{\sqrt{r_{\mathcal P}}}
+ \le\frac{\norm{\widehat r}_{\widehat\rho}}{\sqrt{r_{\mathcal P}}}
+ \le\frac{\lambda\log(1/\alpha)}{\sqrt{r_{\mathcal P}}}.
+\]
+Together with \eqref{eq:stationary-perturbation} this gives \eqref{eq:weight-bound}, including the trivial case $w=0$.
+
+\paragraph{Effect on planning.}
+Since $B_Pu=B_Qu+\gamma(Q-P)u$, using $v=u$ in \eqref{eq:effective-error} yields
+\[
+ a_Q\le\norm{R^\circ-\rLS}_\infty+\gamma\norm{(Q-P)u}_\infty
+ \le \frac{\norm{R^\circ-\rLS}_{\rhoE}}{\sqrt{r_{\min}}}
+ +\kappa_Q\norm{G^{1/2}u}_2.
+\]
+Now $\norm{G^{1/2}u}_2=\norm{w}_{\rhoE}$. This proves \eqref{eq:effective-projection}. In particular the effect of changing the projection weights on the target decision vanishes at $Q=P$.
+\end{proof}
+
+\subsection{One trajectory and the tabular rate}
+\label{app:trajectory}
+
+\begin{proof}[Proof of \cref{thm:trajectory}]
+We apply \citet[Theorem~4.5, equations (4.4)--(4.5)]{belomestny2025statistical} to \eqref{eq:fit} and \eqref{eq:population-projection}. The finite state set can be embedded in a Euclidean space. Full support of $\rhoE$ gives $\xi\ll\rhoE$ and $N_0<\infty$. Assumptions 4.2 and 4.3 of that result are precisely the mixing and policy-class conditions in \cref{ass:mix,ass:fit}, with the entropy exponent denoted here by $d$ and the failure probability by $\eta$. The minimizer in \eqref{eq:fit} exists by compactness and lower semicontinuity. A measurable choice is possible since there are only finitely many samples of each length. For $N\ge2\tau$ the two estimates hold on a single event of probability at least $1-\eta$,
+\begin{equation}
+ \sqrt{\mathcal K(\widehat\pi_E)}\le C_{\rm IRL}u_N(\eta),\qquad
+ \norm{R^\circ-\rLS}_{\rhoE}
+ \le C_{\rm IRL}\lambda\sqrt{\ell_\alpha}\,u_N(\eta).
+ \label{eq:previous-bounds}
+\end{equation}
+Here we have used $\sqrt{x}+\sqrt{y}\le\sqrt{2(x+y)}$ and enlarged the common constant as needed. In particular, the cited reward error is relative to the LS representative. No identification of the generating reward is required.
+
+On this event \cref{lem:weights} gives $a_Q\le U_N(Q,\eta)$ for every $Q$. If the estimator uses $\rhoE$, the two projections coincide and the second term in \eqref{eq:effective-projection} is zero. In either case apply \cref{thm:stat}, whose right side is increasing in $a_Q\ge0$. All inequalities after \eqref{eq:previous-bounds} are deterministic, so no sample splitting or union bound over target kernels is needed.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:tabular-rate}]
+Let $\mathcal P_\alpha$ be the product of the closed probability simplices with entries at least $\alpha$. Partitioning $[0,1]^p$ into cells of side at most $u$ and choosing one policy per occupied cell gives at most $(2/u)^p$ points for $0<u\le1$. A single point suffices for $1<u\le2$. Thus \cref{ass:fit} holds with $d=p$ and $\Lambda=2$. For zero penalty $\mathfrak a_N=0$ since $\pE\in\mathcal P_\alpha$. For fixed $\alpha$, $u_N(\eta)^2\lesssim v_N(\eta)$. On $|\delta|\le1$, $\kappa_{P_\delta}=\gamma|\delta|\norm{DG^{-1/2}}_{2\to\infty}$ is uniformly bounded. Substitution of \eqref{eq:trajectory-radius} into \eqref{eq:global-stat} proves \eqref{eq:tabular-rate}.
+
+\paragraph{Half-count estimator.}
+Let $N_{sa}$ count visits to $(s,a)$ and $N_s=\sum_a N_{sa}$. On the same floored class use the penalty
+\[
+ \pen_N(\pi)=-\frac{1}{2N}\sum_{s,a}\log\pi(a\mid s).
+\]
+The oracle term is at most $\pen_N(\pE)\le p\log(1/\alpha)/(2N)$, so the rate is unchanged. Denote the corresponding scale in \eqref{eq:oracle-scale} by $u_N^{\rm hc}(\eta)$ and let $\pi_{\min}=\min_{s,a}\pE(a\mid s)$. Suppose
+\begin{equation}
+ C_{\rm IRL}\sqrt{2/\mu_{\min}}\,u_N^{\rm hc}(\eta)<\pi_{\min}-\alpha.
+ \label{eq:interior}
+\end{equation}
+Then \eqref{eq:previous-bounds} and the statewise Pinsker bound put the constrained minimizer strictly above the floor in every coordinate. The objective is strictly convex, with row weights $N_{sa}+1/2>0$. The rowwise first-order conditions therefore give exactly the unconstrained estimate
+\[
+ \widehat\pi_E(a\mid s)=\frac{N_{sa}+1/2}{N_s+|\cA|/2}.
+\]
+This identifies the implemented rule on the same event, including its fitted stationary weights. The floor is only used to analyze this rule.
+
+\paragraph{Shrinking shifts.}
+Set $\eta_N=N^{-2}$. In a fixed finite model $v_N(\eta_N)=O(\log N/N)$, so \eqref{eq:interior} holds eventually. The failure probabilities are summable. By the first Borel--Cantelli lemma the bounds hold almost surely for all sufficiently large prefixes. When $K(D)>0$, \cref{thm:local} gives $\val_{\delta_N}\ge K(D)\delta_N^2/2$ eventually. Dividing \eqref{eq:tabular-rate} by this lower bound yields
+\[
+ 0\le \frac{W_{\delta_N}(\widehat\pi_{\delta_N})}{\val_{\delta_N}}-1
+ \lesssim |\delta_N|+
+ \frac{\sqrt{\log N/N}}{|\delta_N|}+
+ \frac{\log N}{N\delta_N^2}\longrightarrow 0 .
+\]
+\end{proof}
