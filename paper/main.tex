@@ -8,9 +8,23 @@
 \usepackage[preprint]{icml2027}
 \usepackage{amsmath,amssymb,mathtools,amsthm}
 \usepackage[capitalize,noabbrev]{cleveref}
-\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
-\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\crefname{assumption}{Assumption}{Assumptions}
+\Crefname{assumption}{Assumption}{Assumptions}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\newcommand{\fLS}{f_{\mathrm{LS}}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\imop}{\operatorname{im}}
+\newcommand{\Breg}{\mathcal B}
+\newcommand{\cH}{\mathcal H}
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
 \newcommand{\cS}{\mathcal S}
@@ -47,10 +61,10 @@ Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
 \icmlkeywords{Inverse reinforcement learning, dynamics shift, minimax regret, reward ambiguity}
 \vskip 0.3in
 ]
-\printAffiliationsAndNotice{Research plan and preliminary experiments}
+\printAffiliationsAndNotice{Working preprint}
 
 \begin{abstract}
-An expert controls a system before its dynamics change. Which reward should we infer from a single trajectory to control the modified system? Even exact knowledge of the expert policy leaves a family of rewards that can disagree on the new optimal action. We study the policy obtained by planning with the compatible reward of smallest stationary mean square. Under a reward norm bound, this representative is the center of the ambiguity set. We give a factor-two guarantee for worst-case regret and formulate conjectures on the leading minimax constant, uniqueness and statistical error under small changes of dynamics. Three solvable examples separate gains on a fixed reward from protection against ambiguity. They also exhibit compatible rewards for which simply copying the expert wins.
+An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. We compute the common quadratic coefficient by a generalized eigenvalue problem and bound the excess regret by a cubic remainder. For arbitrary target kernels we give a multiplicative guarantee that approaches one as the kernels approach each other. We also identify shifts for which copying the expert incurs strictly larger worst-case regret. Three solvable examples illustrate the role of reward ambiguity and the effect of estimating the expert from one trajectory.
 \end{abstract}
 
 \section{Introduction}
@@ -63,13 +77,18 @@ $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} 
 
 We investigate the minimum-norm reward in the stationary geometry of the expert \citep[Definition~3.2]{belomestny2025statistical}. We ask two questions. How much performance must any decision rule lose when rewards observationally equivalent in the source disagree in the target? How much additional loss comes from estimating a reward from one trajectory? Our benchmark allows for the possibility that the true reward lies far from the minimum-norm solution.
 
-\paragraph{Scope of this draft.}
-We derive the geometry of the ambiguity set, a general comparison bound and exact model-specific benchmarks. \Cref{sec:plan} gives a research plan. Its asymptotic and statistical claims are conjectures. All experiments keep the state and action spaces, information, reward, discount and temperature fixed across deployment.
+\paragraph{Contributions.}
+For finite state and action spaces we characterize the local minimax value, give a relative bound for arbitrary target kernels and compare fixed compatible rewards across directions of change. These results assume access to the expert policy. We separate this population problem from the statistical question of estimating the policy from demonstrations. The latter motivates a conjecture and paired trajectory experiments.
 
 \section{The transfer problem}
 \label{sec:problem}
 
-Start with finite $\cS,\cA$, discount $\gamma\in(0,1)$ and temperature $\lambda>0$. The known source kernel is $P$. The new kernel $P_\delta=P+\delta D$ is also known. Each row of $D$ sums to zero and $\delta$ is restricted to values giving stochastic kernels. For the local analysis we fix $D$ and let $\delta\to0$. For a fixed initial law $\nu$ and stationary randomized policy $\pi$, write
+\begin{assumption}[Environment]
+\label{ass:env}
+The state and action sets $\cS,\cA$ are finite and nonempty, $\gamma\in(0,1)$ and $\lambda>0$. The source kernel $P$ and the target kernel $Q$ are known. The reward, discount and temperature are unchanged. For the local analysis, $Q=P_\delta=P+\delta D$ with fixed $D$ satisfying $D\mathbf 1=0$. We take $\delta\to0$ through stochastic kernels, allowing a one-sided limit.
+\end{assumption}
+
+For a fixed initial state law $\nu$ and stationary randomized policy $\pi$, write
 \begin{equation}
 \label{eq:J}
 \begin{aligned}
@@ -80,70 +99,93 @@ Start with finite $\cS,\cA$, discount $\gamma\in(0,1)$ and temperature $\lambda>
  \reg_\delta(\pi,R)&=F_\delta(R)-J_\delta(\pi,R).
 \end{aligned}
 \end{equation}
-We use $\Opt_\delta(R)$ for the soft Bellman policy, defined at every state. The normalized state-action occupancy $d_\delta^\pi$ is the law of $(S_T,A_T)$ at an independent time with $\Pr(T=t)=(1-\gamma)\gamma^t$.
+The normalized state-action occupancy $d_\delta^\pi$ is the law of $(S_T,A_T)$ at an independent time with $\Pr(T=t)=(1-\gamma)\gamma^t$.
 
-\paragraph{Observations.}
-We observe $\mathcal D_N=(S_t,A_t)_{t=0}^{N-1}$ generated by $\pE=\Opt_0(R^\star)$ in the source. The trajectory starts in stationarity. Assume that the chain mixes geometrically and that its stationary state-action law $\rhoE$ has full support. There are no reward observations and no target demonstrations. The target initial law need not be the stationary source law.
+The subscript $Q$ denotes any target, and $0$ denotes the source $P$. The soft Bellman policy $\Opt_Q(R)$ is defined at every state.
 
-\paragraph{What the demonstrations determine.}
-Write $Pf(s,a)=\E[f(S')\mid s,a]$ and $B_Pf(s,a)=f(s)-\gamma Pf(s,a)$. Soft Bellman optimality gives the entire class \citep{cao2021identifiability}
+\begin{assumption}[Expert]
+\label{ass:expert}
+The population expert $\pE=\Opt_0(R^\star)$ is known at every state for some unknown finite reward $R^\star$. In particular, $\pE(a\mid s)>0$ for every $(s,a)$.
+\end{assumption}
+
+\begin{assumption}[Source law]
+\label{ass:source}
+Fix a stationary state distribution $\mu_E$ of the source chain under $\pE$ with $\mu_E(s)>0$ for all $s$. Write $\rhoE(s,a)=\mu_E(s)\pE(a\mid s)$ and $\norm{R}_{\rhoE}^2=\E_{\rhoE}R^2$.
+\end{assumption}
+
+The population results require no mixing rate. The initial law $\nu$ can differ from $\mu_E$.
+
+\begin{assumption}[Reward budget]
+\label{ass:budget}
+For a fixed finite $M$, the true reward admits a choice of additive constant with $\norm{R^\star}_{\rhoE}\le M$. The uncertainty set consists of all compatible rewards satisfying this bound.
+\end{assumption}
+
+\subsection{Compatible rewards}
+
+We view $P$ as a matrix with rows indexed by $(s,a)$ and columns by the next state. Define
+\[
+ (Ef)(s,a)=f(s),\quad B_P=E-\gamma P,\quad
+ \rlog=\lambda\log\pE .
+\]
+The operator $\Pi_\pi$ averages over actions under $\pi$ at each state. For any kernel $Q$ write $Q^\pi=\Pi_\pi Q$.
+
+Let $\cC_P(\pE)=\{R:\Opt_0(R)=\pE\}$ and $\cC_M=\{R\in\cC_P(\pE):\norm{R}_{\rhoE}\le M\}$. The least-squares (LS) representative \citep{belomestny2025statistical} is
 \begin{equation}
- \cC_P(\pE)=\rlog+\cU_P,\qquad \cU_P=\operatorname{im}B_P.
+ \rLS=\argmin_{R\in\cC_P(\pE)}\norm{R}_{\rhoE}^2.
+ \label{eq:ls}
+\end{equation}
+
+\begin{proposition}[Geometry of the reward class]
+\label[proposition]{prop:geometry}
+Under \crefrange{ass:env}{ass:budget}, the compatible class has the representation \citep{cao2021identifiability}
+\begin{equation}
+ \cC_P(\pE)=\rlog+\cU_P,\qquad \cU_P=\imop B_P.
  \label{eq:compatible}
 \end{equation}
-Indeed $R=\rlog+B_Pf$ has soft value $f$ in the source. Conversely, taking $f$ to be the source value recovers this representation. In the target,
+The matrix $G=B_P^\top\diag(\rhoE)B_P$ is positive definite. The LS reward is unique and satisfies
+\begin{align}
+ \rLS&=\rlog+B_P\fLS,\nonumber\\
+ \fLS&=-G^{-1}B_P^\top\diag(\rhoE)\rlog .
+ \label{eq:potential}
+\end{align}
+With $b^2=M^2-\norm{\rLS}_{\rhoE}^2$, the uncertainty set is
 \begin{equation}
- B_Pf=B_{P_\delta}f+\gamma\delta Df.
- \label{eq:shift}
+ \cC_M=\rLS+B_P\F_b,\quad
+ \F_b=\{f:f^\top Gf\le b^2\}.
+ \label{eq:ball}
 \end{equation}
-The first term adds $(1-\gamma)\E_\nu f$ to every policy's return by telescoping. Only the second term can change the ordering of policies.
+\end{proposition}
+
+The same stationary law weights both the budget and the LS objective. A pointwise bound or a sign constraint can change the center of the uncertainty set.
 
 \subsection{A decision under reward ambiguity}
 
-Use $\norm{R}_{\rhoE}^2=\E_{\rhoE}R^2$. The canonical representative is
-\begin{equation}
- \rLS=\argmin_{R\in\cC_P(\pE)}\norm{R}_{\rhoE}^2
-      =(I-\Pi_{\cU_P})\rlog,
- \label{eq:ls}
-\end{equation}
-with orthogonal projection in $L^2(\rhoE)$. Suppose our only extra information is $\norm{R^\star}_{\rhoE}\le M$. The intersection with \eqref{eq:compatible} is
-\begin{equation}
-\label{eq:ball}
-\begin{aligned}
- \cC_M&=\rLS+\{B_Pf:\norm{B_Pf}_{\rhoE}\le b\},\\
- b^2&=M^2-\norm{\rLS}_{\rhoE}^2.
-\end{aligned}
-\end{equation}
-This follows from orthogonality. The same geometry need not hold under a pointwise reward bound or a sign constraint. Constants belong to $\cU_P$. We can center a reward before checking membership up to an additive constant.
-
-Our two population benchmarks are
+Our population benchmarks are
 \begin{equation}
  W_\delta(\pi)=\sup_{R\in\cC_M}\reg_\delta(\pi,R),
  \qquad
  \val_\delta=\inf_\pi W_\delta(\pi).
  \label{eq:minimax}
 \end{equation}
-The infimum uses knowledge of the source expert, the budget and both dynamics. Thus $\val_\delta$ measures unavoidable loss even with unlimited demonstrations. The policy $\pLS^\delta=\Opt_\delta(\rLS)$ can be computed without knowing the budget.
+The infimum is over all stationary randomized policies with access to the expert, the budget and both kernels. Thus $\val_\delta$ measures the loss that remains even with unlimited demonstrations. The LS policy $\pLS^\delta=\Opt_\delta(\rLS)$ can be computed without knowing $M$.
 
 \begin{proposition}[Symmetry bound]
-\label{prop:center}
-Whenever \eqref{eq:ball} is nonempty,
-$W_\delta(\pLS^\delta)\le 2\val_\delta$.
+\label[proposition]{prop:center}
+Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
+\[
+ W_Q(\pLS^Q)\le 2\val_Q,\qquad \pLS^Q=\Opt_Q(\rLS).
+\]
 \end{proposition}
-\begin{proof}
-For an admissible displacement $u$, both $\rLS\pm u$ are feasible. For any $\pi$, affinity in the reward gives
-\begin{align*}
- \sum_{\pm}\reg_\delta(\pi,\rLS\pm u)
- &=\sum_{\pm}\reg_\delta(\pLS^\delta,\rLS\pm u)\\
- &\quad+2\reg_\delta(\pi,\rLS).
-\end{align*}
-The left side is at most $2W_\delta(\pi)$. Discard the nonnegative last term and one summand, then maximize over $u$ and minimize over $\pi$.
-\end{proof}
-This is the symmetry-point argument for minimax regret \citep{conde2012symmetry}. It gives no pointwise dominance over the expert. For example, when the centered log reward is feasible, copying the expert has zero regret on that reward.
+This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. All proofs are in \cref{app:proofs}.
 
-\subsection{Estimation and planning}
+\input{theory}
 
-Fit a positive policy $\widehat\pi_E$ by conditional likelihood or a model-specific estimator. For known $P$ compute its stationary law $\widehat\rho$ and set
+\section{Estimation from one trajectory}
+\label{sec:statistics}
+
+In the sample problem the learner observes $\mathcal D_N=(S_t,A_t)_{t=0}^{N-1}$ from the stationary source expert. The expert policy is unknown. The data contain no rewards or target demonstrations.
+
+Fit a positive policy $\widehat\pi_E$ from the sample. Given $P$, compute a full-support stationary state-action law $\widehat\rho$ under $\widehat\pi_E$ and set
 \begin{align}
  \widehat f&\in\argmin_f
  \norm{\lambda\log\widehat\pi_E+B_Pf}_{\widehat\rho}^2,
@@ -154,79 +196,17 @@ Fit a positive policy $\widehat\pi_E$ by conditional likelihood or a model-speci
 \end{align}
 For an estimated policy, the worst case in \eqref{eq:minimax} always uses the \emph{population} set. Our statistical criterion is the excess $W_\delta(\widehat\pi_\delta)-\val_\delta$. It measures estimation and decision error separately from the unavoidable loss. The evaluator can also report $\reg_\delta(\widehat\pi_\delta,R^\star)$ on a specified data-generating reward.
 
-\section{Planned theoretical results}
-\label{sec:plan}
-
-\subsection{The local cost of ambiguity}
-
-Write $H=\nabla^2 F_0(\rLS)$ in state-action coordinates and $\norm{h}_H^2=h^\top Hh$. Define
-\begin{equation}
- K(D)=\frac{\gamma^2}{2}\sup_{\norm{B_Pf}_{\rhoE}\le b}
-                 \norm{Df}_H^2.
- \label{eq:constant}
-\end{equation}
-The normalization in \eqref{eq:J} is included in $H$.
-
-\begin{conjecture}[Local minimax value]
-\label{conj:local}
-For fixed finite spaces with full support and $b>0$,
-\begin{align*}
- \val_\delta&=\delta^2 K(D)+O(|\delta|^3),\\
- W_\delta(\pLS^\delta)-\val_\delta&=O(|\delta|^3).
-\end{align*}
-\end{conjecture}
-
-\paragraph{Proposed argument.}
-By \eqref{eq:shift} one can replace the ambiguity set in the target by perturbations $\rLS+\delta h$ with $h=\gamma Df$. The regret of the center policy is the Bregman divergence
-\begin{align*}
- &F_\delta(\rLS+\delta h)-F_\delta(\rLS)\\
- &\hspace{18pt}{}-\delta\inner{\nabla F_\delta(\rLS)}{h}.
-\end{align*}
-Taylor expansion gives the same quadratic term for $h$ and $-h$. Their average gives a lower bound on every policy's worst loss by the proof of \cref{prop:center}. The technical step is to control the remainder uniformly in the admissible potentials and the target kernel. If $K(D)=0$, an additive statement is still meaningful, whereas a ratio of regrets can be undefined.
-
-\paragraph{A computable prediction.}
-With $G=B_P^\top\operatorname{diag}(\rhoE)B_P$, the candidate coefficient equals $\gamma^2 b^2/2$ times the largest generalized eigenvalue of $(D^\top H D,G)$. For a perturbation $h$, differentiate the soft Bellman equation once to solve
-\[
- v_h(s)=\E_{a\sim\pE(\cdot\mid s)}
- \big[h(s,a)+\gamma Pv_h(s,a)\big].
-\]
-A second differentiation yields the quadratic form
-\[
- \norm{h}_H^2=\frac{1}{\lambda}
- \E_{d_0^{\pE}}\!\big[(h-B_Pv_h)^2\big].
-\]
-This representation identifies which directions of the dynamics perturbation matter for decisions.
-
-\subsection{Which representative works in every direction?}
-
-For fixed $g$ let $\pi_g^\delta=\Opt_\delta(\rLS+B_Pg)$.
-For one shift direction, distinct $g$ may give the same policy.
-
-\begin{conjecture}[Universal local choice]
-\label{conj:unique}
-Suppose $P$ has strictly positive entries and there are at least two actions. For any fixed admissible $D$,
-\begin{align*}
- W_\delta(\pi_g^\delta)-\val_\delta
- &\ge \tfrac12\gamma^2\delta^2\norm{Dg}_H^2-O(|\delta|^3).
-\end{align*}
-Among fixed compatible rewards, only $\rLS$ up to a constant attains excess $o(\delta^2)$ for every $D$.
-\end{conjecture}
-
-The intended proof averages the quadratic losses for $f$ and $-f$. The cross term against $g$ cancels. Under full support $\ker H=\cU_P$. For nonconstant $g$ one can choose zero-sum rows of $D$ so that $Dg$ is any prescribed vector outside $\cU_P$. Strict positivity permits sufficiently small changes in both signs. This argument concerns a single choice made before seeing the target direction.
-
-\subsection{Estimation from a Markov trajectory}
-
 \begin{conjecture}[Statistical excess]
-\label{conj:stat}
-In the fixed finite model, on the event
-$\norm{\widehat R-\rLS}_{\rhoE}\le\varepsilon_N$, for small $\varepsilon_N,|\delta|$ and exact planning, we aim to show
+\label[conjecture]{conj:stat}
+In the finite model, on the event
+$\norm{\widehat R-\rLS}_{\rhoE}\le\varepsilon_N$, for small $\varepsilon_N,|\delta|$ and exact planning, we conjecture that
 \begin{equation}
  W_\delta(\widehat\pi_\delta)-\val_\delta
  \lesssim |\delta|^3+|\delta|\varepsilon_N+\varepsilon_N^2.
  \label{eq:stat}
 \end{equation}
 \end{conjecture}
-The constants may depend on coverage, temperature and discount. The center regret should be quadratic in the estimation error, while the change in occupancy should be linear. Pairing the latter with the residual shaping term in \eqref{eq:shift} produces the mixed term. For a nonzero $K(D)$, \eqref{eq:stat} predicts asymptotic minimax efficiency when $\varepsilon_N=o(|\delta|)$.
+The constants may depend on coverage, temperature and discount. For a nonzero $K(D)$, \eqref{eq:stat} predicts asymptotic minimax efficiency when $\varepsilon_N=o(|\delta|)$.
 
 For general state spaces the corresponding program requires bounds on density ratios and the action of $D$ on potentials. We plan to separate the estimation of the expert, the stationary projection and the accuracy of target planning. A lower bound for estimating a reward alone cannot settle a lower bound for control. We will need statistically close source laws whose optimal target actions are separated.
 
@@ -253,5 +233,7 @@ Transfer can change decisions despite the absence of new reward data. The norm b
 \clearpage
 \appendix
 \onecolumn
+\input{proofs}
+\clearpage
 \input{models}
 \end{document}

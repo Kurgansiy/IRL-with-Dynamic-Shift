@@ -1,5 +1,5 @@
 \section{Exact evaluation of the benchmarks}
-\label{app:models}
+\label[appendix]{app:models}
 
 \subsection{Regret and a minimax certificate}
 
@@ -31,7 +31,7 @@ Label the states $0,L,R$ and actions $u=-1,+1$ in that order. Start at the hub $
 The outlet policies are softmaxes of the corresponding rows divided by $\lambda$. The normalized hub occupancy is
 $w_0=[1-\gamma(1-r)]/(1+\gamma r)$. Split $1-w_0$ between the outlets according to the evaluated hub policy and the target routing probabilities. In stationarity the hub mass is $r/(1+r)$.
 
-For $R=\rLS+B_P f$ the change in hub log odds relative to LS is $\gamma\delta(f_R-f_L)/\lambda$. With $c=(0,-1,1)^\top$ and $G$ as in \cref{sec:plan}, maximizing this contrast in either direction gives
+For $R=\rLS+B_P f$ the change in hub log odds relative to LS is $\gamma\delta(f_R-f_L)/\lambda$. With $c=(0,-1,1)^\top$ and $G$ from \cref{prop:geometry}, maximizing this contrast in either direction gives
 $f_\pm=\pm bG^{-1}c/\sqrt{c^\top G^{-1}c}$. Use $R_\pm=\rLS+B_Pf_\pm$ and \eqref{eq:secant}. For sampled data we add a half-count per state-action pair and recompute the stationary law from the smoothed frequencies. The anchor sets the first column of the reward to zero.
 
 \subsection{Compact continuous state with two binary decisions}
@@ -78,7 +78,7 @@ We select the root with $T_{aa}<0$ and $\gamma(\alpha+\beta k_*)^2<1$. For the c
 We bisect the mixture weight for 52 steps to equalize endpoint losses. The difference of the two losses is monotone along the mixture because each mixture policy minimizes the corresponding weighted sum.
 
 \section{Additional results}
-\label{app:results}
+\label[appendix]{app:results}
 \begin{table}[ht]
 \centering
 \caption{Paired decrease in target regret from using LS instead of BC at $\delta=0.4$, in units of $10^{-3}$. Each entry is the mean difference $\pm$ one standard error over 64 independent stationary trajectories. Positive values favor LS. For the worst case we maximize each policy's loss separately over the same population set.}
@@ -119,4 +119,4 @@ In \cref{fig:diagnostics} we hold the population expert fixed. On the left, the 
 At $t=1$ in the routing model, BC incurs $0.00212$ regret compared with $0.01094$ for LS. At $t=0$ the ordering reverses, with $0.02662$ for BC and $0.01107$ for LS. The minimax policy sacrifices performance near one end of the segment to equalize the endpoint losses. The displayed grid is used only to draw the curves. Every worst-case number is computed from the two endpoints.
 
 \paragraph{Reading across shift magnitudes.}
-The near coincidence of LS and minimax for small shifts is consistent with \cref{conj:local}. In Gaussian control the two curves visibly separate as the actuator gain increases. Here a second-order approximation can understate the cost of using the center policy at a finite shift.
+\Cref{thm:local} explains the near coincidence of LS and minimax for small shifts in the routing model. The two continuous examples exhibit similar behavior. In Gaussian control the two curves visibly separate as the actuator gain increases. Here a second-order approximation can understate the cost of using the center policy at a finite shift.

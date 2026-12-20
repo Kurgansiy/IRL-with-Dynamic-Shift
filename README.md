@@ -15,10 +15,17 @@ policy reward does exactly the same under **any** new dynamics. The
 least-squares (LS) choice minimizes the stationary mean squared reward
 among all compatible rewards. Replanning with it can change the policy.
 
-The paper asks when LS minimizes the worst transfer regret over a norm-bounded
-set of compatible rewards. It proves a factor-two comparison by symmetry.
-Local minimax optimality, uniqueness across shift directions and the
-finite-sample excess bound are conjectures in this draft.
+For finite state and action spaces, LS and the minimax oracle have the same
+leading quadratic regret as the dynamics change. The worst-case excess of
+LS is at most cubic in the shift. The paper gives a spectral formula for
+the coefficient, a relative guarantee for arbitrary target kernels and
+conditions for strict improvement over BC. With a strictly positive source
+kernel and at least two actions, LS is the unique fixed compatible reward
+up to constants that is locally minimax to second order in every direction.
+
+See the [statements](paper/theory.tex) and [proofs](paper/proofs.tex).
+The population results assume a known expert policy. The statistical
+excess bound for an estimated policy remains a conjecture.
 
 ## Results at a shift of +0.4
 
