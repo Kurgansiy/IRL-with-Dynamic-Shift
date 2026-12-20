@@ -36,8 +36,8 @@ python run.py --model compact --sizes 512 4096 32768 --repeats 100 --out runs/co
 # Continuous state and action, wider quadratic uncertainty set
 python run.py --model gaussian --gaussian-budget 0.78 --out runs/gaussian
 
-# Refresh the figure embedded in the preprint after the default run
-cp runs/default/transfer.pdf ../paper/transfer.pdf
+# Refresh the figures embedded in the preprint after the default run
+cp runs/default/transfer.pdf runs/default/diagnostics.pdf ../paper/
 ```
 
 `python run.py --help` lists all options. Each model has a distinct seed derived
@@ -124,6 +124,11 @@ Deployment starts at the hub. The difference in outlet soft values is a
 log-sum-exp difference divided by $1-\gamma(1-0.65)$. This determines
 the hub policy and every occupancy analytically. The source fit uses a
 half-count per cell and recomputes the stationary law from those estimates.
+
+The run also prints the predicted leading constant for the minimax regret
+from the differentiated source Bellman equation. The test suite checks
+it against the exact minimax values at shifts of both signs, divided by
+the squared shift.
 
 The entire compatible norm ball has budget $M=0.50$. Transfer depends
 only on the right-minus-left potential. Its extrema are obtained by solving

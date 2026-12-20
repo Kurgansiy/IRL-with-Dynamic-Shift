@@ -112,6 +112,24 @@ class Routing:
         offset = (B @ g) * np.sqrt(slack / (direction @ g))
         return (center - offset).reshape(3, 2), (center + offset).reshape(3, 2)
 
+    def local_coefficient(self, pi):
+        """Predict lim I(delta)/delta^2 via the differentiated Bellman equation."""
+        rho, B, gram, _ = self.geometry(pi)
+        slack = self.budget**2 - rho @ self.recover(pi)["ls"].ravel()**2
+        if slack < 0:
+            raise ValueError("Empty ambiguity set.")
+        P = self.kernel()
+        D = (self.kernel(0.5) - P).reshape(-1, 3) / 0.5
+        # Conditional expectation of a state-action function under pi.
+        avg = (np.eye(3)[:, :, None] * pi[None, :, :]).reshape(3, -1)
+        derivative = np.linalg.solve(avg @ B, avg @ D)
+        residual = D - B @ derivative
+        occ = self.occupancy(pi, 0.).ravel()
+        hessian = residual.T @ (occ[:, None] * residual) / self.temp
+        inv_L = np.linalg.solve(np.linalg.cholesky(gram), np.eye(3))
+        top = np.linalg.eigvalsh(inv_L @ hessian @ inv_L.T)[-1]
+        return self.gamma**2 * slack * top / 2
+
     def minimax(self, endpoints, shift):
         """Match both endpoint regrets via a secant of the log partition."""
         left, right = (self.optimum(r, shift) for r in endpoints)

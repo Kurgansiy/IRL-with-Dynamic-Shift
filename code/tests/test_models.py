@@ -87,6 +87,13 @@ class TestRouting(unittest.TestCase):
                 assert_allclose(np.exp((q-v[:, None])/m.temp), oracle, atol=2e-13)
                 self.assertAlmostEqual((1-m.gamma)*v[0], m.value(oracle, r, d), places=12)
 
+    def test_bellman_local_constant(self):
+        m = Routing()
+        pi = m.optimum(m.truth(), 0)
+        small = 1.e-3
+        ratios = [Evaluation(m, pi, d).radius/d**2 for d in (-small, small)]
+        assert_allclose(np.mean(ratios), m.local_coefficient(pi), rtol=1e-6)
+
     def test_ball_and_orthogonality(self):
         m = Routing()
         pi = m.optimum(m.truth(), 0)
@@ -116,17 +123,15 @@ class TestCompact(unittest.TestCase):
         entropy = -service*np.log(service) - (1-service)*np.log1p(-service)
         hub_entropy = -steering*np.log(steering) - (1-steering)*np.log1p(-steering)
         candidate = np.array([0.48, 0.58, -0.17])
-        for reward in (m.truth(), *m.endpoints(expert), *m.recover(expert).values()):
+        recovered = m.recover(expert)
+        for reward in (m.truth(), *m.endpoints(expert), *recovered.values()):
             c, t, h, ell = reward[3:]
             offset = c + t*x + h*entropy - ell*np.log1p(-service)
-            if np.array_equal(reward, m.recover(expert)["ls"]):
+            if np.array_equal(reward, recovered["ls"]):
                 assert_allclose(offset, entropy + hub_entropy, atol=1e-14)
-            for u in (-1, 1):
-                log_u = np.log(steering if u == 1 else 1-steering)
-                v = np.column_stack([1-service, service])
-                r = log_u + np.log(v) + offset[:, None]
-                if u == -1 and np.array_equal(reward, m.recover(expert)["anchor"]):
-                    assert_allclose(r[:, 0], 0., atol=1e-14)
+            if np.array_equal(reward, recovered["anchor"]):
+                ref_reward = np.log1p(-steering) + np.log1p(-service) + offset
+                assert_allclose(ref_reward, 0., atol=1e-14)
             fitted = m.optimum(reward, shift)
             weights = np.array([1-steering, steering]) * np.exp(
                 m.gamma*shift*np.array([-1, 1]) * (w @ (x*offset)))

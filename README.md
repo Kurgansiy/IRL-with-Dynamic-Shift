@@ -1,0 +1,77 @@
+# Inverse reinforcement learning under a change of dynamics
+
+Given one stationary expert trajectory, which compatible reward should we use
+to plan after a change in the transition kernel? We study fully observed,
+entropy-regularized control with known source and target dynamics. The expert's
+reward, temperature and discount stay fixed. The learner observes neither
+rewards nor target demonstrations.
+
+[Preprint PDF](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Experiment guide](code/README.md) · [Reference results](code/reference/)
+
+## Why estimate a reward?
+
+Behavioral cloning (BC) keeps the expert policy. Planning with the fitted log
+policy reward does exactly the same under **any** new dynamics. The
+least-squares (LS) choice minimizes the stationary mean squared reward
+among all compatible rewards. Replanning with it can change the policy.
+
+The paper asks when LS minimizes the worst transfer regret over a norm-bounded
+set of compatible rewards. It proves a factor-two comparison by symmetry.
+Local minimax optimality, uniqueness across shift directions and the
+finite-sample excess bound are conjectures in this draft.
+
+## Results at a shift of +0.4
+
+The entries below are normalized target regret multiplied by 1,000.
+Smaller values are better. This table assumes the source expert is known
+exactly. The last column is the optimal worst-case loss with a known budget.
+
+| Model | Fixed LS | Fixed BC | Worst LS | Worst BC | Minimax |
+|---|---:|---:|---:|---:|---:|
+| Three states, two actions | 4.389 | 15.414 | 11.073 | 26.621 | 11.004 |
+| Continuous state, four actions | 0.260 | 1.113 | 1.896 | 3.691 | 1.883 |
+| Gaussian state and action | 5.539 | 38.864 | 16.974 | 55.611 | 14.647 |
+
+The fixed rewards are specified before solving for the expert. The worst
+case ranges over the full compatible stationary norm ball in the first two
+models and over compatible even quadratics in the Gaussian model. All three
+target problems are solved analytically to floating-point precision.
+
+![Population regret by shift and estimated-policy regret by trajectory length](code/reference/transfer.png)
+
+The right column uses **one trajectory per fit**, with 64 independent
+replications and paired comparisons. Short trajectories can erase or reverse
+the gain. BC also wins on some compatible rewards even with perfect knowledge
+of the expert. The [reward sweep](code/reference/diagnostics.png) holds the
+demonstration law fixed and changes the evaluation reward.
+
+## Reproduce
+
+From the repository root with Python 3.10 or newer, run
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r code/requirements.txt
+cd code
+python -m unittest discover -s tests -v
+python run.py
+```
+
+Outputs go to `code/runs/default/`. See the [experiment guide](code/README.md)
+for individual models, CLI options, settings, analytic formulas and CSV fields.
+
+## Build the draft
+
+The `paper/` directory is self-contained. It includes the style and
+bibliography files from the [ICML 2027 template](https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip)
+and uses its `preprint` option. The author list is a placeholder.
+With a TeX distribution, BibTeX and latexmk installed, run from the root
+
+```bash
+cd paper
+latexmk -pdf -halt-on-error main.tex
+```
+
+For Overleaf, upload the contents of `paper/` and set `main.tex` as the main
+document. The included vector figures come from the default Python run.

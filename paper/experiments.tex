@@ -1,0 +1,56 @@
+\section{Three solvable transfer experiments}
+\label{sec:experiments}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.955\textwidth]{transfer.pdf}
+\caption{Normalized target regret, multiplied by $10^3$. Lower is better. The first two columns use the exact source expert. The third column uses estimated policies at $\delta=0.4$ on the fixed reward. Points show averages over 64 trajectories and bars show one standard error. Axes in that column are logarithmic. The dashed minimax benchmark nearly coincides with LS in the first two rows.}
+\label{fig:transfer}
+\end{figure*}
+
+We fix $\gamma=0.9$ and $\lambda=1$. For each example, we first specify a physical reward, solve for the source expert and hide the reward. We compare \eqref{eq:plugin}, the log policy (BC), and the representative setting the reward of one reference action to zero in every state (anchor). We also compute a minimax oracle from the population expert and the ambiguity budget. For each representative we solve the target control problem to floating-point precision. The target scores require no rollout estimates. \Cref{app:models} gives the formulas.
+
+\paragraph{Routing.}
+At a hub, each action changes the probability of reaching the expensive outlet. The probability contrast changes from $-0.25$ to $-0.25+\delta$. A positive shift beyond $0.25$ reverses the ordering of the two routes. BC keeps the old route probabilities. As the shift increases, LS reduces the probability of the action favored in the source. The ambiguity set uses $M=0.50$.
+
+\paragraph{Compact state space.}
+A continuous state on $[-1,1]$ controls the utility of a service decision. An independent steering decision acquires influence over the next state as $\delta$ moves away from zero. The optimal steering log odds depend on one moment of the unidentified state reward. We use the entire compatible ball with residual radius $b=0.30$ in \eqref{eq:ball}.
+
+\paragraph{Gaussian regulator.}
+We vary the gain of a scalar noisy actuator, keeping the quadratic state and control penalties fixed. This example extends the setting to continuous actions, differential entropy and unbounded states. The ambiguity set is restricted to even quadratic rewards with $M=0.75$. Its exact solution uses Gaussian moments and a scalar Riccati equation. The Gaussian kernel is a smooth, nonlinear path in $\delta$.
+
+\begin{table}[t]
+\caption{Population results at $\delta=0.4$ in units of $10^{-3}$. The fixed column uses the prescribed reward, $W$ uses \eqref{eq:minimax}, and the control uses the population log reward.}
+\label{tab:main}
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Model & Policy & Fixed & $W$ & Control\\
+\midrule
+Routing & LS & 4.389 & 11.073 & 3.394\\
+ & BC & 15.414 & 26.621 & 0\\
+ & Anchor & 110.383 & 137.250 & 45.055\\
+ & Minimax & 4.346 & 11.004 & 3.432\\
+\midrule
+Compact & LS & 0.260 & 1.896 & 0.299\\
+ & BC & 1.113 & 3.691 & 0\\
+ & Anchor & 10.028 & 16.224 & 4.491\\
+ & Minimax & 0.255 & 1.883 & 0.305\\
+\midrule
+Gaussian & LS & 5.539 & 16.974 & 11.583\\
+ & BC & 38.864 & 55.611 & 0\\
+ & Anchor & 116.023 & 146.707 & 15.628\\
+ & Minimax & 7.247 & 14.647 & 9.645\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What changes when we change the criterion?}
+At $\delta=0.4$, LS reduces worst-case regret relative to BC by factors of $2.40$, $1.95$ and $3.28$, respectively (\cref{tab:main}). The corresponding LS losses exceed the minimax benchmark by $0.63\%$, $0.73\%$ and $15.89\%$. The Gaussian example illustrates the cost of a finite shift. LS can improve on the minimax decision for a particular reward while losing to it in the worst case. On the log-reward control, BC wins in all three models.
+
+\paragraph{Local check.}
+In the routing example, solving the differentiated Bellman system in \eqref{eq:constant} gives $K(D)=0.0675613$. The independent minimax calculation at $\delta=10^{-3}$ gives $\val_\delta/\delta^2=0.0675683$. At the same shift the ratios $W_\delta(\pLS^\delta)/\val_\delta$ in the three models are $1.000063$, $1.000021$ and $1.000425$. These are numerical checks of the proposed expansion.
+
+\paragraph{One trajectory per fit.}
+Each of 64 independent runs uses a stationary source trajectory of length $32{,}768$. All methods share the same prefixes of lengths $128,512,2048,8192,32768$. The fitted policies have no access to the population ambiguity set. In the compact model the paired BC minus LS difference on the fixed reward at $N=128$ is $(0.070\pm0.245)\cdot10^{-3}$, with one standard error. The corresponding worst-case difference is negative, $(-0.806\pm0.409)\cdot10^{-3}$. By $N=32{,}768$ the two differences are positive, $(0.812\pm0.014)\cdot10^{-3}$ and $(1.426\pm0.060)\cdot10^{-3}$. \Cref{fig:transfer,tab:paired} report the sampling results. The fixed-reward comparisons are specific to these examples.

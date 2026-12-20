@@ -63,6 +63,8 @@ def main():
         samples.extend(sampling(target, args.sizes, args.repeats, args.seed + i))
         configs.append(dict(**asdict(model), seed=args.seed+i))
         print(f"\n{model.name}    shift = {args.shift:+.3f}    population")
+        if isinstance(model, Routing):
+            print(f"Bellman coefficient = {model.local_coefficient(expert):.8f}")
         print("method         fixed       worst      excess    log control")
         for row in sweep:
             if row["model"] == model.name and row["shift"] == args.shift:
