@@ -54,6 +54,54 @@ from `--seed`. Selecting one model gives the same draws as its run within `all`.
 The run stops if a proposed Gaussian setting has no stabilizing solution.
 Use a separate output directory for each configuration.
 
+## Minimax reward for a known target
+
+The finite-state solver in [shift/minimax.py](shift/minimax.py) implements
+Algorithm 1. Here is a population check on the routing model. Run from
+`code/` after installing the requirements.
+
+```bash
+python - <<'PY'
+from shift.minimax import minimax_reward
+from shift.tabular import Routing
+
+env = Routing()
+shift = 0.4
+expert = env.optimum(env.truth(), 0.)
+fit = minimax_reward(env.kernel(), env.kernel(shift), expert,
+                     env.stationary(expert), [1., 0., 0.],
+                     gamma=env.gamma, temp=env.temp, budget=env.budget, steps=512)
+policy = env.optimum(fit.reward, shift)
+ends = env.endpoints(expert)
+def worst(pi):
+    return max(env.regret(pi, env.optimum(r, shift), shift) for r in ends)
+print("effective rank, grid size:", fit.rank, fit.directions)
+print("best step, certificate:", fit.best_step, fit.certificate)
+print("actual excess:", worst(policy) - worst(env.minimax(ends, shift)))
+PY
+```
+
+Expect rank 1, two endpoints and both excess and certificate near
+$2.14\times10^{-7}$. The exact minimax solution is only used to check the
+result. For demonstrations, replace `expert` with the positive fitted policy
+and recompute its stationary law. The certificate then applies to the
+**fitted** uncertainty set. The function signals an empty budget with
+`ValueError`. For the statistical rule in Theorem 4.5 use the fitted LS reward
+alone in that case.
+
+`fit.reward` is the compatible reward with the smallest certificate.
+`fit.last_reward` is the reward after the last update. `fit.lower` and
+`fit.certificates` record the dual lower bounds and bounds on the excess
+of the exact target planner at each pre-update reward. The solver accounts
+for Bellman residuals and grid error. As with the analytic benchmarks,
+floating-point roundoff and the numerical rank decision are outside the
+mathematical guarantee. The grid is intended for low effective ranks.
+`max_directions` limits its size before deduplication to 100,000 by default.
+
+```bash
+python -m unittest discover -s tests -p test_minimax.py -v
+```
+
 ## Reading the comparison
 
 The score is normalized soft regret

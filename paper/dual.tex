@@ -1,0 +1,104 @@
+\subsection{An exact minimax reward for a known target}
+\label{sec:dual}
+
+Can a compatible reward attain the infimum over \emph{all} policies in \eqref{eq:minimax}? Fix any target $Q$. For a probability law $\mu$ on rewards, define its mean $\bar R_\mu=\E_\mu R$ and Jensen gap
+\[
+ \Psi_Q(\mu)=\E_\mu F_Q(R)-F_Q(\bar R_\mu).
+\]
+Write $\Breg_F(x,y)=F(x)-F(y)-\inner{\nabla F(y)}{x-y}$.
+
+\begin{theorem}[Exact duality]
+\label{thm:dual}
+Under \cref{ass:env}, let $\mathcal K$ be any nonempty compact convex reward set and use it in place of $\cC_M$ in \eqref{eq:minimax}. Then
+\begin{align}
+ \val_Q
+ &=\min_{S\in\mathcal K}\max_{R\in\mathcal K}\Breg_{F_Q}(R,S)
+   =\max_{\mu\in\mathcal P(\mathcal K)}\Psi_Q(\mu).
+ \label{eq:dual}
+\end{align}
+Here $\mathcal P(\mathcal K)$ denotes Borel probability laws. For every maximizing $\mu$, the policy $\Opt_Q(\bar R_\mu)$ is minimax and every reward in the support of $\mu$ is worst for this policy. Some maximizing law has at most $1+\dim(\operatorname{aff}\mathcal K)$ atoms.
+\end{theorem}
+
+For $\mathcal K=\cC_M$ we can remove directions that leave decisions unchanged. Parameterize \eqref{eq:ball} by $\norm{u}_2\le1$ and set
+\begin{align}
+ R(u)&=\rLS+b B_P G^{-1/2}u,\quad
+ Y_Q=b\gamma(Q-P)G^{-1/2},\nonumber\\
+ \phi(u)&=F_Q(\rLS+Y_Q u),\quad
+ \mathcal V_Q=\imop\nabla^2\phi(0).
+ \label{eq:reduced}
+\end{align}
+Let $\mathbb B_Q$ be the closed unit ball of $\mathcal V_Q$, let $r_Q=\dim \mathcal V_Q$ and write $\pi(u)=\Opt_Q(R(u))$.
+
+\begin{proposition}[Effective dimension]
+\label[proposition]{prop:effective}
+Under \crefrange{ass:env}{ass:budget}, a unique $u_*\in\mathbb B_Q$ satisfies $W_Q(\pi(u_*))=\val_Q$. For $\norm{u}_2\le1$, $\pi(u)$ is minimax exactly when the projection of $u$ onto $\mathcal V_Q$ equals $u_*$. Some optimal law on $\cC_M$ has mean $R(u_*)$ and at most $r_Q+1$ atoms, where
+\[
+ r_Q\le\operatorname{rank}(Q-P)\le|\cS|-1.
+\]
+In particular, LS is exactly minimax if and only if zero lies in the convex hull of the maximizers of $\Breg_\phi(v,0)$ over $v\in\mathbb B_Q$.
+\end{proposition}
+
+\subsection{Computing the reward with a certificate}
+\label{sec:fw}
+
+If $r_Q=0$, return $\rLS$. Otherwise apply Frank--Wolfe \citep{jaggi2013fw} to the dual. Each step mixes the current reward with an approximately worst reward. Track the means $u_k$ and $t_k$ of the parameter and its value $\phi$. With $d_k=d_Q^{\pi(u_k)}$, set
+\begin{align}
+ \Psi_k&=t_k-\phi(u_k),\nonumber\\
+ g_k(v)&=\phi(v)-t_k-\inner{d_k}{Y_Q(v-u_k)}.
+ \label{eq:fw-score}
+\end{align}
+Here $g_k(v)=\reg_Q(\pi(u_k),R(v))-\Psi_k$. An exact oracle returns a maximizer and the maximum of $g_k$. We allow any $v_k\in\mathbb B_Q$ and $c_k$ satisfying, for a fixed $\alpha\ge0$,
+\begin{equation}
+ \max_{v\in\mathbb B_Q}g_k(v)\le c_k\le g_k(v_k)+\frac{\alpha}{k+2}.
+ \label{eq:fw-oracle}
+\end{equation}
+
+\begin{algorithm}[htb]
+\caption{Minimax reward for $Q$ in $T$ iterations}
+\label{alg:fw}
+\begin{algorithmic}[1]
+\STATE Set $u_0=0$, $t_0=\phi(0)$.
+\FOR{$k=0,\ldots,T-1$}
+ \STATE Plan for $\rLS+Y_Q u_k$ and compute $d_k$.
+ \STATE Find $(v_k,c_k)$ satisfying \eqref{eq:fw-oracle}.
+ \STATE Set $\eta_k=2/(k+2)$.
+ \STATE $u_{k+1}\gets (1-\eta_k)u_k+\eta_k v_k$.
+ \STATE $t_{k+1}\gets (1-\eta_k)t_k+\eta_k\phi(v_k)$.
+\ENDFOR
+\STATE Return $R(u_j)$ and $c_j$ for $j\in\argmin_{0\le k<T}c_k$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Certified convergence]
+\label{thm:fw}
+Under \crefrange{ass:env}{ass:budget}, let $r_Q>0$ and set
+\[
+ L_Q=\frac{\norm{Y_Q}_{2\to\infty}^2}{\lambda(1-\gamma)},\qquad
+ A_{\rm FW}=4L_Q+\alpha .
+\]
+For $0\le k<T$ in \cref{alg:fw}, $T\ge1$, we have
+\begin{align}
+ \Psi_k\le\val_Q\le W_Q(\pi(u_k))&\le \Psi_k+c_k,\nonumber\\
+ W_Q(\pi(u_j))-\val_Q&\le c_j\le\frac{6A_{\rm FW}}{T+1}.
+ \label{eq:fw-rate}
+\end{align}
+For every $0\le k\le T$,
+\begin{align}
+ \tfrac{m_Q}{2}\norm{u_k-u_*}_2^2
+ \le\val_Q-\Psi_k&\le\frac{2A_{\rm FW}}{k+2},\nonumber\\
+ W_Q(\pi(u_k))-\val_Q&\le 4\sqrt{\frac{L_Q A_{\rm FW}}{k+2}},
+ \label{eq:fw-last}
+\end{align}
+where $m_Q>0$ is the minimum curvature of $\phi$ on $\mathbb B_Q$ along unit vectors in $\mathcal V_Q$. Thus the returned reward has $O(1/T)$ excess and $R(u_T)$ converges to $R(u_*)$ in $\rhoE$-norm.
+\end{theorem}
+
+\begin{corollary}[Finite oracle]
+\label[corollary]{cor:fw-grid}
+For $r_Q=1$ the two endpoints give an exact oracle. For $r_Q\ge2$, \eqref{eq:fw-oracle} holds with $\alpha=L_Q$ using one fixed grid of at most
+\[
+ 2r_Q\big(1+\lceil\sqrt{(r_Q-1)(T+1)}\rceil\big)^{r_Q-1}
+\]
+directions. Their optimal returns can be precomputed once. Each step then needs one soft planning call and a scan of the grid.
+\end{corollary}
+
+The grid cost grows exponentially with $r_Q$. With the Bellman tolerances of \cref{app:fw-grid}, \eqref{eq:fw-oracle} holds with $\alpha=2L_Q$ and the approximate policy has excess at most $c_j+L_Q/[2(T+1)]$. See \crefrange{app:dual}{app:fw-grid} for proofs.

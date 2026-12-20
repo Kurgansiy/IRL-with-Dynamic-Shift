@@ -1,0 +1,100 @@
+\subsection{Convergence in reward and worst-case regret}
+\label[appendix]{app:fw}
+
+\begin{proof}[Proof of \cref{thm:fw}]
+Consider the compact convex hull of the graph $\{(u,\phi(u)):u\in\mathbb B_Q\}$ and maximize the concave objective $\Psi(u,t)=t-\phi(u)$ on this hull. By \cref{app:dual}, its maximum is $\val_Q$. Starting with the point mass at zero and mixing in a point mass at $v_k$ with weight $\eta_k$ produces a law with moments $(u_{k+1},t_{k+1})$. The corresponding law on rewards is supported on $\cC_M$. Thus every iterate is feasible and $\Psi_k=\Psi(u_k,t_k)$ is a dual lower bound.
+
+\paragraph{The certificate.}
+By \cref{lem:derivatives}, $\nabla\phi(u_k)=Y_Q^\top d_k$. The directional derivative of $\Psi$ from the current moments towards $(v,\phi(v))$ is precisely
+\[
+ g_k(v)=\phi(v)-t_k-\inner{\nabla\phi(u_k)}{v-u_k}
+       =\Breg_\phi(v,u_k)-\Psi_k.
+\]
+Maximizing a linear functional over the hull gives the same value as maximizing over the graph. Hence the Frank--Wolfe gap $g_k^{\max}=\max_{v\in\mathbb B_Q}g_k(v)$ equals $W_Q(\pi(u_k))-\Psi_k$ by \eqref{eq:effective-regret} and projection. In particular,
+\begin{equation}
+ g_k^{\max}=\underbrace{W_Q(\pi(u_k))-\val_Q}_{\text{policy excess}}
+            +\underbrace{\val_Q-\Psi_k}_{e_k}\le c_k ,
+ \label{eq:fw-decomposition}
+\end{equation}
+where both summands are nonnegative. This is a certificate relative to all policies.
+
+\paragraph{Progress on the dual.}
+For every $w$, \cref{lem:curvature} gives
+\[
+ 0\le w^\top\nabla^2\phi(u)w
+ \le \frac{\norm{Y_Q w}_\infty^2}{\lambda(1-\gamma)}
+ \le L_Q\norm{w}_2^2 .
+\]
+The ball has diameter two. For any $v\in\mathbb B_Q$ and $0\le\eta\le1$, Taylor's inequality yields
+\begin{equation}
+ \Psi\big((1-\eta)(u_k,t_k)+\eta(v,\phi(v))\big)
+ \ge \Psi_k+\eta g_k(v)-2L_Q\eta^2 .
+ \label{eq:fw-step}
+\end{equation}
+Taking $v=v_k$, $\eta=2/(k+2)$ and using \eqref{eq:fw-oracle} gives
+\begin{equation}
+ e_{k+1}\le e_k-\frac{2c_k}{k+2}+\frac{2A_{\rm FW}}{(k+2)^2}
+ \le \frac{k}{k+2}e_k+\frac{2A_{\rm FW}}{(k+2)^2}.
+ \label{eq:fw-recurrence}
+\end{equation}
+Since $\Psi_k\ge0$ by Jensen's inequality, $e_k\le\val_Q\le\max_{v\in\mathbb B_Q}\Breg_\phi(v,0)\le L_Q/2$. Starting at $k=0$, induction gives $e_k\le 2A_{\rm FW}/(k+2)$ since $(k+1)(k+3)\le(k+2)^2$.
+
+\paragraph{Choosing the output.}
+Multiply the first inequality of \eqref{eq:fw-recurrence} by $(k+1)(k+2)$ and sum. Dropping the nonpositive terminal term gives
+\begin{align*}
+ T(T+1)c_j
+ &\le 2\sum_{k=0}^{T-1}(k+1)c_k
+ \le 2\sum_{k=0}^{T-1}(k+1)e_k
+   +2A_{\rm FW}\sum_{k=0}^{T-1}\frac{k+1}{k+2}
+ \le 6A_{\rm FW}T .
+\end{align*}
+Together with \eqref{eq:fw-decomposition} this proves \eqref{eq:fw-rate}.
+
+\paragraph{The last iterate.}
+Apply \eqref{eq:dual-average} to the current law and the fixed minimax policy $\pi(u_*)$. Its mean regret is at most $\val_Q$, so
+\[
+ e_k\ge \reg_Q(\pi(u_*),R(u_k))=\Breg_\phi(u_k,u_*)\ge\tfrac12 m_Q\norm{u_k-u_*}_2^2 .
+\]
+In particular $\norm{R(u_k)-R(u_*)}_{\rhoE}=b\norm{u_k-u_*}_2\to0$ by the definition of $G$. To bound the last policy's excess, use \eqref{eq:fw-step} with an exact maximizer of $g_k$ as a comparison, regardless of the oracle used. Feasibility gives $g_k^{\max}\le e_k/\eta+2L_Q\eta$ for every $0<\eta\le1$. Take $\eta=\sqrt{e_k/(2L_Q)}\le1$ if $e_k>0$, and let $\eta\downarrow0$ otherwise. Hence $g_k^{\max}\le\sqrt{8L_Qe_k}$, proving~\eqref{eq:fw-last}.
+\end{proof}
+
+\clearpage
+\subsection{A finite oracle and approximate soft planning}
+\label[appendix]{app:fw-grid}
+
+\begin{proof}[Proof of \cref{cor:fw-grid}]
+Use orthonormal coordinates in $\mathcal V_Q$, which can also be computed by the linear equations \eqref{eq:effective-null}. Set $r=r_Q$. A maximizer $v_*$ of $g_k$ on the ball exists by continuity and can be chosen on the sphere by convexity. For $r=1$ this proves the endpoint claim. For $r\ge2$, stationarity along all sphere tangents and the inward derivative imply
+\[
+ \nabla_{\mathcal V_Q}g_k(v_*)=a v_*,\qquad
+ 0\le a=\norm{\nabla_{\mathcal V_Q}\phi(v_*)-\nabla_{\mathcal V_Q}\phi(u_k)}_2\le 2L_Q.
+\]
+The gradients here are restricted to $\mathcal V_Q$, and the last bound uses the Hessian estimate in \cref{app:fw}. For every unit vector $w\in \mathcal V_Q$, convexity at $v_*$ now gives
+\begin{equation}
+ g_k(v_*)-g_k(w)\le a\inner{v_*}{v_*-w}
+ =\tfrac a2\norm{v_*-w}_2^2\le L_Q\norm{v_*-w}_2^2.
+ \label{eq:grid-error}
+\end{equation}
+Thus a net of mesh $\rho$ in Euclidean distance incurs at most $L_Q\rho^2$ error, uniformly over the center.
+
+Take $\rho=(T+1)^{-1/2}$ and $n=\lceil\sqrt{r-1}/\rho\rceil$. On each face of $[-1,1]^r$, use the $n+1$ values $-1+2i/n$, $0\le i\le n$, in each free coordinate and normalize each resulting point to unit length. There are at most $2r(n+1)^{r-1}$ points. For a given unit $v$, the point $v/\norm{v}_\infty$ is on a face. Rounding its free coordinates moves it by at most $\sqrt{r-1}/n\le\rho$. Normalization cannot increase this distance since both norms are at least one and normalization there is Euclidean projection onto the unit ball. This proves the net property.
+
+Choose $v_k$ maximizing $g_k$ on the grid and report $c_k=g_k(v_k)+L_Q\rho^2$. By \eqref{eq:grid-error} and $k+2\le T+1$, this gives \eqref{eq:fw-oracle}. Only the values of $\phi$ on the grid need precomputation. At each center a soft Bellman solve and the occupancy system \eqref{eq:occupancy} give all remaining terms of \eqref{eq:fw-score}. The grid is fixed over a run, so this costs at most $T$ plus the grid size in soft planning calls.
+\end{proof}
+
+\paragraph{Finite Bellman iterations.}
+Here is a version with explicit numerical tolerances in exact arithmetic. Use the grid above, or both endpoints for $r=1$. Let $\epsilon_{\rm grid}=L_Q/(T+1)$ for $r\ge2$ and zero for $r=1$. Set $s=\norm{Y_Q}_{2\to\infty}$ and
+\[
+ 0<\tau\le\frac{L_Q}{4(T+1)},\qquad
+ \beta=\frac{\tau}{1+2s\gamma/[\lambda(1-\gamma)^2]}.
+\]
+For every effective reward $\rLS+Y_Qu$ used by the algorithm, stop value iteration at a vector $\widetilde V$ with soft Bellman residual at most $\beta$ in sup norm. Contraction ensures termination. After $n$ iterations from zero the residual is at most $\gamma^n(\norm{\rLS}_\infty+s+\lambda\log|\cA|)$. Approximate $\phi(u)$ by $(1-\gamma)\nu^\top\widetilde V$ and use the exact occupancy of the policy $\widetilde\pi$ greedy in the entropy-regularized Bellman equation at $\widetilde V$.
+
+Contraction gives value-vector error at most $\beta/(1-\gamma)$ and normalized return error at most $\beta$. The softmax map has Lipschitz constant $2/\lambda$ from sup norm to $\ell_1$ since its directional derivative is the probability vector times the centered direction divided by $\lambda$. Thus the maximum row $\ell_1$ policy error is at most $2\gamma\beta/[\lambda(1-\gamma)]$. Subtracting the occupancy balance equations bounds the state marginal error by $\gamma$ times the joint occupancy error. Decomposing the joint difference into a marginal change and a policy change gives
+\[
+ \norm{\widetilde d_k-d_k}_1\le\frac{2\gamma\beta}{\lambda(1-\gamma)^2}.
+\]
+For the same chosen atoms the running value error $|\widetilde t_k-t_k|$ is at most $\beta$ by convex averaging. Hence $|\widetilde g_k(v)-g_k(v)|\le 2\beta+2s\norm{\widetilde d_k-d_k}_1\le 2\tau$ throughout the ball. Maximizing $\widetilde g_k$ on the grid and reporting
+\[
+ c_k=\widetilde g_k(v_k)+\epsilon_{\rm grid}+2\tau
+\]
+gives $g_k^{\max}\le c_k\le g_k(v_k)+\epsilon_{\rm grid}+4\tau$. This proves \eqref{eq:fw-oracle} with $\alpha=2L_Q$ for the exact moments associated with the computed atoms. The resulting reward therefore retains the $O(1/T)$ guarantee. If deploying $\widetilde\pi_j$ directly, add $2\tau$ to $c_j$. Indeed the evaluation and optimal Bellman residuals at $\widetilde V$ coincide by greediness, so the regret at the center is at most $2\beta$. Moving from the center to any other effective reward increases the difference of the two policies' regrets by at most $2s\norm{\widetilde d_j-d_j}_1$. The two bounds sum to $2\tau\le L_Q/[2(T+1)]$.

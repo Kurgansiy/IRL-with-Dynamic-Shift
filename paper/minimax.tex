@@ -52,6 +52,13 @@ Under \cref{ass:experiment}, for $N\ge1$ and $0\le h\le h_0$ with $h_0>0$ suffic
 For the lower bound in \eqref{eq:irl-rate} assume also that $\beta_D(\theta_0)\ne0$ and \eqref{eq:no-hidden} holds at $\theta_0$. For the lower bound in \eqref{eq:bc-rate} assume $\norm{D f_{\mathrm{LS},\theta_0}}_{H_{\theta_0}}>0$. Constants are uniform in $N,h$ for the fixed experiment.
 
 Fit $\widehat\theta$ with a half-count per cell. The upper rates are attained by a minimax policy for $\widehat\theta$, by $\widehat\pi_\delta^{\rm LS}=\Opt_\delta(r_{\widehat\theta})$, and by $\widehat\theta$ itself, respectively. For the first rule, use zero residual radius if the fitted budget is infeasible. The rates also hold with expectation in \eqref{eq:stat-game} replaced by the $(1-\eta)$-quantile for any fixed $0<\eta<1/4$.
+
+For the target-dependent rule, using $T$ steps of \cref{alg:fw} on the fitted model with the grid in \cref{cor:fw-grid} gives expected excess
+\begin{equation}
+ O\big(N^{-1}+h/\sqrt N+h^2/(T+1)\big).
+ \label{eq:fw-stat}
+\end{equation}
+Taking $T=\max\{1,\lceil h\sqrt N\rceil\}$ suffices for the minimax rate.
 \end{theorem}
 
 Thus, under the lower bound conditions, all three rates agree for $h\lesssim N^{-1/2}$. For

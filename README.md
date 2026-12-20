@@ -25,6 +25,31 @@ up to constants that is locally minimax to second order in every direction.
 
 See the [statements](paper/theory.tex) and [proofs](paper/proofs.tex).
 
+## Exact reward for a known target
+
+For an arbitrary target kernel $Q$, the minimax policy is obtained by
+planning with a **compatible** reward. This reward is the mean of a law
+maximizing the Jensen gap of the optimal soft return. One such law uses
+at most $1+r_Q$ worst rewards. Here $r_Q\le\operatorname{rank}(Q-P)$
+counts the effective directions after removing target shaping on reachable
+states. The reward is unique in the reduced coordinates.
+
+* [Sections 2.3 and 2.4](paper/dual.tex) give the duality, rank reduction,
+  Algorithm 1 and its guarantees. The [duality proof](paper/dual_proofs.tex)
+  handles compact convex reward sets and does not require a small shift.
+* The [convergence proof](paper/fw_proofs.tex) gives a computable upper bound
+  on excess over the population minimax value. Returning the best certificate
+  among $T$ steps gives $O(1/T)$ excess. The last compatible reward converges
+  in the stationary norm and its excess is bounded by $O(1/\sqrt T)$.
+* The [finite oracle](code/shift/minimax.py) uses two endpoints at rank one.
+  For larger ranks a single grid is reused across steps. Its size grows
+  exponentially with effective rank. See the [example](code/README.md#minimax-reward-for-a-known-target)
+  and [independent checks](code/tests/test_minimax.py).
+
+On a fitted expert, the grid algorithm adds $O(h^2/(T+1))$ to the expected
+excess bound in Theorem 4.5. Taking $T=\max\{1,\lceil h\sqrt N\rceil\}$
+suffices to preserve the target-dependent statistical rate.
+
 ## The cost of choosing one reward before the shift
 
 [Sections 3.4 and 3.5](paper/cubic.tex) give the results for a positive

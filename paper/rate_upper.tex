@@ -48,7 +48,7 @@ For any nearby table $\theta'$, $\val_{\theta',\delta}\le C\delta^2$ by planning
  \le\sqrt{\val_{\widehat\theta,\delta}}+C\epsilon_N
  \le\sqrt{\val_{\theta,\delta}}+2C\epsilon_N.
 \]
-Squaring gives $L_{\theta,\delta}(\widehat\pi_\delta)\le C(h\epsilon_N+\epsilon_N^2)$.
+Squaring gives $L_{\theta,\delta}(\widehat\pi_\delta)\le C(h\epsilon_N+\epsilon_N^2)$. For \eqref{eq:fw-stat}, the fitted $L_Q$ in \cref{thm:fw} is at most $Ch^2$ on the good event. Thus the computed policy has fitted worst regret at most $\val_{\widehat\theta,\delta}+Ch^2/(T+1)$, also at rank zero. Its fitted square root is still $O(h)$. Applying \eqref{eq:root-stability} to this policy and to the value adds at most $C(h\epsilon_N+\epsilon_N^2)$ to its fitted excess. Taking expectations gives \eqref{eq:fw-stat}.
 
 \paragraph{One reward.}
 The fitted LS reward is $r_{\widehat\theta}$, including the stationary weights of the fitted chain. It differs from $r_\theta$ by at most $C\epsilon_N$ in sup norm. The deterministic bound \eqref{eq:global-stat} with $s_{P_\delta}\le C h$ therefore gives excess at most $C(h^3+h\epsilon_N+\epsilon_N^2)$.

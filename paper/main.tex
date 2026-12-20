@@ -17,6 +17,8 @@
 \renewcommand{\theassumption}{A\arabic{assumption}}
 \crefname{assumption}{Assumption}{Assumptions}
 \Crefname{assumption}{Assumption}{Assumptions}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{algorithm}{Algorithm}{Algorithms}
 \newcommand{\pen}{\operatorname{pen}}
 \newcommand{\fLS}{f_{\mathrm{LS}}}
 \newcommand{\diag}{\operatorname{diag}}
@@ -62,21 +64,18 @@ Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
 \printAffiliationsAndNotice{Working preprint}
 
 \begin{abstract}
-An expert policy can be optimal for many rewards that favor different actions after a change of dynamics. Which reward should we use to plan in the new environment? We study entropy-regularized control with a bound on the stationary mean square of the reward. In a finite Markov decision process, planning with the least-squares compatible reward achieves the leading minimax regret for small shifts. When the leading eigenvalue is positive and simple and the reward ball has positive residual radius, we compute the cubic excess and give a compatible correction with fourth-order excess for a known shift. We characterize when a single reward chosen before the shift must pay a cubic cost. In that case we obtain sharp constants for both unrestricted and source-compatible rewards. For one trajectory of length $N$ we establish matching minimax rates for three classes of rules under nondegeneracy conditions. For shifts of size at most $h$, arbitrary target-dependent decisions incur expected excess of order $N^{-1}+h/\sqrt N$. Using one reward adds a cubic term in $h$, while reusing one policy costs order $N^{-1}+h^2$.
+Many rewards can explain the same expert policy yet favor different actions after a change of dynamics. We study worst-case regret over compatible rewards with a bounded stationary second moment in finite entropy-regularized control. For any known target kernel, a mixture of least favorable rewards attains the minimax value over all stationary policies. A Frank--Wolfe algorithm returns a compatible reward with certified excess $O(1/T)$ after $T$ oracle calls. For small shifts, the least-squares (LS) reward attains the leading minimax regret. Under nondegeneracy conditions we compute its cubic excess, give a fourth-order correction and quantify the cost of choosing one reward before the shift. In a regular tabular model with one trajectory of length $N$, the minimax expected excess for shifts up to $h$ is of order $N^{-1}+h/\sqrt N$ for target-dependent decisions. Committing to one reward adds a cubic term in $h$, while reusing one policy costs order $N^{-1}+h^2$.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Consider a dispatcher who chooses a route and then serves the arriving job. If a routing upgrade changes which jobs reach each station, the dispatcher should account for the new downstream costs. The old routing frequencies alone give no instruction on how to adjust. An inverse reinforcement learning (IRL) procedure might infer a cost and plan again. Its prediction depends on which of many equally plausible costs it selects.
+A dispatcher chooses a route and then serves the arriving job. When a routing upgrade changes which jobs reach each station, how should the dispatcher adjust? In inverse reinforcement learning (IRL), we infer costs from the old routing decisions and plan again. Many costs can explain those decisions.
 
-There is a particularly simple trap. Suppose the expert maximizes discounted reward plus an entropy bonus with known temperature $\lambda$. A compatible reward is
-$\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} transition kernel. Planning with it reproduces the expert after any dynamics change. The choice of representative can therefore determine whether a second stage of control changes anything at all.
-
-We investigate the minimum-norm reward in the stationary geometry of the expert \citep[Definition~3.2]{belomestny2025statistical}. How much performance must any decision rule lose when rewards that agree on source behavior favor different target actions? What is the additional cost of committing to one reward before observing the target dynamics? The planner sees the new dynamics in either case.
+Consider an expert maximizing discounted reward plus an entropy bonus with known temperature $\lambda$. One compatible reward is $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} transition kernel, so planning with it always reproduces the expert. Other compatible rewards may favor different actions in the new environment. Which reward should we transfer, and what is the cost of choosing it before we know the target dynamics?
 
 \paragraph{Contributions.}
-For finite models we compute the leading minimax regret and the cubic excess of least squares (LS) under a spectral gap. We give a correction for a known shift and sharp lower bounds for one reward across a family of targets. An exact characterization by two least favorable rewards yields statistical lower bounds. In a regular tabular experiment the fitted LS reward achieves the minimax rate among all target-dependent rules for $h\lesssim N^{-1/4}$. It improves on every rule that copies one policy when $h\gg N^{-1/2}$.
+We characterize the exact minimax reward for a known target and give an algorithm with a computable stopping rule. Its inner maximization is tractable by enumeration at low effective rank. For least squares (LS), we derive a local expansion, a correction and sharp lower bounds for one reward across targets. In a regular tabular experiment, the fitted LS reward attains the minimax rate among target-dependent rules for $h\lesssim N^{-1/4}$. Its worst-case excess is of strictly smaller order than that of any rule reusing one policy when $N^{-1/2}\ll h\ll1$.
 
 \section{The transfer problem}
 \label{sec:problem}
@@ -127,7 +126,7 @@ We view $P$ as a matrix with rows indexed by $(s,a)$ and columns by the next sta
 \]
 The operator $\Pi_\pi$ averages over actions under $\pi$ at each state. For any kernel $Q$ write $Q^\pi=\Pi_\pi Q$.
 
-Let $\cC_P(\pE)=\{R:\Opt_0(R)=\pE\}$ and $\cC_M=\{R\in\cC_P(\pE):\norm{R}_{\rhoE}\le M\}$. The least-squares (LS) representative \citep{belomestny2025statistical} is
+Let $\cC_P(\pE)=\{R:\Opt_0(R)=\pE\}$ and $\cC_M=\{R\in\cC_P(\pE):\norm{R}_{\rhoE}\le M\}$. The LS reward of \citet[Definition~3.2]{belomestny2025statistical} is
 \begin{equation}
  \rLS=\argmin_{R\in\cC_P(\pE)}\norm{R}_{\rhoE}^2.
  \label{eq:ls}
@@ -176,6 +175,7 @@ Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
 \end{proposition}
 This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. Proofs appear in \cref{app:proofs,app:statistics}.
 
+\input{dual}
 \input{theory}
 \input{cubic}
 
@@ -187,17 +187,15 @@ This is the symmetry-point comparison for minimax regret \citep{conde2012symmetr
 \section{Relation to prior work}
 \label{sec:related}
 
-\paragraph{Transfer and identifiability.}
-\citet{rolland2022identifiability} give rank conditions for exact generalization from multiple experts. Active selection of source dynamics can reveal additional reward directions \citep{villin2026active}. For one expert, \citet[Theorem~3.11]{schlaginhaufen2024transfer} use the largest principal angle between shaping subspaces to give a quadratic upper bound for small shifts. We compute the leading minimax constant and quantify the cost of choosing a reward before the shift.
+Multiple environments enable identification under rank conditions \citep{rolland2022identifiability} and allow active selection \citep{villin2026active}. For one expert, \citet[Theorem~3.11]{schlaginhaufen2024transfer} give a quadratic transfer bound using angles between shaping subspaces. We derive the leading minimax constant and the cost of a single reward.
 
-\paragraph{Choosing a reward.}
-Weighted minimum-norm canonicalization appears in \citet{skalse2024starc}. We use the stationary projection studied statistically by \citet{belomestny2025statistical}. Reward centroids minimize a weighted average loss \citep{lazzati2026centroids}. Our criterion is the worst-case planning loss of \citet{lazzati2026robust}, specialized to the compatible ball and soft control. \citet{hao2026transfer} study coupled estimation of the target soft action values after an anchor normalization. Here we leave the true potential unspecified.
+Minimum-norm rewards arise in \citet{skalse2024starc} and \citet{belomestny2025statistical}. \citet{hao2026transfer} estimate target soft action values with an anchor normalization. We leave the potential unspecified. Reward centroids optimize an average loss \citep{lazzati2026centroids}. For the worst-case criterion of \citet{lazzati2026robust}, we determine the averaging law by robust Bayes duality \citep{grunwald2004game}. This connects soft control to enclosing Bregman balls \citep{nielsen2008disk} after removing directions invisible to the target.
 
 \section{Outlook}
-The cubic formulas assume a simple top eigenvalue. With a repeated eigenvalue, several potential directions may determine the excess simultaneously. Further questions include sharp constants at the statistical thresholds, dependence on growing state spaces and extensions to continuous models.
+The cubic formulas assume a simple top eigenvalue. Repeated eigenvalues, growing state spaces and sharp constants at the statistical thresholds remain open.
 
 \section*{Impact Statement}
-Transfer changes decisions without new reward data. A misspecified budget can exclude the true reward from the guarantee. Our synthetic controls illustrate how transfer can reduce performance relative to copying the expert.
+A misspecified budget can exclude the true reward. Even within budget, transfer can hurt performance on a particular reward relative to copying the expert.
 
 \bibliography{references}
 \bibliographystyle{icml2027}
@@ -212,6 +210,10 @@ Transfer changes decisions without new reward data. A misspecified budget can ex
 \input{universal_proofs}
 \clearpage
 \input{cubic_examples}
+\clearpage
+\input{dual_proofs}
+\clearpage
+\input{fw_proofs}
 \clearpage
 \input{statistical_proofs}
 \clearpage

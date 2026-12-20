@@ -1,0 +1,47 @@
+\subsection{Duality, least favorable laws and effective directions}
+\label[appendix]{app:dual}
+
+\begin{proof}[Proof of \cref{thm:dual}]
+For a law $\mu$ on $\mathcal K$, convexity and compactness give $\bar R_\mu\in\mathcal K$. Since $J_Q(\pi,\cdot)$ is affine for every stationary policy, we have the identity
+\begin{equation}
+ \E_\mu\reg_Q(\pi,R)=\Psi_Q(\mu)+\reg_Q(\pi,\bar R_\mu).
+ \label{eq:dual-average}
+\end{equation}
+It follows that $\Psi_Q(\mu)\le\val_Q$ even though the policy optimization is over all stationary randomized policies. The set of attainable pairs $(\bar R_\mu,\E_\mu F_Q(R))$ is the convex hull of the graph of $F_Q$ over $\mathcal K$. Indeed finite mixtures realize the hull, which is compact by Carath\'eodory's theorem and continuity of $F_Q$, and general integrals are limits of finite mixtures. Maximizing the continuous function $(S,t)\mapsto t-F_Q(S)$ on this hull gives an optimal law $\mu_*$.
+
+Put $S_*=\bar R_{\mu_*}$ and $\pi_*=\Opt_Q(S_*)$. For $R\in\mathcal K$, perturb the maximizing law towards the point mass $\delta_R$. By \cref{lem:derivatives,lem:bregman}, the one-sided derivative satisfies
+\begin{align}
+ 0&\ge \left.\frac{d}{dt}\Psi_Q((1-t)\mu_*+t\delta_R)\right|_{t=0+}
+ =\Breg_{F_Q}(R,S_*)-\Psi_Q(\mu_*)
+ =\reg_Q(\pi_*,R)-\Psi_Q(\mu_*).
+ \label{eq:dual-derivative}
+\end{align}
+Thus $W_Q(\pi_*)\le\Psi_Q(\mu_*)\le\val_Q$. This proves equality throughout, and \cref{lem:bregman} identifies the minimum over centers in \eqref{eq:dual}. By \eqref{eq:dual-average} the inequality in \eqref{eq:dual-derivative} is tight $\mu_*$-almost surely, hence everywhere on its support by continuity. Carath\'eodory's theorem expresses $S_*$ as a mixture of at most $1+\dim(\operatorname{aff}\mathcal K)$ such rewards. The new law has the same mean and its average loss at $\pi_*$ is $\val_Q$, so \eqref{eq:dual-average} certifies its optimality.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:effective}]
+By \cref{lem:shift,lem:bregman} and the affine chain rule, for $\norm{u}_2,\norm{v}_2\le1$,
+\begin{equation}
+ \pi(u)=\Opt_Q(\rLS+Y_Q u),\qquad
+ \reg_Q(\pi(u),R(v))=\Breg_\phi(v,u).
+ \label{eq:effective-regret}
+\end{equation}
+Also $F_Q(R(u))-\phi(u)=(1-\gamma)b\nu^\top G^{-1/2}u$, so replacing $F_Q(R(u))$ by $\phi(u)$ preserves every Jensen gap.
+
+\paragraph{A common null space.}
+Let $\mathcal S_+$ consist of the states reachable from $\operatorname{supp}\nu$ by paths of positive $Q$-probability under some actions. It is closed under every action, and every soft optimizer has positive discounted occupancy for every action there. By \eqref{eq:soft-derivatives}, a vector $w$ belongs to $\ker\nabla^2\phi(u)$ exactly when
+\begin{equation}
+ (Y_Qw)(s,a)=(B_Q f)(s,a)
+ \quad\text{for some }f\text{ and all }(s,a)\in\mathcal S_+\times\cA .
+ \label{eq:effective-null}
+\end{equation}
+Indeed, zero curvature gives this equality with $f=v_{Y_Qw}$ from \cref{lem:derivatives}. Conversely, averaging the equality under $\pi(u)$ on the closed set $\mathcal S_+$ gives the same discounted linear system for $f$ and $v_{Y_Qw}$ there. Uniqueness gives zero curvature. In particular the kernel is $\mathcal V_Q^\perp$ for every $u$, and it contains $\ker Y_Q$. This proves the rank bound since $(Q-P)\mathbf1=0$.
+
+Write $P_{\mathcal V}$ for orthogonal projection onto $\mathcal V_Q$. Replacing $v$ by $P_{\mathcal V}v$ preserves every policy's regret by \eqref{eq:effective-null} and telescoping on $\mathcal S_+$. It preserves the soft optimizer there by the same Bellman shift as in \cref{lem:shift}. Projection preserves feasibility. Consequently we may restrict the reward set to $R(\mathbb B_Q)$ without changing $W_Q$ for any policy. If $r_Q=0$, the reduced set is a singleton and all claims follow. Otherwise the restricted Hessian is positive definite everywhere, with minimum eigenvalue $m_Q>0$ on the compact ball. In particular $\Breg_\phi(v,u)\ge m_Q\norm{v-u}_2^2/2$ there.
+
+Apply \cref{thm:dual} to $R(\mathbb B_Q)$. Its affine dimension is at most $r_Q$. Thus there is a law with at most $r_Q+1$ atoms, mean $R(u_*)$ and minimax policy $\pi(u_*)$. For every $u\in\mathbb B_Q$, the average regret under this law gives the lower bound
+\[
+ W_Q(\pi(u))-\val_Q\ge\reg_Q(\pi(u),R(u_*))=\Breg_\phi(u_*,u)
+\]
+by \eqref{eq:dual-average} and \eqref{eq:effective-regret}. This proves uniqueness on the reduced ball and the characterization on the original ball. If LS is minimax, $u_*=0$ is a convex combination of its worst directions by the support assertion. Conversely, a law on worst directions with mean zero gives $\Psi_Q=W_Q(\pi(0))$ by \eqref{eq:dual-average}, proving optimality.
+\end{proof}
