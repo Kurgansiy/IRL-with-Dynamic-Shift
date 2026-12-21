@@ -111,7 +111,12 @@ def minimax_reward(P, Q, expert, rho, nu, *, gamma, temp, budget, steps,
     P, Q, expert, nu, B, center, _, root = _source_geometry(
         P, Q, expert, rho, nu, gamma, temp, budget)
     n, actions = expert.shape
-    Y = gamma * (Q - P).reshape(-1, n) @ root
+    # Stochastic row differences annihilate constants. Remove roundoff before
+    # whitening, which can otherwise turn a tiny shift into a spurious extra
+    # grid dimension when the constant potential is ill-conditioned.
+    change = (Q - P).reshape(-1, n)
+    change -= change.mean(axis=1, keepdims=True)
+    Y = gamma * change @ root
     axes = _basis(Q, nu, gamma, Y)
     rank = axes.shape[1]
     if rank == 0:

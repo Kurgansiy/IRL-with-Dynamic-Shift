@@ -4,6 +4,8 @@ Only the dynamics change. All policies observe the full state. All methods get t
 same source state-action trajectory and the known source and target kernels. No
 rewards or target demonstrations enter fitting. The evaluator knows the reward.
 
+For the interactive junction, shaping stress test, dense solver comparisons, statistical regimes, road networks and physical control, see the [extended benchmark guide](BENCHMARKS.md). The [reference bundle](reference/bench/) includes plots and numerical tables.
+
 ## Run
 
 From the root of the repository, use Python 3.10 or later.

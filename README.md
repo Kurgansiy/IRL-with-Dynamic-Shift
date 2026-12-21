@@ -6,7 +6,9 @@ entropy-regularized control with known source and target dynamics. The expert's
 reward, temperature and discount stay fixed. The learner observes neither
 rewards nor target demonstrations.
 
-[Preprint PDF](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Experiment guide](code/README.md) · [Reference results](code/reference/)
+[Preprint PDF](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Experiment guide](code/README.md) · [Reference results](code/reference/) · [Extended benchmarks and launch commands](code/BENCHMARKS.md)
+
+Run the extended CPU and neural suite from `code/` with `python launch.py --profile smoke --offline` after installing `requirements-control.txt`. For a CPU-only setup, install `requirements-bench.txt` and add `--stage cpu`. Preview larger runs with `python launch.py --profile full --dry-run`.
 
 ## Why estimate a reward?
 
