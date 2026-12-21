@@ -1,45 +1,30 @@
-\subsection{A true reward fixed before sampling}
+\subsection{When the True Reward Is Fixed}
 \label{sec:fixed}
 
-In \eqref{eq:stat-game} nature sees the fitted policy before selecting its worst reward. Now nature fixes the expert, shift and true reward before the trajectory and any private randomization. Write $\cC_M(\theta)$ for \eqref{eq:ball} at expert $\theta$. Define
-\begin{align}
- \widetilde L_{\theta,\delta}(\widehat\pi)
- &=\sup_{R\in\cC_M(\theta)}
-    \E_\theta\reg_\delta(\widehat\pi_\delta,R)-\val_{\theta,\delta},\nonumber\\
- \widetilde{\mathfrak R}_N^{\mathcal A}(h)
- &=\inf_{\widehat\pi\in\mathcal A}\sup_{\theta\in\Theta,\ |\delta|\le h}
-     \widetilde L_{\theta,\delta}(\widehat\pi).
- \label{eq:fixed-game}
-\end{align}
-The expectation includes all learner randomness. Allowing a law on true rewards chosen in advance gives the same supremum.
+For the matching lower bounds we use two separate conditions at $\theta_0$.
+\begin{itemize}
+ \item For BC, $\norm{D f_{\mathrm{LS},\theta_0}}_{H_{\theta_0}}>0$.
+ \item For IRL, $\beta_D(\theta_0)\ne0$ and \eqref{eq:no-hidden} holds.
+\end{itemize}
+The first ensures that a policy must respond to the shift. The second ensures that the cubic cost persists even if the learner randomizes over all finite rewards.
 
-\begin{theorem}[Fixed-reward rates]
-\label{thm:fixed}
-Under \cref{ass:experiment}, for $N\ge1$ and sufficiently small $h\ge0$,
-\begin{align}
- \widetilde{\mathfrak R}_N^{\rm Target}(h)&\asymp N^{-1},\nonumber\\
- \widetilde{\mathfrak R}_N^{\rm IRL}(h)&\asymp N^{-1}+h^3,\nonumber\\
- \widetilde{\mathfrak R}_N^{\rm BC}(h)&\asymp N^{-1}+h^2 .
- \label{eq:fixed-rates}
-\end{align}
-For the Target upper bound assume a simple positive leading eigenvalue of $Y_\theta^\top H_\theta Y_\theta$ throughout $\Theta$. For the IRL and BC lower bounds impose their respective extra conditions in \cref{thm:rates}. The same three estimators attain the bounds, even against randomized competitors.
-
-Under the conditions of \cref{cor:sharp-stat}, both expansions in \eqref{eq:sharp-stat} hold for \eqref{eq:fixed-game} with remainder $O(h^4+N^{-1})$. The fitted correction has fixed-reward excess $O(h^4+N^{-1})$.
-\end{theorem}
-
-The $h/\sqrt N$ term disappears. Under the stated conditions LS matches Target and improves in order on BC for $N^{-1/2}\ll h\ll N^{-1/3}$. The cubic cost sets in at $N^{-1/3}$ instead of $N^{-1/4}$.
-
-\begin{proposition}[Randomizing the learned reward]
-\label[proposition]{prop:fixed-random}
-In the population setting of \cref{thm:universal} under \eqref{eq:no-hidden}, draw $S\sim\Lambda$ independently of the realized shift. Define
-\begin{equation}
- \widetilde{\mathfrak U}_h(\mathcal R)=
- \inf_{\Lambda\in\mathcal P(\mathcal R)}
- \sup_{\substack{|\delta|\le h\\R\in\cC_M}}
- \left[\E_\Lambda\reg_\delta(\Opt_\delta(S),R)-\val_\delta\right].
- \label{eq:fixed-mixed}
+\begin{theorem}[Fixed-reward rates]\label{thm:fixed}
+Suppose \cref{ass:experiment} holds. For all $N\ge1$ and sufficiently small $h\ge0$,
+\begin{equation}\label{eq:fixed-rates}
+\begin{aligned}
+ \FixRisk_N^{\rm BC}(h)&\asymp N^{-1}+h^2,\\
+ \FixRisk_N^{\rm IRL}(h)&\asymp N^{-1}+h^3,\\
+ \FixRisk_N^{\rm Target}(h)&\asymp N^{-1}.
+\end{aligned}
 \end{equation}
-Both expansions in \eqref{eq:universal-price} hold for $\widetilde{\mathfrak U}_h$, with coefficients $|\beta_D|/4$ for arbitrary finite rewards and $|\beta_D|$ for compatible rewards. No moment condition on $S$ is needed. For $\mathcal R=\cC_M$ and small $h$, replacing $S$ by its mean weakly improves every fixed test $(\delta,R)$.
-\end{proposition}
+The BC and IRL lower bounds use their respective conditions above. For the Target upper bound assume a simple positive largest eigenvalue of $\Gamma_\theta$ throughout $\Theta$. The three estimators above attain the upper bounds.
+\end{theorem}
+\ProofIn{app:fixed-random,app:fixed-stat}
 
-A Target rule can always average occupancies to remove private randomness. See \cref{app:fixed-random,app:fixed-stat}.
+Here and below $\asymp$ denotes two-sided bounds with positive constants independent of $N,h$ for the given model. The result separates three regimes. For $h\lesssim N^{-1/2}$ the statistical cost dominates in every class. For
+\[
+                    N^{-1/2}\ll h\ll N^{-1/3}
+\]
+the squared shift already exceeds the sampling cost, while the cubic term is still negligible. A learned reward therefore suffices to match the Target rate. For $h\gg N^{-1/3}$ the learner pays for choosing a reward before observing the target.
+
+This distinction persists when nature fixes the reward before the learner draws its random seed. Showing it requires a common collection of tests against all draws. A separate worst reward chosen for each draw would only prove a bound for the adaptive criterion.

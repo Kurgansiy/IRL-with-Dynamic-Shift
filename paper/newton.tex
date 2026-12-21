@@ -1,7 +1,10 @@
-\subsection{Newton's method for small shifts}
-\label{sec:newton}
+\clearpage
+\section{Computing the Least Favorable Pair by Newton's Method}
+\label[appendix]{sec:newton}
 
-The two active rewards in \cref{thm:two-rewards} let us dispense with the grid. For a known expert $\theta$, let $e$ be a unit top eigenvector of $\Gamma_\theta=Y_\theta^\top H_\theta Y_\theta$. For $q=(v,w,s)$ with $v,w\perp e$, put
+\subsection{Coordinates and Initialization}
+
+The two active rewards in \cref{thm:two-rewards} make it possible to optimize a fixed number of parameters independent of the requested precision. We work on the two unit spheres and parameterize the weight by its deviation from one half. For a known expert $\theta$, let $e$ be a unit top eigenvector of $\Gamma_\theta=Y_\theta^\top H_\theta Y_\theta$. For $q=(v,w,s)$ with $v,w\perp e$, put
 \begin{align*}
  x&=\sqrt{1-\norm{v}_2^2}\,e+v,\quad
  y=-\sqrt{1-\norm{w}_2^2}\,e+w,\\
@@ -11,12 +14,16 @@ For $\delta\ne0$ write $f(u)=F_\delta(r_\theta+\delta Y_\theta u)/\delta^2$ and 
 \[
  J(q)=pf(x)+(1-p)f(y)-f(m).
 \]
-Affine terms in $f$ cancel. At zero use $f(u)=u^\top\Gamma_\theta u/2$. In orthonormal coordinates on $e^\perp$, iterate
+The function $J$ is the dual objective divided by $\delta^2$. Any affine function added to $f$ cancels from $J$, so the divergent constant and linear terms can be subtracted before differentiation. At zero use $f(u)=u^\top\Gamma_\theta u/2$. In orthonormal coordinates on $e^\perp$, iterate
 \begin{align}
  q_0&=0,\qquad q_{k+1}=q_k-[\nabla^2J(q_k)]^{-1}\nabla J(q_k),\nonumber\\
  S_k&=r_\theta+b_\theta B_PG_\theta^{-1/2}m(q_k).
  \label{eq:newton}
 \end{align}
+
+At $q_0$ the two atoms are $e$ and $-e$ with equal masses, so $S_0=r_\theta$. Subsequent steps change both locations and the mixing weight. The candidate $S_k$ is a single compatible source reward whenever the coordinates remain feasible.
+
+\subsection{Accuracy and Statistical Cost}
 
 \begin{theorem}[Quadratic convergence to a minimax reward]
 \label{thm:newton}
@@ -29,6 +36,7 @@ Under \crefrange{ass:env}{ass:budget}, assume $\Gamma_\theta$ has a simple posit
 \end{align}
 Each step requires three soft plans and linear algebra. Uniform gradient and Hessian errors at most $\xi$ add at most $C\delta^2\xi$ to the excess bound for sufficiently small $\xi$.
 \end{theorem}
+\ProofIn{app:newton}
 
 We use $t^0=1$ also at $t=0$. For a fixed small shift, $O(\log\log(1/\epsilon))$ steps suffice for excess $\epsilon$ with exact planning.
 
@@ -47,4 +55,6 @@ For the adaptive risk \eqref{eq:stat-game} add $Ch/\sqrt N$. Exact Newton attain
 In \cref{cor:cubic-routing} with $p\ne1/2$, for fixed $k$ the excess after $k$ exact Newton steps is asymptotic to $C_k|\delta|^{2^{k+1}+1}$ with $C_k>0$. The first three powers are $3,5,9$.
 \end{corollary}
 
-See \cref{app:newton,app:newton-sharp} for proofs and implementation details.
+\ProofIn{app:newton,app:newton-sharp}
+
+For a desired excess $\epsilon$ at a nonzero shift, one can set the derivative tolerance of the scaled objective to order $\epsilon/\delta^2$, capped by the local tolerance of \cref{thm:newton}. For a fitted reward, choosing $\xi$ so that $h^2\xi\lesssim N^{-1}$ preserves the fixed-reward statistical order. The adaptive criterion allows $h^2\xi\lesssim N^{-1}+h/\sqrt N$. At $h=0$ the starting reward already suffices.

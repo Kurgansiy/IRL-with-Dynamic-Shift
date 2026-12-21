@@ -1,175 +1,285 @@
-\section{Online reward estimation and sharp local risks}
-\label{sec:online}
+\section{One-Pass Estimation and the Cost of Committing to a Reward}
+\label[appendix]{sec:online}
 
-Can one attain the rates in \cref{sec:rates,sec:fixed} while updating the reward after each expert action? We give a one-pass method and determine the statistical price of transfer at both cubic thresholds. Training never solves a stationary balance equation or inverts the Gram matrix.
+There are two distinct statistical questions behind the rate comparison in
+\cref{sec:rates,sec:fixed}. Can we estimate a single transferable reward without
+recomputing a stationary law after every observation? How much do we lose by
+committing to that reward precisely at the transition between the statistical
+and transfer regimes? We answer the first question with an online estimator.
+For the second we compare its limiting loss with local lower bounds for
+\emph{all} procedures, including randomized ones.
 
-\subsection{Two timescales on one trajectory}
+Throughout this section \cref{ass:experiment} holds. We use $\theta$ for the
+expert table, $r_\theta$ for its population LS reward and $b_\theta$ for the
+residual radius in \eqref{eq:ball}. We write $\|U\|_{L^p}=(\E_\theta
+\|U\|_2^p)^{1/p}$, stacking tables as vectors. Proofs of the streaming bounds,
+the limiting laws and the local lower bounds appear in
+\cref{app:online,app:critical,app:local-lan}, respectively.
+
+\subsection{Two Timescales on One Markov Trajectory}
 \label{sec:ttsa}
 
-Work under \cref{ass:experiment}. Write $X_k=(S_k,A_k)$, $b_x=B_P^\top e_x$ for $x=(s,i)$ and $e_x$ for a coordinate vector. Choose a positive floor below all entries of tables in $\Theta$. Let $L$ agree with $\log$ above this floor and have bounded first and second derivatives on $\R$. Starting with a probability table $q_0$ and bounded deterministic $u_0,f_0$, use the following updates with $x=X_k$,
-\begin{align}
- q_{k+1}(s,\cdot)&=q_k(s,\cdot)+\eta_k\mathbf1_{\{S_k=s\}}
-       (e_{A_k}-q_k(s,\cdot)),\nonumber\\
- l_k&=\lambda L(q_k(x)),\nonumber\\
- u_{k+1}&=u_k+\beta_k e_x(l_k-u_k(x)),\nonumber\\
- f_{k+1}&=f_k-\beta_k b_x(b_x^\top f_k+l_k).
- \label{eq:online}
-\end{align}
-Here $q$ is the fast policy estimate. The slow variable $z=(u,f)$ estimates $z_*=(\lambda\log\theta,f_{\mathrm{LS},\theta})$. Use Polyak--Ruppert (PR) averages of the slow iterates,
+The normal equations for $f_{\mathrm{LS},\theta}$ can be sampled one row at a
+time. For $x=(s,i)$ let $e_x$ be the corresponding pair coordinate vector and
+$b_x=B_P^\top e_x$. In coordinates, $b_x(s')=\mathbf1_{\{s=s'\}}-\gamma
+P(s'\mid s,i)$. At the population solution
+\[
+ \E_{\rho_\theta} b_X\big(b_X^\top f_{\mathrm{LS},\theta}
+           +\lambda\log\theta(X)\big)=0 .
+\]
+Here $\theta(X)$ is the probability of the observed action in the observed
+state. This number is unknown, so a fast recursion estimates $\theta$ while
+two slower updates track the log policy and its LS potential.
+
+Choose $0<\epsilon_0<\min_{\theta\in\Theta,x}\theta(x)$. Let $L$ be a twice
+continuously differentiable extension of $\log$ from $[\epsilon_0,\infty)$ to
+$\R$ with bounded first and second derivatives. For instance, smoothly cut off
+the derivative $1/x$ between $\epsilon_0$ and $\epsilon_0/2$, set it to zero
+below this interval and integrate from $\epsilon_0$. This convention permits
+unvisited actions in the initial probability table $q_0$. Start $u_0,f_0$ at
+fixed bounded vectors. On observing $x=X_k=(S_k,A_k)$, use the \emph{pre-update}
+table in all three recursions,
 \begin{equation}
- \bar z_N=N^{-1}\sum_{k=1}^N z_k,\qquad
+\begin{aligned}
+ l_k&=\lambda L(q_k(x)),\\
+ q_{k+1}(s,\cdot)&=q_k(s,\cdot)+\eta_k\mathbf1_{\{S_k=s\}}
+       (e_{A_k}-q_k(s,\cdot)),\qquad s\in\cS,\\
+ u_{k+1}&=u_k+\beta_k e_x(l_k-u_k(x)),\\
+ f_{k+1}&=f_k-\beta_k b_x(b_x^\top f_k+l_k).
+\end{aligned}
+\label{eq:online}
+\end{equation}
+In the second line $e_{A_k}$ is an action coordinate vector. Put
+$z_k=(u_k,f_k)$ and $z_*=(\lambda\log\theta,f_{\mathrm{LS},\theta})$.
+Polyak--Ruppert averaging of the slow iterates gives
+\begin{equation}
+ \bar z_N=(\bar u_N,\bar f_N)=\frac1N\sum_{k=1}^N z_k,\qquad
  \widehat R_N=\bar u_N+B_P\bar f_N .
  \label{eq:online-r}
 \end{equation}
-The output is one finite reward for all shifts. Its two parts need not satisfy the fitted normal equations at finite $N$.
+The output is a single finite reward for every target. It need not solve the
+normal equations at any fitted table for finite $N$.
 
-This is a triangular instance of nonlinear two-timescale stochastic approximation (TTSA). We specialize the Markov noise analysis of our companion TTSA manuscript and give a self-contained proof in \cref{app:online}. The steps are $\eta_k=c_f(k+k_0)^{-a}$, $\beta_k=c_s(k+k_0)^{-b}$ with $1/2<a<b<1$. Here $b$ is a step exponent, distinct from the residual radius $b_\theta$. For moment order $p\ge2$ take $k_0=\lceil Kp^{1/a}\rceil$ with large fixed $K$ and positive fixed amplitudes with $c_s/c_f$ sufficiently small.
+\paragraph{Choice of steps.}
+Use $\eta_k=c_f(k+k_0)^{-a_f}$ and $\beta_k=c_s(k+k_0)^{-a_s}$, where
+$1/2<a_f<a_s<1$. The names $f,s$ here refer to fast and slow. Fix the
+amplitudes $c_f,c_s>0$ with $c_s/c_f\le1$. For a desired moment order
+$p\ge2$ take $k_0=\lceil Kp^{1/a_f}\rceil$ with $K$ sufficiently large.
+The bounds below are uniform when the exponents belong to any fixed compact
+subinterval of $(1/2,1)$, including when $a_s-a_f$ tends to zero. Constants
+may depend on that interval, the fixed model class, the extension, the
+initialization, the amplitudes and the chosen $K$.
 
-\begin{theorem}[Streaming LS]
+\begin{theorem}[Streaming estimation of a transferable reward]
 \label{thm:online}
-Uniformly in $\theta\in\Theta$, for $k\ge0$ and $N\ge k_0$,
-\begin{align}
- \norm{q_k-\theta}_{L^p}&\lesssim\sqrt{p\eta_k},\nonumber\\
- \norm{z_k-z_*}_{L^p}&\lesssim\sqrt{p\beta_k}+p\eta_k,\nonumber\\
- \norm{\widehat R_N-r_\theta}_{L^p}&\lesssim\sqrt{p/N}+pN^{-a},\nonumber\\
- \norm{\E_\theta\widehat R_N-r_\theta}_2&\lesssim pN^{-a}.
- \label{eq:online-rates}
-\end{align}
-For fixed $p$ and $\widehat\pi_\delta=\Opt_\delta(\widehat R_N)$ the two worst expected excesses over $\theta,|\delta|\le h$ satisfy
-\begin{align}
- \sup \E_\theta L_{\theta,\delta}(\widehat\pi_\delta)
- &\lesssim N^{-1}+h/\sqrt N+h^3,\nonumber\\
- \sup \widetilde L_{\theta,\delta}(\widehat\pi)
- &\lesssim N^{-1}+hN^{-a}+h^3 .
- \label{eq:online-transfer}
-\end{align}
-Thus $a\ge2/3$ suffices for both IRL minimax rates under the respective lower bound conditions.
+Uniformly over $\theta\in\Theta$ and the allowed initial laws, for $k\ge0$
+and $N\ge k_0$,
+\begin{equation}
+\begin{aligned}
+ \norm{q_k-\theta}_{L^p}&\lesssim\sqrt{p\eta_k},&
+ \norm{z_k-z_*}_{L^p}&\lesssim\sqrt{p\beta_k}+p\eta_k,\\
+ \norm{\widehat R_N-r_\theta}_{L^p}&\lesssim\sqrt{p/N}+pN^{-a_f},&
+ \norm{\E_\theta\widehat R_N-r_\theta}_2&\lesssim pN^{-a_f}.
+\end{aligned}
+\label{eq:online-rates}
+\end{equation}
+For fixed $p$, $\widehat\pi_\delta=\Opt_\delta(\widehat R_N)$ and all
+sufficiently small $h\ge0$, the two expected excesses satisfy
+\begin{equation}
+\begin{aligned}
+ \sup_{\theta\in\Theta,\,|\delta|\le h}
+ \widetilde L_{\theta,\delta}(\widehat\pi)
+ &\lesssim N^{-1}+hN^{-a_f}+h^3,\\
+ \sup_{\theta\in\Theta,\,|\delta|\le h}
+ \E_\theta L_{\theta,\delta}(\widehat\pi_\delta)
+ &\lesssim N^{-1}+h/\sqrt N+h^3 .
+\end{aligned}
+\label{eq:online-transfer}
+\end{equation}
 \end{theorem}
 
-\subsection{Statistical cost and the two critical laws}
+The fixed-reward bound uses the \emph{bias} of the estimator in its mixed
+term. Since $hN^{-a_f}\lesssim h^3+N^{-3a_f/2}$, $a_f\ge2/3$ suffices for
+both IRL rates under the respective lower-bound hypotheses. Related work includes
+nonlinear averaging by \citet{mokkadem2006averaging} and linear Gaussian
+approximation by
+\citet{butyrin2026gaussian}. Our proof uses the triangular structure of
+\eqref{eq:online} and derives the requisite moment bounds directly.
+
+\subsection{Two Critical Scales for the LS Decision}
 \label{sec:critical}
 
-Write $m_\theta=d_{0,S}^\theta$ for the discounted state law from $\nu$ and $\mu_\theta$ for the stationary state law. Define
+The cubic transfer cost balances $N^{-1}$ at $h\asymp N^{-1/3}$ for a
+fixed reward. For an adaptive reward the balance is with $h/\sqrt N$ and
+occurs at $h\asymp N^{-1/4}$. The coefficients at these scales use different
+features of the estimation error.
+
+Let $m_\theta=d_{0,S}^{\theta}$ be the discounted state distribution from
+$\nu$, and $\mu_\theta$ the stationary source state distribution. Define
 \begin{equation}
- V_\theta=\frac{\lambda(|\cA|-1)}{2}
-             \sum_s\frac{m_\theta(s)}{\mu_\theta(s)} .
+ V_\theta=\frac{\lambda(|\cA|-1)}2
+               \sum_s\frac{m_\theta(s)}{\mu_\theta(s)} .
  \label{eq:stat-price}
 \end{equation}
-When $\nu=\mu_\theta$, this is $\lambda/2$ times the number of free policy parameters. A stationary trajectory start alone does not imply this equality.
+If $\nu=\mu_\theta$, the price is $\lambda/2$ times the number of free policy
+coordinates. Starting the observed trajectory in stationarity alone does not
+give this simplification, since $\nu$ determines the deployment criterion.
 
-Assume a simple positive leading eigenvalue at the expert of interest. Suppress its subscript and put $\ell(y)=b_\theta z_1^\top H_\theta y$ as in \cref{app:cubic}. For $X=(S,A)\sim\rho_\theta$ define a vector $\psi(X)$ by
-\begin{align}
- \psi_{si}(X)&=\frac{\lambda\mathbf1_{\{S=s\}}}{\mu_\theta(s)}
- \left(\frac{\mathbf1_{\{A=i\}}}{\theta(i\mid s)}-1\right),\nonumber\\
- \sigma^2&=\E_{\rho_\theta}[\ell(\psi(X))^2]>0.
+Assume the leading eigenvalue in \eqref{eq:cubic-coefficients} is positive
+and simple at the expert under consideration. Write
+$\ell(y)=b_\theta z_1^\top H_\theta y$. For $X=(S,A)\sim\rho_\theta$, put
+\begin{equation}
+ \psi_{si}(X)=\frac{\lambda\mathbf1_{\{S=s\}}}{\mu_\theta(s)}
+ \left(\frac{\mathbf1_{\{A=i\}}}{\theta(i\mid s)}-1\right),
+ \qquad \sigma^2=\E_{\rho_\theta}[\ell(\psi(X))^2].
  \label{eq:influence}
-\end{align}
-The sign of $\beta_D$ and $\ell$ changes together with the eigenvector orientation. Let $Z$ be standard normal.
+\end{equation}
+We prove $\sigma^2>0$ in \cref{app:critical}. Reversing the eigenvector
+changes the signs of $\ell$ and $\beta_D$ together. Let $Z$ be standard normal.
 
 \begin{theorem}[Critical laws for LS]
 \label{thm:critical}
-For \eqref{eq:online-r} with fixed exponents and offset the normalized reward error $\sqrt N(\widehat R_N-r_\theta)$ converges to a centered, possibly singular Gaussian with covariance \eqref{eq:online-cov}. The following conclusions hold also for the half-count LS fit in \cref{thm:rates}.
+For fixed exponents and offset in \eqref{eq:online}, the limit law of
+$\sqrt N(\widehat R_N-r_\theta)$ is centered Gaussian with possibly singular
+covariance \eqref{eq:online-cov}. Both the one-pass fit and the half-count
+LS fit of \cref{thm:rates} satisfy the following decision guarantees.
 \begin{enumerate}
- \item For \eqref{eq:fixed-game} take $a>2/3$ for TTSA. Uniformly over bounded $t$ at $\delta=tN^{-1/3}$,
+ \item For fixed truth, take $a_f>2/3$ in the one-pass fit. At
+ $\delta=tN^{-1/3}$, uniformly for $t$ in compact sets,
  \begin{equation}
  N\widetilde L_{\theta,\delta}(\widehat\pi)
     =V_\theta+|\beta_D|\,|t|^3+o(1).
  \label{eq:fixed-critical}
  \end{equation}
- \item For the adaptive criterion at $\delta=tN^{-1/4}$,
+ \item For adaptive truth and $\delta=tN^{-1/4}$, at each fixed $t$,
  \begin{equation}
  N^{3/4}L_{\theta,\delta}(\widehat\pi_\delta)
- \ \Rightarrow\ |t|\,|t^2\beta_D-\sigma Z| .
+ \ \Rightarrow\ |t|\,|t^2\beta_D-\sigma Z|.
  \label{eq:folded}
  \end{equation}
- Expectations converge too, uniformly on bounded intervals of $t$.
+ The expectations converge uniformly for $t$ in compact sets.
 \end{enumerate}
 \end{theorem}
 
+The limiting covariances of the two reward estimates may differ. At leading
+order the loss discards all errors in $\imop B_P$. Only the scalar
+$\ell(\psi)$ survives at the adaptive scale. This allows a quantitative
+distributional approximation without a nonsingular multivariate covariance.
+
 \begin{corollary}[A confidence bound for realized excess]
 \label[corollary]{cor:online-ga}
-For TTSA with $a=3/4$, $b=3/4+\log\log N/\log N$, $p=\lceil\log N\rceil$ and sufficiently large $N$, the Kolmogorov distance in \eqref{eq:folded} is $O(N^{-1/4}\log N)$ for fixed $t\ne0$. For fixed $\alpha\in(0,1)$ let $\widehat Q_{1-\alpha}$ be the $(1-\alpha)$-quantile of the right side evaluated at the half-count table, with any default if undefined. Then
+For each sufficiently large horizon $N$, use \eqref{eq:online} with
+$a_f=3/4$, $a_s=3/4+\log\log N/\log N$ and the offset prescribed for
+$p=\lceil\log N\rceil$. For fixed $t\ne0$, the Kolmogorov distance in
+\eqref{eq:folded} is $O(N^{-1/4}\log N)$. For fixed $\alpha\in(0,1)$ let
+$\widehat Q_{1-\alpha}$ be the $(1-\alpha)$-quantile of the limiting law in
+\eqref{eq:folded} evaluated at the half-count fit, with a fixed default if
+undefined. Then at $\delta=tN^{-1/4}$,
 \[
  \Pr_\theta\{N^{3/4}L_{\theta,\delta}(\widehat\pi_\delta)
- \le \widehat Q_{1-\alpha}\}
- =1-\alpha+O(N^{-1/4}\log N).
+ \le \widehat Q_{1-\alpha}\}=1-\alpha+O(N^{-1/4}\log N).
 \]
 \end{corollary}
-This inference step may use stationary and derivative solves after the stream ends. The Gaussian approximation only needs nonzero variance in the single direction $\ell$.
 
-\subsection{Local asymptotic minimax constants}
+The horizon-dependent schedule is used for this quantitative guarantee.
+Evaluating the quantile may require stationary and derivative solves after
+the stream ends. \Cref{app:online-ga} proves the bound for each stated $t$.
+
+\subsection{Sharp Local Minimax Constants}
 \label{sec:local-eff}
 
-Fix the interior table $\theta_0$ of \cref{ass:experiment}. Evaluate all coefficients below at $\theta_0$ and write $V=V_{\theta_0}$. In free row coordinates restrict the supremum in \eqref{eq:fixed-game} or \eqref{eq:stat-game} to
-$\theta=\theta_0+v/\sqrt N$, $\norm{v}_2\le B$. By a \emph{local value} at scale $s_N$ we mean the limit of $s_N$ times this minimax risk, taking first $\liminf_N$ or $\limsup_N$ and then $B\to\infty$. The two answers agree in the results below. The infimum allows all randomized rules in the specified class.
+Fix the interior table $\theta_0$ of \cref{ass:experiment}. Suppress its
+subscript on all coefficients and write $V=V_{\theta_0}$. Use the first
+$|\cA|-1$ probabilities per row as free coordinates. In either
+\eqref{eq:fixed-game} or \eqref{eq:stat-game}, restrict the supremum over
+experts to $\theta_v=\theta_0+v/\sqrt N$, $\|v\|_2\le B$, and denote the
+resulting risk by $\mathfrak R_{N,B}$. A \emph{local value} at normalization
+$s_N$ is the common value of
+\[
+ \lim_{B\to\infty}\liminf_{N\to\infty}s_N\mathfrak R_{N,B}(h_N)
+ \quad\text{and}\quad
+ \lim_{B\to\infty}\limsup_{N\to\infty}s_N\mathfrak R_{N,B}(h_N).
+\]
+The decision rule may know the base table and the radius, and may randomize.
+It does not observe $v$.
 
 \begin{theorem}[Sharp local costs]
 \label{thm:efficient}
-Fix $c>0$ and assume a simple positive top eigenvalue at $\theta_0$. For the IRL lower bounds also assume \eqref{eq:no-hidden} there. At the indicated radii the local values are
-\begin{center}
-\small
-\begin{tabular}{lcc}
+Fix $c>0$ and assume a simple positive top eigenvalue at $\theta_0$.
+For the IRL lower bounds assume also \eqref{eq:no-hidden} there. The
+local values exist and equal the entries below.
+\[
+\begin{array}{lcc}
 \toprule
- & Fixed & Adaptive\\
- & $h=cN^{-1/3}$ & $h=cN^{-1/4}$\\
- & $s_N=N$ & $s_N=N^{3/4}$\\
+& \text{Fixed, } h_N=cN^{-1/3},\ s_N=N
+& \text{Adaptive, } h_N=cN^{-1/4},\ s_N=N^{3/4}\\
 \midrule
-Target & $V$ & $c\sigma\sqrt{2/\pi}$\\
-IRL & $V+c^3|\beta_D|/4$ & $\min_d J_c(d)$\\
+\mathrm{Target} & V & c\sigma\sqrt{2/\pi}\\
+\mathrm{IRL} & V+c^3|\beta_D|/4 & \min_{d\in\R}J_c(d)\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{array}
+\]
 Here the scalar optimization is
 \begin{equation}
- J_c(d)=\max_{0\le t\le c} t\,\E|t^2\beta_D-d-\sigma Z|.
+ J_c(d)=\max_{0\le t\le c}t\,\E|t^2\beta_D-d-\sigma Z|.
  \label{eq:folded-game}
 \end{equation}
-The Target fixed value $V$ holds for every $h=o(1)$. Use either LS fit from \cref{thm:critical}, with $a>2/3$ for fixed-reward TTSA. To attain the IRL values add, respectively,
+The fixed Target value $V$ holds for every $h_N=o(1)$. To attain the IRL
+values, use either LS estimator from \cref{thm:critical} and add the
+following displacements to the fitted reward before observing the shift,
 \begin{equation}
- \tfrac34 h^2 c_D z_1,\quad
- \frac{d_*z_1}{\sqrt N b_{\theta_0}\omega},
- \quad d_*=\argmin_d J_c(d).
+ y_{\mathrm{fix}}=\tfrac34 h_N^2 c_D z_1,\qquad
+ y_{\mathrm{ad}}=\frac{d_*z_1}{\sqrt N b_{\theta_0}\omega},
+ \qquad d_*=\argmin_{d\in\R} J_c(d).
  \label{eq:local-rewards}
 \end{equation}
-One may evaluate the coefficients at the half-count fit with the safeguards in \cref{app:critical}.
+For fixed truth and streaming estimation take $a_f>2/3$.
+The coefficients can also be evaluated at the half-count fit as described
+in \cref{app:local-plug}.
 \end{theorem}
 
-Thus the factor of four concerns only the cubic term. The statistical price $V$ is common to Target and IRL. For the adaptive criterion, LS corresponds to $d=0$. A target-dependent rule can instead use $d=t^2\beta_D$ separately for each shift.
+The factor of four in the fixed game affects only the cubic term. The
+statistical price $V$ remains unchanged. In the adaptive game uncorrected
+LS uses $d=0$, whereas Target may set $d=t^2\beta_D$ after observing $t$.
+The next result specifies when a single correction can match this freedom.
 
-\begin{corollary}[When does IRL match Target exactly?]
+\begin{corollary}[When does one reward match the target-specific constant?]
 \label[corollary]{cor:critical-ratio}
-In the adaptive column of \cref{thm:efficient} let $r=c^2|\beta_D|/\sigma$ and $F(x)=\E|Z+x|$. The two constants agree if and only if
+In the adaptive column of \cref{thm:efficient} put $r=c^2|\beta_D|/\sigma$
+and $F(x)=\E|Z+x|$. The two constants agree exactly when
 \begin{equation}
  r\le r_*=\min_{x>0}\frac{xF(x)^2}{F(x)^2-F(0)^2}
           \simeq 1.87812 .
  \label{eq:critical-ratio}
 \end{equation}
-In this range $d_*=c^2\beta_D$. Above the threshold the IRL cost is strictly greater, and $d_* /(c^2\beta_D)\to3/4$ as $r\to\infty$.
+In this range $d_*=c^2\beta_D$. Above the threshold the IRL cost is strictly
+greater, and $d_* /(c^2\beta_D)\to3/4$ as $r\to\infty$.
 \end{corollary}
 
-\begin{figure}[t]
- \centering
- \includegraphics[width=.97\columnwidth]{critical.pdf}
- \caption{Adaptive local minimax excess divided by $c\sigma$. A common reward can match the target-specific decision throughout the flat part of the curve. The dot marks the exact threshold in \eqref{eq:critical-ratio}.}
- \label{fig:critical}
-\end{figure}
+For $r>0$, uncorrected LS pays $J_c(0)/(c\sigma)=F(r)>F(0)$ in normalized
+units. Even below the threshold, matching Target requires a correction.
+The derivation and a scalar characterization of $d_*$ are given in
+\cref{app:critical-ratio}.
 
-The flat region in \cref{fig:critical} requires a correction whenever $\beta_D\ne0$. For uncorrected LS the scaled cost $J_c(0)/(c\sigma)=F(r)$ strictly exceeds $F(0)$ for every $r>0$. For a single policy, the critical shift is smaller.
-
-\begin{corollary}[The BC threshold]
+\begin{corollary}[The local cost of reusing one policy]
 \label[corollary]{cor:bc-local}
-Let $W$ be a centered Gaussian in free policy coordinates with covariance $I_\mu^{-1}$ from \eqref{eq:information}. Use the quadratic norm $J=\lambda I_m$ and put
+Let $W$ be centered Gaussian in free policy coordinates with covariance
+$I_\mu^{-1}$ from \eqref{eq:information}. Use $J=\lambda I_m$ from the same
+display and express the following policy derivative in free coordinates,
 \[
  v_u=\nabla_R\Opt_0(r_{\theta_0})
       [\gamma D f_{\mathrm{LS},\theta_0}+Y_{\theta_0}u],
- \quad \norm{u}_2\le1 .
+ \qquad \norm{u}_2\le1 .
 \]
-Write $g_t(w)=\max_u\frac12\norm{w-tv_u}_J^2-t^2 K(D)$. At $h=c/\sqrt N$ and scale $N$ the local BC values are
+Set $g_t(w)=\max_{\|u\|_2\le1}\tfrac12\norm{w-tv_u}_J^2-t^2 K(D)$.
+At $h_N=c/\sqrt N$ and normalization $N$ the fixed and adaptive local BC
+values are, respectively,
 \[
- V+c^2 g_1(0),\qquad
- \max_{|t|\le c}\E g_t(W)
+ V+c^2g_1(0),\qquad \max_{|t|\le c}\E g_t(W).
 \]
-for fixed and adaptive rewards, respectively. The half-count policy attains both.
+The half-count policy attains both.
 \end{corollary}
 
-See \cref{app:online} for all proofs.
+The BC threshold occurs earlier because a single policy cannot respond even
+to the first-order change in the optimal decision. See \cref{app:local-eff}
+for its local risk calculation.

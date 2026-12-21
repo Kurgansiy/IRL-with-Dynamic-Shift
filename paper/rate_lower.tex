@@ -1,96 +1,225 @@
-\subsection{Lower bounds from two nearby experts}
+\section{Lower Bounds for the Adaptive Criterion}
 \label[appendix]{app:rate-lower}
 
-In the neighborhood of \cref{thm:two-rewards} write
+The proof of the lower bounds in \cref{thm:rates} has two ingredients.
+First, even at a known shift, two nearby experts force a loss of order
+$N^{-1}+h/\sqrt N$. The linear term comes from taking the maximum of
+two active regrets. Second, the restrictions on IRL and BC have a cost
+even if the expert is known. We prove these two statements separately
+so that each nondegeneracy condition can be traced to its use.
+
+\subsection{Quadratic Error and the Imbalance of the Two Active Regrets}
+
+Work in the neighborhood of $(\theta_0,0)$ from \cref{thm:two-rewards}. Write
 \[
  d^m_{\theta,\delta}=d_\delta^{\pi^m_{\theta,\delta}},\qquad
- z_{\theta,\delta}=Y_\theta(u_+-u_-).
+ z_{\theta,\delta}=Y_\theta(u_+-u_-),\qquad
+ \bar r=r_\theta+\delta Y_\theta m .
 \]
-These maps are analytic by \cref{lem:derivatives} and the proof of \cref{thm:two-rewards}. Constants in this subsection are uniform on a sufficiently small closed neighborhood of $(\theta_0,0)$.
+Thus $\delta z_{\theta,\delta}$ is the difference of the two active
+effective rewards and $\bar r$ is their weighted mean. By \cref{app:exact-pair}
+and \cref{lem:derivatives}, these maps are analytic. We take the
+neighborhood small enough that $p\in[1/4,3/4]$ and every state has
+discounted mass at least $\mu_0>0$ under the center policy. The latter
+holds at the base point by reachability and persists by continuity.
+All constants below are uniform on a smaller closed neighborhood.
 
 \begin{lemma}[Two terms in the excess]
 \label[lemma]{lem:two-errors}
-There is $c>0$ such that for every policy $\pi$, with $d=d_\delta^\pi$ and $d^m=d^m_{\theta,\delta}$,
+For any stationary policy $\pi$, write $d=d_\delta^\pi$ and
+$d^m=d^m_{\theta,\delta}$. There is a constant $c>0$ such that
 \begin{equation}
  L_{\theta,\delta}(\pi)\ge
  c\left(\norm{d-d^m}_1^2+\norm{\pi-\pi^m_{\theta,\delta}}_\infty^2
  +|\delta|\,|\inner{d-d^m}{z_{\theta,\delta}}|\right).
  \label{eq:two-errors}
 \end{equation}
+The center regret alone satisfies
+$\reg_\delta(\pi,\bar r)\ge c(\norm{d-d^m}_1^2+
+\norm{\pi-\pi^m_{\theta,\delta}}_\infty^2)$.
 \end{lemma}
 
 \begin{proof}
-The two endpoint losses agree at $\pi^m_{\theta,\delta}$. Their difference at $\pi$ is $-\delta\inner{d-d^m}{z_{\theta,\delta}}$ by affinity of the return in the reward. Their maximum exceeds their weighted average by at least a quarter of the absolute difference since $1/4\le p\le3/4$. By \eqref{eq:pair-certificate}, this leaves the center loss $\reg_\delta(\pi,\bar r)$ to control the two squared terms.
-
-Write $\pi^m=\pi^m_{\theta,\delta}$ and let $\mu,\mu^m$ be the state marginals of $d,d^m$. By \eqref{eq:gap} and Pinsker's inequality,
+Let $l_\pm$ be the regrets of $\pi$ at $r_\theta+\delta Y_\theta u_\pm$.
+The two regrets coincide at $\pi^m=\pi^m_{\theta,\delta}$. Subtracting
+that equality from their difference at $\pi$ cancels the two optimal
+values and the entropy terms. In particular,
 \[
- \reg_\delta(\pi,\bar r)\ge\tfrac{\lambda}{2}
- \sum_s\mu(s)\norm{\pi(\cdot\mid s)-\pi^m(\cdot\mid s)}_1^2 .
+ l_+-l_-=-\delta\inner{d-d^m}{z_{\theta,\delta}}.
 \]
-By the occupancy balance equations $\norm{\mu-\mu^m}_1\le\gamma\norm{d-d^m}_1$. Decomposing $d-d^m$ first using $\mu$ and then using $\mu^m$ gives
+For two real numbers the difference between their maximum and their
+$p$-weighted average is at least $\min(p,1-p)$ times their absolute
+difference. The average regret here is
+$\val_{\theta,\delta}+\reg_\delta(\pi,\bar r)$ by
+\eqref{eq:pair-certificate}. Hence
+\begin{equation}
+ L_{\theta,\delta}(\pi)
+ \ge \reg_\delta(\pi,\bar r)
+       +\tfrac14|\delta|\,|\inner{d-d^m}{z_{\theta,\delta}}|.
+ \label{eq:active-linear}
+\end{equation}
+The same comparison holds at $\delta=0$ because both effective rewards
+then equal $r_\theta$.
+
+It remains to control both distances by the center regret, allowing
+$\pi$ to omit states. Let $\mu,\mu^m$ be the state marginals of $d,d^m$.
+The balance equations give
+$\norm{\mu-\mu^m}_1\le\gamma\norm{d-d^m}_1$. Splitting the difference
+of the two joint laws gives
+\[
+ d(s,a)-d^m(s,a)
+ =\mu(s)(\pi(a\mid s)-\pi^m(a\mid s))
+   +(\mu(s)-\mu^m(s))\pi^m(a\mid s).
+\]
+Consequently
 \[
  (1-\gamma)\norm{d-d^m}_1
- \le\sum_s\mu(s)\norm{\pi(\cdot\mid s)-\pi^m(\cdot\mid s)}_1,\qquad
- \big(\min_s\mu^m(s)\big)\norm{\pi-\pi^m}_\infty
- \le(1+\gamma)\norm{d-d^m}_1 .
+ \le \sum_s\mu(s)\norm{\pi(\cdot\mid s)-\pi^m(\cdot\mid s)}_1 .
 \]
-The minimum is bounded away from zero by coverage at the base point and continuity. Jensen's inequality now gives \eqref{eq:two-errors}, including for policies that omit some states.
+By \eqref{eq:gap}, statewise Pinsker and Jensen's inequality for the
+square under $\mu$,
+\[
+ \reg_\delta(\pi,\bar r)
+ \ge \frac{\lambda}{2}\sum_s\mu(s)
+             \norm{\pi(\cdot\mid s)-\pi^m(\cdot\mid s)}_1^2
+ \ge \frac{\lambda(1-\gamma)^2}{2}\norm{d-d^m}_1^2 .
+\]
+Splitting the difference with the roles reversed gives
+\[
+ \mu_0\norm{\pi-\pi^m}_\infty
+ \le \sum_s\mu^m(s)\norm{\pi(\cdot\mid s)-\pi^m(\cdot\mid s)}_1
+ \le (1+\gamma)\norm{d-d^m}_1.
+\]
+It is the center policy whose coverage is used here. Combining these
+bounds with \eqref{eq:active-linear} proves the lemma.
 \end{proof}
 
+\subsection{A Common Two-Point Lower Bound and the Two Restrictions}
+
 \begin{proof}[Lower bounds in \cref{thm:rates}]
-We first prove a common lower bound for all rules.
-Set $z_*=z_{\theta_0,0}=2Y_{\theta_0}e$ with $e$ as in \cref{app:exact-pair}. Use the expert path
+\emph{Step 1. Move the expert in a direction detected by both active rewards.}
+Let $e=u_+(\theta_0,0)$ and $z_*=2Y_{\theta_0}e$. Consider the path of
+expert tables
 \[
  \theta(t)=\Opt_0(r_{\theta_0}+t z_*).
 \]
-It lies in $\Theta$ for all sufficiently small $|t|$ by interiority. This construction specifies the policy table. Its population uncertainty set is formed anew at that table. At zero shift $\pi^m_{\theta(t),0}=\theta(t)$, so \cref{lem:derivatives} gives
+At $t=0$ this is $\theta_0$. Interiority in the affine space of
+row-normalized tables implies $\theta(t)\in\Theta$ for sufficiently
+small $|t|$. This path specifies only the expert table. At each point
+we form the compatible set and impose the budget for that table.
+
+At zero shift the minimax policy is the expert. Thus
+$d^m_{\theta(t),0}=\nabla F_0(r_{\theta_0}+tz_*)$ by
+\cref{lem:derivatives}. In particular
 \[
  \left.\frac{d}{dt}\inner{d^m_{\theta(t),0}}{z_*}\right|_{t=0}
- =z_*^\top H_{\theta_0}z_*=4\sigma>0 .
+ =z_*^\top H_{\theta_0}z_*
+ =4\lambda_{\max}(Y_{\theta_0}^{\top}H_{\theta_0}Y_{\theta_0})>0 .
 \]
-For this comparison only, at shift $h\ge0$ abbreviate $d_i=d^m_{\theta_i,h}$ and $z_i=z_{\theta_i,h}$ for $\theta_1=\theta(t)$ and the base $\theta_0$. Continuity of the derivative, with $z_0$ held fixed at each $h$, gives for all sufficiently small $t>0,h\ge0$,
+Write $\theta_1=\theta(t)$, $d_i=d^m_{\theta_i,h}$ and
+$z_i=z_{\theta_i,h}$ for $i=0,1$. The derivative with respect to $t$ of
+$\inner{d^m_{\theta(t),h}}{z_{\theta_0,h}}$ stays uniformly positive
+near $(t,h)=(0,0)$. Here the second argument of the inner product is
+held fixed when differentiating. Integration in $t$, boundedness of
+$\partial_t z_{\theta(t),h}$ and boundedness of $\norm{z_0}_\infty$ give
+positive constants $c_0,C_0,c_1$ such that
 \begin{equation}
  |\inner{d_1-d_0}{z_0}|\ge c_0 t,\qquad
- \norm{z_1-z_0}_\infty\le C_0 t,\qquad \norm{d_1-d_0}_1\ge c_1t .
+ \norm{z_1-z_0}_\infty\le C_0 t,\qquad \norm{d_1-d_0}_1\ge c_1t
  \label{eq:active-separation}
 \end{equation}
-The last bound uses uniform boundedness of $z_0$. For any common output $\pi$, its occupancy $d=d_h^\pi$ is the same under the two hypotheses, since the kernels are fixed. The triangle inequality gives
+for all sufficiently small $t>0$ and $h\ge0$.
+
+\emph{Step 2. Separate the losses at a common output.}
+The occupancy $d=d_h^\pi$ of any proposed decision $\pi$ is the same
+under the two hypotheses because their target kernels coincide. With
+$x_i=\norm{d-d_i}_1$, the triangle inequality implies
 \[
+ x_0^2+x_1^2\ge\tfrac12 c_1^2t^2,\qquad
  \sum_{i=0}^1|\inner{d-d_i}{z_i}|
- \ge c_0 t-C_0 t\norm{d-d_1}_1 .
+ \ge |\inner{d_1-d_0}{z_0}|-|\inner{d-d_1}{z_1-z_0}|
+ \ge c_0t-C_0t x_1.
 \]
-Together with \eqref{eq:two-errors} this yields
+Apply \cref{lem:two-errors} and use
+$C_0ht x_1\le x_1^2/2+C_0^2h^2t^2/2$.
+The remaining squared errors supply at least $c_1^2t^2/4$.
+Taking $h_0$ sufficiently small that $C_0^2h_0^2/2\le c_1^2/8$
+establishes, with some $c_2>0$,
 \begin{equation}
  L_{\theta_0,h}(\pi)+L_{\theta_1,h}(\pi)\ge c_2(t^2+ht).
  \label{eq:pointwise-separation}
 \end{equation}
-Indeed, half the sum of the squared occupancy errors is at least $c_1^2t^2/4$. The other half absorbs $C_0 ht\norm{d-d_1}_1$ at a cost of $C_0^2 h^2t^2/2$, which can be absorbed by decreasing $h_0$.
 
-Let $\mathbb P_i$ denote the data law at $\theta_i$. For a stationary start the Markov likelihood ratio gives
-\begin{align}
+\emph{Step 3. Bound the information in the entire trajectory.}
+Denote the sample laws by $\mathbb P_i$, the stationary pair laws by
+$\rho_{\theta_i}$ and their state marginals by $\mu_{\theta_i}$.
+With stationary initialization the path probability is
+$\rho_{\theta_i}(s_0,a_0)\prod_{j=1}^{N-1}P(s_j\mid s_{j-1},a_{j-1})
+\theta_i(a_j\mid s_j)$. The support is common to both laws.
+The transition factors cancel there, and stationarity gives
+\begin{equation}
  \KL(\mathbb P_0\Vert\mathbb P_1)
- &=\KL(\rho_{\theta_0}\Vert\rho_{\theta_1})
+ =\KL(\rho_{\theta_0}\Vert\rho_{\theta_1})
  +(N-1)\sum_s\mu_{\theta_0}(s)
  \KL\big(\theta_0(\cdot\mid s)\Vert\theta_1(\cdot\mid s)\big)
- \le C N t^2,
+ \le C N t^2 .
  \label{eq:path-kl}
-\end{align}
-where $\mu_\theta$ is the state marginal of $\rho_\theta$. The source transition probabilities cancel on the common support. The bound follows from smoothness, positive entries and $\KL(p\Vert q)\le\sum_j(p_j-q_j)^2/q_j$. For a common initial state law the chain rule instead gives the sum over $j=0,\dots,N-1$ of the $\mathbb P_0$ expectations of the conditional policy KL at $S_j$. Each term is at most $Ct^2$ uniformly over states.
-
-Choose $t=\epsilon/\sqrt N$ with fixed $\epsilon>0$ small enough to stay on the path and ensure $\norm{\mathbb P_0-\mathbb P_1}_{\rm TV}\le1/2$ by Pinsker. On each possible sample the conditional law of a randomized rule at $h$ is the same under both hypotheses. Integrating \eqref{eq:pointwise-separation} against this conditional law and the pointwise minimum of the two sample mass functions gives
+\end{equation}
+For the last inequality, each probability vector changes by $O(t)$
+and its entries stay uniformly positive by \cref{app:exact-pair}.
+Use $\KL(p\Vert q)\le\sum_j(p_j-q_j)^2/q_j$, which follows from
+$\log x\le x-1$. With a common initial state law, the initial state
+factor cancels and the KL divergence becomes
 \[
- \max_{i=0,1}\E_{\theta_i} L_{\theta_i,h}(\widehat\pi_h)
- \ge \tfrac{c_2}{2}(t^2+ht)(1-\norm{\mathbb P_0-\mathbb P_1}_{\rm TV}).
+ \sum_{j=0}^{N-1}\E_{\theta_0}
+ \KL\big(\theta_0(\cdot\mid S_j)\Vert\theta_1(\cdot\mid S_j)\big).
 \]
-This proves the lower bound in \eqref{eq:target-rate} even at a single specified target, and hence for both smaller classes.
+The same upper bound follows from the uniform statewise estimate.
 
-\paragraph{A single reward.}
-At the fixed expert $\theta_0$ the distribution of the fitted reward is independent of the selected shift. The four-shift bound \eqref{eq:four-tests} therefore gives a worst expected excess of at least $|\beta_D(\theta_0)|h^3/4-Ch^4$ under the extra assumptions for \eqref{eq:irl-rate}. Reduce $h_0$ and combine the two lower bounds using $\max\{a,b\}\ge(a+b)/2$.
+\emph{Step 4. Include randomized decisions.}
+Choose $t=\epsilon/\sqrt N$ with a fixed $\epsilon>0$ small enough that
+the path remains in the neighborhood for every $N\ge1$ and
+$\norm{\mathbb P_0-\mathbb P_1}_{\rm TV}\le1/2$ by Pinsker.
+For each sample $x$, let $\mathsf K_x$ be the conditional law of the
+rule's output at shift $h$. The rule is the same under both hypotheses.
+Writing $w(x)=\min\{\mathbb P_0(x),\mathbb P_1(x)\}$, nonnegativity
+of the excess and \eqref{eq:pointwise-separation} give
+\begin{align*}
+ 2\max_{i=0,1}\E_{\theta_i}L_{\theta_i,h}(\widehat\pi_h)
+ &\ge\sum_x w(x)\int \big[L_{\theta_0,h}(\pi)+L_{\theta_1,h}(\pi)\big]\,\mathsf K_x(d\pi)\\
+ &\ge c_2(t^2+ht)\big(1-\norm{\mathbb P_0-\mathbb P_1}_{\rm TV}\big).
+\end{align*}
+This proves the common lower bound at a single specified target.
+It applies to Target and therefore also to IRL and BC.
 
-\paragraph{A single policy.}
-At $\theta_0$, $m(\theta_0,\delta)=O(|\delta|)$ by \cref{app:exact-pair}. By \cref{lem:shift} the exact minimax policy is thus the optimizer of the effective reward
+\emph{Step 5. Impose the restriction to a single reward.}
+At the fixed expert $\theta_0$ the unconditional law of the learned
+reward is independent of $\delta$. Under the additional assumptions
+for \eqref{eq:irl-rate}, integrate \eqref{eq:four-tests} over that
+law. The largest expected excess among the four predetermined shifts
+is at least $|\beta_D(\theta_0)|h^3/4-Ch^4$. Since $\beta_D(\theta_0)\ne0$,
+decreasing $h_0$ yields a positive multiple of $h^3$. Taking the maximum
+of this bound and the common one gives at least half their sum.
+
+\emph{Step 6. Impose the restriction to a single policy.}
+At $\theta_0$, analyticity and $m(\theta_0,0)=0$ give
+$m(\theta_0,\delta)=O(|\delta|)$. Subtracting
+$B_{P_\delta}f_{\mathrm{LS},\theta_0}$ from the effective center reward
+in \eqref{eq:exact-policy} shows that $\pi^m_{\theta_0,\delta}$ is
+optimal for
 \[
  \lambda\log\theta_0+\delta\gamma D f_{\mathrm{LS},\theta_0}+O(\delta^2).
 \]
-The optimizer of $\lambda\log\theta_0$ is $\theta_0$ for every kernel. Hence the derivative of $\pi^m_{\theta_0,\delta}$ at zero is precisely the source policy derivative in direction $\gamma D f_{\mathrm{LS},\theta_0}$. By \eqref{eq:soft-derivatives} and \eqref{eq:policy-derivative} the condition for \eqref{eq:bc-rate} makes this derivative nonzero. Thus $\norm{\pi^m_{\theta_0,h}-\theta_0}_\infty\ge c h$. By \cref{lem:two-errors}, any common policy has sum of excesses at shifts $0,h$ at least $c' h^2$. Taking expectations under the same sample and randomization law proves the additional lower bound in \eqref{eq:bc-rate}.
+The optimizer of $\lambda\log\theta_0$ is $\theta_0$ for every kernel.
+The kernel derivative at that reward is therefore zero. The derivative
+of $\pi^m_{\theta_0,\delta}$ at zero is the source policy derivative
+in direction $\gamma D f_{\mathrm{LS},\theta_0}$, which is nonzero by
+\eqref{eq:soft-derivatives}, \eqref{eq:policy-derivative} and the extra
+condition for \eqref{eq:bc-rate}. Hence
+$\norm{\pi^m_{\theta_0,h}-\theta_0}_\infty\ge c h$ for small $h>0$.
+For a common output $\pi$ the sum of squared distances to these
+two policies is at least half their squared separation. Apply
+\cref{lem:two-errors} at $0,h$ and average under the common sample
+and randomization law. The worst expected excess is at least a
+positive multiple of $h^2$, which combines with Step~4 as above.
 \end{proof}

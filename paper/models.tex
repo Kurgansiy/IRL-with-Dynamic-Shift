@@ -1,145 +1,73 @@
-\section{Exact evaluation of the benchmarks}
+\clearpage
+\section{Two Continuous Models with an Exact Interval Reduction}
 \label[appendix]{app:models}
 
-\subsection{Regret and a minimax certificate}
+The finite-dimensional transfer theory uses compactness of the reward ball and smoothness of the planner. Neither property follows automatically on continuous spaces. We give two models in which the decision problem can instead be reduced to a single scalar. Only the population comparisons proved here are asserted for these models.
 
-Let $d_{\delta,S}^\pi$ be the state marginal of the normalized occupancy. Substituting
-$R=\lambda\log\pi_R^\delta+B_{P_\delta}V_R^\delta$ with $\pi_R^\delta=\Opt_\delta(R)$ into
-\eqref{eq:J} and telescoping the potential yields
-\begin{equation}
- \reg_\delta(\pi,R)=\lambda\,\E_{S\sim d_{\delta,S}^\pi}
-   \KL\!\left(\pi(\cdot\mid S)\,\Vert\,\pi_R^\delta(\cdot\mid S)\right).
- \label{eq:gap}
-\end{equation}
-The occupancy is that of the evaluated policy. In the examples below, modulo terms that shift all returns equally, the compatible set reduces to an interval with endpoints $R_-$ and $R_+$. Regret is convex in the reward as a supremum of affine functions. Consequently the worst loss is the larger endpoint loss.
+\subsection{A Continuous State and Two Binary Actions}
 
-Let $\pi_t$ optimize $R_t=(1-t)R_-+tR_+$, $t\in[0,1]$. It minimizes the weighted sum of endpoint regrets with weights $(1-t,t)$. If the losses agree at $\pi_t$, their common value lower bounds the maximum loss of every policy and is attained by $\pi_t$. For a single varying Bernoulli decision with endpoint log odds $\ell_\pm$, put $A(\ell)=\log(1+\exp\ell)$. Equating the two KL losses in \eqref{eq:gap} gives the minimax probability
-\begin{equation}
- p_m=\frac{A(\ell_+)-A(\ell_-)}{\ell_+-\ell_-},
- \qquad p_m=A'(\ell_-)\quad\text{if }\ell_+=\ell_- .
- \label{eq:secant}
-\end{equation}
-Indeed the other decisions use their common optimum and the visiting weight of this decision is the same for both losses. The secant lies between the two optimal probabilities. Since log odds are affine in $t$ here, some mixture realizes $p_m$.
-
-\subsection{Routing}
-\label[appendix]{app:routing}
-
-Label the states $0,L,R$ and actions $u=-1,+1$ in that order. Start at the hub $0$. The next outlet is $R$ with probability $[1+(q+\delta)u]/2$ and $L$ otherwise, with $q=-0.25$. Either outlet returns to the hub with probability $r=0.65$ and stays in place otherwise. The fixed reward has rows $(0,0),(0,0),(-3,-0.4)$. For any reward matrix write $z_i=\lambda\log\sum_u\exp(R_{i,u}/\lambda)$. Subtracting the outlet Bellman equations cancels the common continuation to the hub, giving
+Let $U$ be uniform on $[-1,1]$, $\nu=U$, and let the action be $(u,v)\in\{-1,+1\}^2$. Consider the kernels
 \[
- V_R-V_L=\frac{z_R-z_L}{1-\gamma(1-r)},\qquad
- \ell_0=\frac{R_{0,+}-R_{0,-}+\gamma(q+\delta)(V_R-V_L)}{\lambda}.
+ P_\delta(dy\mid x,u,v)=(1+\delta u y)U(dy),\qquad |\delta|\le1.
 \]
-The outlet policies are softmaxes of the corresponding rows divided by $\lambda$. The normalized hub occupancy is
-$w_0=[1-\gamma(1-r)]/(1+\gamma r)$. Split $1-w_0$ between the outlets according to the evaluated hub policy and the target routing probabilities. In stationarity the hub mass is $r/(1+r)$.
+The source resets the state independently of the action. The expert chooses the two components independently given $x$, with respective probabilities $p$ and $s(x)$ of $+1$. Assume $s$ is measurable and both probabilities are uniformly bounded away from zero and one. Consider bounded measurable rewards with a common $L^2(U\pE)$ budget $M$ and require optimality in every state.
 
-For $R=\rLS+B_P f$ the change in hub log odds relative to LS is $\gamma\delta(f_R-f_L)/\lambda$. With $c=(0,-1,1)^\top$ and $G$ from \cref{prop:geometry}, maximizing this contrast in either direction gives
-$f_\pm=\pm bG^{-1}c/\sqrt{c^\top G^{-1}c}$. Use $R_\pm=\rLS+B_Pf_\pm$ and \eqref{eq:secant}. For sampled data we add a half-count per state-action pair and recompute the stationary law from the smoothed frequencies. The anchor sets the first column of the reward to zero.
-
-\subsection{Compact continuous state with two binary decisions}
-
-Let $U$ be uniform on $[-1,1]$ and $\nu=U$. The next-state density relative to $U$ is $1+\delta u y$ for action $(u,v)\in\{-1,+1\}^2$ and next state $y$. The expert has independent Bernoulli choices given $x$, with probabilities $p=0.6$ and $s(x)=0.75+0.18x$ for the two positive actions. The prescribed reward is $\lambda\log\pE(u,v\mid x)-0.4x$. The uniform source reset implies that $B_P$ spans all square-integrable state functions. Thus every compatible reward is $\rlog+g(x)$. Writing $H_2$ for binary entropy, conditional centering and Bellman optimization yield
+\begin{proposition}[Only one moment affects the decision]\label[proposition]{prop:compact}
+The compatible rewards are $\rlog+g(x)$ for bounded measurable $g$. With $H_2$ the binary entropy, put
 \[
- g_{\mathrm{LS}}(x)=\lambda[H_2(p)+H_2(s(x))],\qquad
- \ell_u^\delta=\log\frac{p}{1-p}+\frac{2\gamma\delta}{\lambda}\E_U[Xg(X)].
+ g_0(x)=\lambda[H_2(p)+H_2(s(x))],\qquad
+ \rLS=\rlog+g_0,\qquad b^2=M^2-\norm{\rLS}_{U\pE}^2\ge0 .
 \]
-Indeed the target value equals $g$ plus a constant, and service keeps probability $s(x)$. Cauchy--Schwarz gives $g_\pm=g_{\mathrm{LS}}\pm b\sqrt{3}x$. The anchor takes $g=-\lambda\log\pE(-1,-1\mid x)$.
+Up to null sets this is the unique LS reward. For a compatible reward the target keeps the second choice unchanged. The first choice is independent of the second and has log odds
+\[
+ \ell(g)=\log\frac p{1-p}+\frac{2\gamma\delta}{\lambda}\E_U[Xg(X)] .
+\]
+The minimax first-choice probability is the secant in \eqref{eq:secant} with endpoints $\ell(g_\pm)$, where $g_\pm(x)=g_0(x)\pm b\sqrt3\,x$.
+\end{proposition}
 
-For constant steering probability $p'$ the discounted state density relative to $U$ is $1+\gamma\delta(2p'-1)x$. Thus \eqref{eq:gap} only needs integrals $\E_U[X^j\log(c+dX)]$ for $j=0,1,2$ and $c>|d|$. We use integration by parts and a series near $d=0$. We estimate steering with a half-count per action and service by least squares on $(1,x)$, clipping the fitted endpoint probabilities to $[0.02,0.98]$.
+\begin{proof}
+The soft Bellman operator is a contraction on bounded measurable functions in the supremum norm. At the source its continuation term is constant. Compatibility is therefore equivalent to adding a state function to the log reward. Conditional centering under the expert gives $\E[\rLS\mid X]=0$, hence feasibility is exactly $\norm{g-g_0}_{U}\le b$.
 
-\clearpage
-\subsection{Gaussian control with a changing actuator}
+For the target, substitute $V(x)=g(x)+C$ into the Bellman equation. The continuation term before multiplication by $\gamma$ is
+$\E_U g+C+\delta u\E_U[Xg(X)]$. The log partition over $v$ contributes zero because the probabilities sum to one. The remaining log partition is constant in $x$, so the equation for $C$ has slope $\gamma$ and a unique solution. Taking the difference between the two action scores gives the claimed odds. Since $\E_U X^2=1/3$, Cauchy--Schwarz gives the extreme moments at $g_\pm$.
 
-Let $X'= \alpha X + \beta A + \sigma_w Z$ with $\alpha=0.72$, $\beta=1+\delta$, $\sigma_w=0.35$, standard normal innovations $Z$ and initial law $\nu=\mathcal N(0,1)$. The fixed reward is $-(x^2+a^2)/2$. We use differential entropy and policies with finite discounted second moments and finite discounted entropy. The adversary is restricted to even quadratic rewards, including the cross term $xa$ and constants.
+The KL identity \eqref{eq:gap} follows here by integrating the bounded Bellman equation and telescoping. For any evaluated policy its occupancy is independent of the reward being tested. Its regret is convex in the log odds because the only nonlinear term is the Bernoulli log partition. Thus the two endpoints suffice even for a policy coupling the two choices. The policy in the statement equalizes the endpoint losses and is optimal for a convex combination of the endpoint rewards, since the secant lies between the two logistic probabilities. That combination lower bounds the maximum loss of any policy by their weighted average. This proves the minimax claim, including the coincident-endpoint case by continuity.
+\end{proof}
 
-\paragraph{Source projection.}
-Write $A=kX+\sigma e$ with independent standard normal $e$ and $|\phi|<1$ for $\phi=\alpha+k$. The stationary variance is $\tau^2=(\sigma^2+\sigma_w^2)/(1-\phi^2)$. Set $Y=X/\tau$, $u=\sigma/\tau$. Under the stationary source law $Y,e$ are independent standard normals. After centering, the log reward and the one relevant quadratic shaping direction are
+\subsection{Gaussian Control with a Changing Actuator}
+
+Consider $X'=\alpha X+(1+\delta)A+\sigma_w Z$ with $\sigma_w>0$, independent standard normal innovations $Z$ and an initial law of finite second moment. The source expert is $\mathcal N(kx,\sigma^2)$ with $\sigma>0$ and $|\phi|<1$ for $\phi=\alpha+k$. Use differential entropy relative to Lebesgue measure. We allow Markov policies with densities, finite discounted second moments and absolutely integrable discounted log densities from each initial state and under the evaluation start. Restrict rewards to even quadratics in $(x,a)$, including a cross term and a constant. Compatibility requires optimality from every state.
+
+Write $\tau^2=(\sigma^2+\sigma_w^2)/(1-\phi^2)$ for the stationary source variance. Under the source law the variables $Y=X/\tau$ and $e=(A-kX)/\sigma$ are independent standard normals. Let $u=\sigma/\tau$ and define
 \begin{align*}
  L&=-\lambda(e^2-1)/2,\\
- B&=B_P(x^2/\tau^2-1)=(1-\gamma\phi^2)(Y^2-1)-2\gamma\phi uYe-\gamma u^2(e^2-1).
+ B&=(1-\gamma\phi^2)(Y^2-1)-2\gamma\phi uYe-\gamma u^2(e^2-1),\\
+ v&=2(1-\gamma\phi^2)^2+4\gamma^2\phi^2u^2+2\gamma^2u^4 .
 \end{align*}
-The three centered polynomials in $B$ are orthogonal, with squared norms $2,1,2$. Hence
-\[
- v=\E B^2=2(1-\gamma\phi^2)^2+4\gamma^2\phi^2u^2+2\gamma^2u^4,\qquad
- c_0=-\E[LB]/v=-\lambda\gamma u^2/v .
-\]
-The LS reward is $L+c_0B$ and the endpoints are $L+(c_0\pm\sqrt{(M^2-\lambda^2/2+vc_0^2)/v})B$. The anchor sets $R(x,0)=0$ for every $x$. In a sample we estimate the slope by least squares through the origin and the variance by the mean squared residual.
 
-\paragraph{Target planning and evaluation.}
-For $z=(x,a)^\top$, $w=(\alpha,\beta)^\top$ and $R=z^\top Qz+C$, let the value have quadratic coefficient $h$. Completing the square in the soft Bellman equation gives
+\begin{proposition}[An interval of quadratic rewards]\label[proposition]{prop:gaussian}
+Up to constants the compatible set with stationary budget $M$ consists of
 \[
- T=Q+\gamma hww^\top,\qquad h=T_{xx}-T_{xa}^2/T_{aa},\qquad
+ R_c=L+cB,\qquad |c-c_0|\le b/\sqrt v,\qquad
+ c_0=-\lambda\gamma u^2/v,\qquad b^2=M^2-\E_{\rhoE}R_{c_0}^2\ge0 .
+\]
+Here $\rLS=R_{c_0}$. Uniformly over this interval, every sufficiently small shift has a Gaussian optimal policy for each $R_c$. Some $c$ in the interval gives a minimax policy by equalizing its regrets at the endpoints.
+\end{proposition}
+
+\begin{proof}
+\textbf{Source.}
+The value of the expert for an even quadratic reward is a constant plus a multiple of $x^2$, by summing its discounted conditional second moments. If the expert is optimal, a one-step deviation followed by the expert cannot improve this value. Maximizing the conditional entropy-regularized score over densities gives the Gibbs identity $R=\lambda\log\pE+B_P V$. Indeed a nonnegative quadratic coefficient in the action score would allow arbitrary improvement by translating or spreading a Gaussian. For a negative coefficient the normalized exponential is the unique optimizer by the KL identity. Conversely a potential of at most quadratic growth telescopes for the allowed policies, since finiteness of the discounted second moments implies $\gamma^t\E X_t^2\to0$. Hence every reward of this form is compatible.
+
+Centering removes the constant in the logarithm and gives $L$. Direct conditioning gives $B=B_P(x^2/\tau^2-1)$, using $(\sigma^2+\sigma_w^2)/\tau^2=1-\phi^2$. The three centered polynomials in $B$ are pairwise orthogonal with squared norms $2,1,2$. Therefore $\E B^2=v$ and $\E[LB]=\lambda\gamma u^2$. Projection onto the line gives $c_0$ and the interval. Adding a constant only increases the second moment of a centered reward.
+
+\textbf{Target.}
+Put $z=(x,a)^\top$, $w=(\alpha,1+\delta)^\top$ and write $R_c=z^\top Q_c z+C_c$. For a value function with quadratic coefficient $j$, completing the square gives
+\[
+ T=Q_c+\gamma jww^\top,\qquad j=T_{xx}-T_{xa}^2/T_{aa},\qquad
  k_*=-T_{xa}/T_{aa},\qquad s_*^2=-\lambda/(2T_{aa}).
 \]
-We select the root with $T_{aa}<0$ and $\gamma(\alpha+\beta k_*)^2<1$. For the candidate $\mathcal N(k'x,s^2)$ the normalized discounted second moment and regret are
-\[
- m=\frac{1-\gamma+\gamma(\beta^2s^2+\sigma_w^2)}{1-\gamma(\alpha+\beta k')^2},\qquad
- \reg_\delta=\frac{\lambda}{2}\left[\log\frac{s_*^2}{s^2}
- +\frac{s^2+(k'-k_*)^2m}{s_*^2}-1\right].
-\]
-We bisect the mixture weight for 52 steps to equalize endpoint losses. The difference of the two losses is monotone along the mixture because each mixture policy minimizes the corresponding weighted sum.
+At $\delta=0$ we have $j=c/\tau^2$ and $T_{aa}=-\lambda/(2\sigma^2)$. The derivative of the right side of the scalar equation in $j$ is $\gamma(\alpha+(1+\delta)k_*)^2$, equal to $\gamma\phi^2<1$ at the source. The implicit function theorem and compactness of the interval provide a uniform neighborhood with $T_{aa}<0$ and this derivative below one. The constant term solves a scalar equation of slope $\gamma$. The resulting policy $\mathcal N(k_*x,s_*^2)$ has finite discounted second moments. Integrating its Bellman identity and using the same transversality argument proves optimality against all allowed policies.
 
-\section{Additional results}
-\label[appendix]{app:results}
-\begin{table}[ht]
-\centering
-\caption{Paired decrease in target regret from using LS instead of BC at $\delta=0.4$, in units of $10^{-3}$. Each entry is the mean difference $\pm$ one standard error over 64 independent stationary trajectories. Positive values favor LS. For the worst case we maximize each policy's loss separately over the same population set.}
-\label{tab:paired}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-Criterion & $N$ & Routing & Compact & Gaussian\\
-\midrule
-Fixed reward & 128 & $11.268\pm0.947$ & $0.070\pm0.245$ & $41.775\pm2.288$\\
- & 512 & $10.712\pm0.513$ & $0.555\pm0.143$ & $35.678\pm1.485$\\
- & 2,048 & $10.839\pm0.277$ & $0.700\pm0.070$ & $33.589\pm0.648$\\
- & 8,192 & $11.009\pm0.125$ & $0.757\pm0.032$ & $33.418\pm0.333$\\
- & 32,768 & $10.997\pm0.056$ & $0.812\pm0.014$ & $33.419\pm0.130$\\
-\midrule
-Worst case & 128 & $9.480\pm1.866$ & $-0.806\pm0.409$ & $44.384\pm3.799$\\
- & 512 & $10.052\pm1.278$ & $0.098\pm0.314$ & $38.520\pm2.628$\\
- & 2,048 & $12.354\pm0.690$ & $0.409\pm0.220$ & $37.925\pm1.387$\\
- & 8,192 & $14.194\pm0.330$ & $0.948\pm0.146$ & $38.620\pm0.776$\\
- & 32,768 & $14.953\pm0.152$ & $1.426\pm0.060$ & $38.944\pm0.324$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\clearpage
-\subsection{Transfer under new dynamics}
-\label[appendix]{app:transfer}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=.955\textwidth]{transfer.pdf}
-\caption{Normalized target regret in units of $10^{-3}$. The first two columns use the population expert. The last shows mean fixed-reward regret at $\delta=0.4$ over 64 trajectories, with one standard error and logarithmic axes. LS and minimax nearly coincide in the first two rows.}
-\label{fig:transfer}
-\end{figure}
-
-The routing contrast changes sign for $\delta>0.25$. LS then reduces the probability of the previously favored action. We take $M=0.50$ for routing, $b=0.30$ for the compact model and $M=0.75$ for the Gaussian regulator.
-
-\paragraph{Local check.}
-In the routing example, evaluating \eqref{eq:hessian} and \eqref{eq:spectral} gives $K(D)=0.0675613$. The independent minimax calculation at $\delta=10^{-3}$ gives $\val_\delta/\delta^2=0.0675683$. Equation~\eqref{eq:rho-routing} predicts $|\beta_D|=0.00424499$. At the same shift $\mathcal E_\delta(\rLS)/|\delta|^3=0.00423755$. The ratios $W_\delta(\pLS^\delta)/\val_\delta$ in the three models are $1.000063$, $1.000021$ and $1.000425$. The finite-state guarantee in \cref{thm:local} applies to routing. The other two ratios are numerical observations in continuous spaces.
-
-\paragraph{Checking the certificate.}
-For routing at $\delta=0.4$, \cref{alg:fw} with $T=512$ and Bellman tolerance $10^{-12}$ certifies $2.1392\cdot10^{-7}$. The excess from \eqref{eq:secant} is $2.1383\cdot10^{-7}$.
-
-\paragraph{One trajectory per fit.}
-All methods share prefixes of one stationary trajectory per run. The fits use no population ambiguity set. In the compact model, the paired BC minus LS difference in worst-case regret is $(-0.806\pm0.409)\cdot10^{-3}$ at $N=128$ and $(1.426\pm0.060)\cdot10^{-3}$ at $N=32{,}768$ (one standard error). \Cref{fig:transfer,tab:paired} report the sampling results.
-
-\clearpage
-\subsection{What if the expert were motivated by a different reward?}
-
-In \cref{fig:diagnostics} we hold the population expert fixed. On the left, the reward $R_t$ ranges from one boundary of the ambiguity set to the other, with $R_{1/2}=\rLS$. In each model the two endpoint rewards produce identical source trajectories in distribution. The target planners see the same inputs for every $t$. Only the evaluator changes the reward.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=.87\textwidth]{diagnostics.pdf}
-\caption{Left, pointwise regret multiplied by $10^3$ at $\delta=0.4$. Right, worst-case regret divided by $\delta^2$ for the population policies, plotted against positive shifts on a logarithmic horizontal axis. Each panel has its own vertical scale.}
-\label{fig:diagnostics}
-\end{figure}
-
-\paragraph{Reading across the reward segment.}
-At $t=1$ in the routing model, BC incurs $0.00212$ regret compared with $0.01094$ for LS. At $t=0$ the ordering reverses, with $0.02662$ for BC and $0.01107$ for LS. The minimax policy sacrifices performance near one end of the segment to equalize the endpoint losses. The displayed grid is used only to draw the curves. Every worst-case number is computed from the two endpoints.
-
-\paragraph{Reading across shift magnitudes.}
-\Cref{thm:local} explains the near coincidence of LS and minimax for small shifts in the routing model. The two continuous examples exhibit similar behavior. In Gaussian control the two curves visibly separate as the actuator gain increases. Here a second-order approximation can understate the cost of using the center policy at a finite shift.
+\textbf{Minimax decision.}
+For each policy regret is convex in $c$, so its worst loss occurs at an endpoint. Along the continuous family of optimal Gaussian policies the difference of endpoint regrets is continuous by the discounted moment formula, whose denominator is $1-\gamma(\alpha+(1+\delta)k_*)^2>0$. The difference changes weak sign between the endpoints. At a zero the policy minimizes a weighted average of the two regrets because its reward is the corresponding convex combination. Equality of the losses then proves minimax optimality.
+\end{proof}

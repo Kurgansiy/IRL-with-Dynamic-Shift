@@ -1,0 +1,10 @@
+\section{Discussion and Limitations}
+\label{sec:scope}
+
+The role of the least-squares reward is clearest when data collection and deployment are separated. A single projection of the expert policy can preserve the leading transfer guarantee in every direction, before a planner knows which transition law it will face. If the target is already known, the same projection gives a starting point for computing an exact minimax decision.
+
+\textbf{How much does the budget matter?}
+Changing $M$ affects the guarantee while leaving LS unchanged. For a given expert and direction, $K(D)$ scales as $b^2$ while $|\beta_D|$ scales as $b^3$. A larger ambiguity set can therefore change the cost of committing to LS relative to the cost of ambiguity itself. The expansions are local for a fixed budget. They do not justify taking $M$ to infinity with the sample size. If a proposed budget is smaller than the LS norm, no compatible reward satisfies it.
+
+\textbf{Scope.}
+The conclusions depend on the information supplied to the learner. An incorrect source kernel changes the space of compatible rewards. An unknown temperature changes their scale relative to the budget. The statistical lower bounds concern a fixed finite model and do not establish dimension-free rates. Repeated leading eigenvalues are allowed in the quadratic approximation, while the cubic coefficients and local computation use an isolated direction. In continuous spaces we can reduce two specific population problems to intervals (\cref{app:models}). A general theory covering those spaces, or a sharp cubic comparison with tied leading eigenvalues, remains open.

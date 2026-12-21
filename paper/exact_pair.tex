@@ -1,12 +1,26 @@
-\subsection{An exact minimax policy for nearby experts and shifts}
+\section{A Least Favorable Pair for Nearby Experts and Shifts}
 \label[appendix]{app:exact-pair}
 
-For a policy table $\theta$ we parameterize each row by all but its last entry. The set of positive tables is open in these coordinates. In the rest of this appendix we work under \cref{ass:experiment}. The notation $d_\delta^\pi$ refers to the target occupancy from $\nu$, and $\rho_\theta$ denotes the stationary source law.
+The two unperturbed poles provide a fourth-order approximation in \cref{lem:cubic-max}. Here the poles themselves move with the parameters. We first find a stationary pair for the dual objective by analytic continuation. A second argument is needed to exclude a worse reward elsewhere in the ball. The resulting certificate holds against every stationary randomized policy.
 
-\paragraph{Regularity of the experiment.}
-The chain $T_{\theta_0}$ has a strictly positive power by \cref{ass:source,ass:mix}. Every positive table gives the same transition support, so the same power is positive for all such tables. The normalized stationary linear system has a unique solution $\rho_\theta$ depending analytically on $\theta$. For example, as a column vector it is $(I-T_\theta^\top+\mathbf 1\mathbf 1^\top)^{-1}\mathbf 1$. Every state is reachable with positive probability from $\nu$, which implies \cref{ass:coverage}. By \cref{prop:geometry}, $r_\theta$ and $G_\theta$ are analytic. The positive square root of $G_\theta$ is analytic as well, since at a positive definite square root $X$ the derivative $Z\mapsto XZ+ZX$ is invertible. Thus $b_\theta$ and $Y_\theta$ are analytic on a neighborhood of $\Theta$ where $b_\theta>0$. This also gives uniform bounds on their first derivatives on a smaller compact neighborhood.
+\subsection{Smooth Dependence on the Expert}
+
+For a policy table $\theta$ we parameterize each row by all but its last entry. The set of positive tables is open in these coordinates. We work under \cref{ass:experiment} when varying the expert. For a fixed expert the argument below needs only the population assumptions, $b_\theta>0$ and the stated simple positive eigenvalue. The notation $d_\delta^\pi$ refers to the target occupancy from $\nu$, and $\rho_\theta$ denotes the stationary source law.
+
+\paragraph{Stationary weights.}
+Let $m_0$ be the smallest entry of $\rho_{\theta_0}$, strictly positive by \cref{ass:expert,ass:source}. Choose $k$ with $4^{-\lfloor k/\tau\rfloor}<m_0$. By \cref{ass:mix} the probability of any one pair after $k$ steps differs from its stationary mass by less than $m_0$, for every start. Thus $T_{\theta_0}^k$ has strictly positive entries. Every positive table gives the same transition support, so the same power is positive for all such tables. The normalized stationary linear system has a unique solution $\rho_\theta$ depending analytically on $\theta$. Indeed, as a column vector it is
+\[
+ \rho_\theta=(I-T_\theta^\top+\mathbf 1\mathbf 1^\top)^{-1}\mathbf 1 .
+\]
+The matrix is invertible. A vector in its null space has zero sum by left multiplication with $\mathbf 1^\top$, so it is a stationary signed vector of mass zero. Simplicity of the stationary eigenvalue then forces the vector to vanish. The entries of the inverse are analytic in the free coordinates because the entries of $T_\theta$ are affine and the determinant is nonzero. Positivity of the power also guarantees reachability of all states from $\nu$, which implies \cref{ass:coverage}.
+
+\paragraph{The effective reward ellipsoid.}
+By \cref{prop:geometry}, $r_\theta$ and $G_\theta$ are analytic. At a positive definite square root $X$ of $G_\theta$, the derivative of the squaring map is $Z\mapsto XZ+ZX$. In an eigenbasis of $X$ its multipliers are the sums of two positive eigenvalues. The analytic implicit function theorem therefore gives analytic dependence of $G_\theta^{1/2}$, and inversion gives the same for $G_\theta^{-1/2}$. Thus $b_\theta$ and $Y_\theta$ are analytic on a neighborhood of $\Theta$ where $b_\theta>0$. This also gives uniform bounds on their first derivatives on a smaller compact neighborhood.
+
+\subsection{Analytic Continuation and Global Certification}
 
 \begin{proof}[Proof of \cref{thm:two-rewards}]
+\emph{Step 1. Remove the degeneracy at zero shift.}
 Put $\Gamma_\theta=Y_\theta^\top H_\theta Y_\theta$ and define a normalized convex function on the closed unit ball by
 \begin{equation}
  f_{\theta,\delta}(u)=
@@ -15,9 +29,14 @@ Put $\Gamma_\theta=Y_\theta^\top H_\theta Y_\theta$ and define a normalized conv
  f_{\theta,0}(u)=\tfrac12 u^\top \Gamma_\theta u .
  \label{eq:normalized-F}
 \end{equation}
-By \cref{lem:derivatives} the numerator is analytic and vanishes to order at least two in $\delta$. Division gives a joint analytic extension near the base parameters and the entire unit ball. In particular the first two derivatives in $u$ converge uniformly there as $(\theta,\delta)\to(\theta_0,0)$.
+The representation
+\[
+ f_{\theta,\delta}(u)=\int_0^1(1-t)
+ (Y_\theta u)^\top\nabla^2 F_\delta(r_\theta+t\delta Y_\theta u)Y_\theta u\,dt
+\]
+shows the stated value at zero and explains the power $\delta^2$ in the normalization. More precisely, the numerator in \eqref{eq:normalized-F} is jointly analytic by \cref{lem:derivatives}. Its constant and linear coefficients in $\delta$ vanish identically for all nearby $\theta,u$. Dividing the convergent power series by $\delta^2$ yields an analytic extension. Compactness of the closed ball and continuity of the extended derivatives give uniform convergence of $f_{\theta,\delta}$ and its first two derivatives in $u$ as $(\theta,\delta)\to(\theta_0,0)$.
 
-\paragraph{Finding a pair.}
+\emph{Step 2. Continue a stationary two-point law.}
 Abbreviate $f=f_{\theta,\delta}$ and take two unit vectors $x,y$. For $p\in(0,1)$ set $m=px+(1-p)y$ and define
 \[
  J(x,y,p)=pf(x)+(1-p)f(y)-f(m).
@@ -32,15 +51,27 @@ the quadratic part of $J$ is
  -2\sigma s^2-\tfrac{\sigma}{4}(\norm{v}_2^2+\norm{w}_2^2)
  +\tfrac18(v-w)^\top \Gamma_{\theta_0}(v-w).
 \]
-On $e^\perp$ the operator norm is strictly smaller than $\sigma$, which proves the claim. The analytic implicit function theorem applied to the first-order equations yields $x=u_+(\theta,\delta)$, $y=u_-(\theta,\delta)$ and $p=p(\theta,\delta)$ near this point. Shrink the neighborhood so that $p\in[1/4,3/4]$. At $\delta=0$ the same critical point construction for $\Gamma_\theta$ gives opposite leading eigenvectors and $p=1/2$ by local uniqueness. In particular $m(\theta,0)=0$.
+For example, the first two terms follow by expanding $p(1-p)=1/4-s^2$ and the squared component of $x-y$ along $e$, which is $4-2(\norm{v}_2^2+\norm{w}_2^2)+O((\norm{v}_2^2+\norm{w}_2^2)^2)$. On $e^\perp$ the operator norm $\sigma_2$ is strictly smaller than $\sigma$. Since $\norm{v-w}_2^2\le 2(\norm{v}_2^2+\norm{w}_2^2)$, the quadratic part is bounded above by
+\[
+ -2\sigma s^2-\frac{\sigma-\sigma_2}{4}(\norm{v}_2^2+\norm{w}_2^2).
+\] The analytic implicit function theorem applied to the first-order equations yields $x=u_+(\theta,\delta)$, $y=u_-(\theta,\delta)$ and $p=p(\theta,\delta)$ near this point. Shrink the neighborhood so that $p\in[1/4,3/4]$. At $\delta=0$ the same critical point construction for $\Gamma_\theta$ gives opposite leading eigenvectors and $p=1/2$ by local uniqueness. In particular $m(\theta,0)=0$.
 
-\paragraph{Certification against the whole ball.}
-For this triple, define $g(u)=f(u)-f(m)-\inner{\nabla f(m)}{u-m}$. Stationarity in $p$ gives $g(x)=g(y)$ and stationarity in the sphere coordinates gives zero tangential gradients of $g$ at $x$ and $y$, since the weights are positive. At the base parameters $g(u)=u^\top \Gamma_{\theta_0}u/2$ has precisely two maximizers on the closed ball, $\pm e$. They have positive outward radial derivative and negative definite Hessian in the sphere charts. Choose disjoint neighborhoods of the two poles where the radial derivative remains positive and the sphere restrictions have negative definite Hessian on convex chart domains. These properties persist under small parameter changes by uniform $C^2$ convergence. Compactness gives a strict gap outside the neighborhoods at the base point, so every nearby global maximum lies inside one of them. The radial condition puts it on the sphere, and strict concavity in the chart leaves only the stated stationary point there. Equality of the two values proves that both, and only these two, maximize $g$.
+\emph{Step 3. Certify the pair against the whole ball.}
+For this triple, define $g(u)=f(u)-f(m)-\inner{\nabla f(m)}{u-m}$. Differentiating the objective before restriction to the spheres gives
+\[
+ \partial_p J=g(x)-g(y),\qquad
+ \nabla_xJ=p\nabla g(x),\qquad
+ \nabla_yJ=(1-p)\nabla g(y),
+\]
+where $m$ is held fixed in the derivatives of $g$. Hence $g(x)=g(y)$ and both sphere gradients vanish since the weights are positive.
 
+At the base parameters $g(u)=u^\top \Gamma_{\theta_0}u/2$ has precisely two maximizers on the closed ball, $\pm e$. Their outward radial derivative is $\sigma$, and in either sphere chart the second derivative is $\Gamma_{\theta_0}|_{e^\perp}-\sigma I\prec 0$. Choose disjoint neighborhoods of the two poles where the radial derivative remains positive and the sphere restrictions have negative definite Hessian on convex chart domains. These properties persist under small parameter changes by uniform $C^2$ convergence. Compactness gives a strict gap outside the neighborhoods at the base point, so every nearby global maximum lies inside one of them. The radial condition puts it on the sphere, and strict concavity in the chart leaves only the stated stationary point there. Equality of the two values proves that both, and only these two, maximize $g$.
+
+\emph{Step 4. Convert the pair into a minimax decision.}
 For $\delta\ne0$, \cref{lem:shift,lem:bregman} identify $\delta^2g(u)$ with the regret of \eqref{eq:exact-policy} at index $u$. With $\bar r=r_\theta+\delta Y_\theta m$, any policy $\pi$ has weighted average regret at the pair equal to
 \begin{equation}
  \delta^2 J(x,y,p)+\reg_\delta(\pi,\bar r).
  \label{eq:pair-certificate}
 \end{equation}
-This follows from affinity of the return in the reward. The candidate policy makes the last term zero and equalizes its two largest losses, proving minimax optimality. At $\delta=0$ all effective rewards coincide and $\pi^m_{\theta,0}=\theta$.
+Indeed, the Jensen gap at the two effective rewards is $\delta^2J(x,y,p)$ because the affine terms in \eqref{eq:normalized-F} cancel. Equation~\eqref{eq:dual-average} gives \eqref{eq:pair-certificate}. The largest loss of any policy dominates this average, which in turn dominates $\delta^2J(x,y,p)$. For the proposed policy the final regret in \eqref{eq:pair-certificate} vanishes and, by Step~3, the average equals the largest loss. Thus the common lower bound is attained. The parameterization of compatible rewards is injective by $b_\theta>0$ and \eqref{eq:injective}, so exactly the two stated rewards attain this loss. At $\delta=0$ all effective rewards coincide and $\pi^m_{\theta,0}=\theta$.
 \end{proof}

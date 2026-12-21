@@ -1,0 +1,77 @@
+\pdfbookmark[1]{Guide to the Appendices}{appendixguide}
+\section*{Guide to the Appendices}
+
+For the population argument, start with \cref{app:proofs}. For the comparison in \cref{tab:rates}, the lower bound with a fixed reward is the more delicate case. \Cref{app:fixed-random} isolates the deterministic argument about distributions over rewards and \cref{app:fixed-stat} applies it to a trajectory. For computation, \cref{app:planning} covers arbitrary targets and \cref{sec:newton} covers small shifts.
+
+\subsection*{Population Results}
+
+\appentry{app:refinements}{Additional statements on transfer costs, uniqueness and one-sided shifts}
+\appentry{app:proofs}{Geometry of the reward class, derivatives and local minimax optimality}
+\appentry{app:cubic}{The cubic expansion and the shift-dependent correction}
+\appentry{app:universal}{The price of selecting one reward before the shift}
+\appentry{app:exception}{Examples with and without the cubic lower bound}
+
+\subsection*{Planning with Known Dynamics}
+
+\appentry{app:planning}{Effective dimension, the certified algorithm and the two active rewards}
+\appentry{app:dual}{Proof of duality and the reduction to effective directions}
+\appentry{app:fw}{Convergence, the finite oracle and Bellman tolerances}
+\appentry{app:exact-pair}{Existence and smoothness of a least favorable pair}
+
+\subsection*{Learning from One Trajectory}
+
+\appentry{app:oracle}{Transfer guarantees for likelihood estimators}
+\appentry{app:statistics}{Proofs of the oracle inequalities}
+\appentry{app:additional-stat}{Sharp constants for fitted rewards and the role of randomization}
+\appentry{app:rate-lower}{Statistical lower bounds for the adaptive criterion}
+\appentry{app:rate-upper}{Uniform upper bounds and verification of the conditions in routing}
+\appentry{app:fixed-random}{Randomization when the true reward is fixed}
+\appentry{app:fixed-stat}{Statistical risk when the reward is fixed before sampling}
+
+\subsection*{Local Computation, Online Estimation and Exact Constants}
+
+\appentry{sec:newton}{Newton's method and statistical accuracy}
+\appentry{app:newton}{Proof of convergence and sharpness of the Newton powers}
+\appentry{sec:online}{One-pass estimation, critical limits and local minimax statements}
+\appentry{app:online}{Averaging on a single Markov trajectory}
+\appentry{app:critical}{From estimation errors to limiting transfer losses}
+\appentry{app:local-lan}{Lower bounds and attaining procedures in the local problems}
+\appentry{app:models}{Two continuous models with an exact reduction to an interval}
+
+\clearpage
+\pdfbookmark[1]{Notation and assumptions}{notations}
+\section*{Notation and Assumptions}
+
+Let $n=|\cS|$ and $m=|\cS||\cA|$. A reward is an $m$-vector, a potential is an $n$-vector and a kernel maps state values to state-action values. Subscripts $0$ and $\delta$ on planning quantities refer to kernels $P$ and $P+\delta D$. In the statistical arguments a further subscript $\theta$ specifies the expert policy table. Quantities without this index refer to a fixed expert.
+
+\begin{center}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.71\linewidth}@{}}
+\toprule
+Notation & Meaning\\
+\midrule
+$\mu_E,\rhoE$ & Stationary source laws of states and state-action pairs. The LS projection uses $\rhoE$.\\
+$\nu,d_Q^\pi,d_{Q,S}^\pi$ & Evaluation start, normalized discounted pair law and its state marginal. The regret uses this start even if the sampling start differs.\\
+$E,\Pi_\pi,B_Q$ & Replication $E:\R^n\to\R^m$, action averaging $\Pi_\pi:\R^m\to\R^n$ and shaping operator $B_Q=E-\gamma Q$.\\
+$\cU_P,\cC_P(\pE),\cC_M$ & Image of $B_P$, compatible affine space and its intersection with the stationary ball of radius $M$.\\
+$\rlog,\fLS,\rLS$ & Log reward $\lambda\log\pE$, LS potential and LS reward $\rlog+B_P\fLS$. We also use $R_0=\rLS$ in proofs and $r_\theta=\rLS$ in statistical results.\\
+$G,b,\F_b$ & Potential Gram matrix, residual radius $\sqrt{M^2-\norm{\rLS}_{\rhoE}^2}$ and potential ellipsoid in \eqref{eq:ball}.\\
+$J_Q,F_Q,\reg_Q$ & Normalized return, optimal return and regret in \eqref{eq:J}. The Bellman value vector is unnormalized.\\
+$W_Q,\val_Q,L_{\theta,\delta}$ & Worst regret, its infimum over policies and their difference at a given expert and shift.\\
+$A,H,T$ & Map $\gamma DG^{-1/2}$, Hessian and third derivative of $F_0$ at $\rLS$. In the global solver $T$ instead counts iterations.\\
+$\omega,u_1,z_1$ & Largest eigenvalue of $A^\top H A$, corresponding unit eigenvector and $z_1=Au_1$. The statistical matrix $\Gamma_\theta$ includes an additional factor $b_\theta^2$.\\
+$K(D),K_3(D),\beta_D$ & Quadratic and signed cubic coefficients of $\val_\delta$, followed by the signed imbalance whose magnitude determines LS excess.\\
+$N,h,\delta$ & Trajectory length, maximal shift and realized shift. Always $|\delta|\le h$ in the statistical comparison.\\
+$\FixRisk,\Risk$ & Fixed and adaptive minimax excess risks in \eqref{eq:fixed-game} and \eqref{eq:stat-game}. Both average over the data and any private randomness.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Which Conditions Are Needed?}
+
+\textbf{Population.}
+\Cref{ass:env,ass:expert,ass:source,ass:budget} suffice for \cref{thm:local}. The cubic expansion needs $b>0$ and a simple positive top eigenvalue. The sharp single-reward lower bound also uses \cref{ass:coverage}, both signs of the shift and \eqref{eq:no-hidden}. Exact duality only needs \cref{ass:env} and a compact convex reward set.
+
+\textbf{Sampling.}
+\Cref{ass:mix,ass:fit} give the likelihood bound in addition to the population conditions. \Cref{ass:experiment} specifies the uniform tabular model for minimax rates. The BC and IRL lower bounds each use their own additional condition from \cref{sec:fixed}. The fixed Target upper bound uses a uniform spectral gap. Local and online results specify any additional conditions in \cref{sec:online}.
+
+\clearpage

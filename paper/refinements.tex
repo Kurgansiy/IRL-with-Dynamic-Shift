@@ -1,0 +1,101 @@
+\section{Computing and Comparing the Costs of Ambiguity}
+\label[appendix]{app:refinements}
+
+We record the complementary population results in the order in which they can be used. First compute the leading loss from the source alone. Then check whether it vanishes, how far LS can be from optimal at an arbitrary target, and whether a different representative could work in every direction.
+
+\subsection{A Computable Coefficient and a Zero-Loss Criterion}
+
+\begin{corollary}[Computing the coefficient]
+\label[corollary]{cor:spectral}
+Under the assumptions of \cref{thm:local}, set
+\[
+ \mathcal L_E=I-B_P(I-\gamma P^{\pE})^{-1}\Pi_{\pE}.
+\]
+Then
+\begin{align}
+ H&=\lambda^{-1}\mathcal L_E^\top
+ \diag(d_0^{\pE})\mathcal L_E,\label{eq:hessian}\\
+ K(D)&=\frac{\gamma^2 b^2}{2}
+ \lambda_{\max}\big(G^{-1/2}D^\top HDG^{-1/2}\big).
+ \label{eq:spectral}
+\end{align}
+For any unit top eigenvector $u$ in \eqref{eq:spectral}, both rewards
+\[
+ R_\pm=\rLS\pm bB_PG^{-1/2}u
+\]
+belong to $\cC_M$ and satisfy
+$\reg_\delta(\pLS^\delta,R_\pm)=\delta^2 K(D)+O(|\delta|^3)$.
+\end{corollary}
+\ProofIn{app:local}
+
+The stationary law $\rhoE$ determines the admissible reward perturbations through $G$. The discounted occupancy $d_0^{\pE}$ measures their effects on decisions through $H$. These laws coincide when $\nu=\mu_E$.
+
+\begin{corollary}[When ambiguity costs nothing]
+\label[corollary]{cor:zero}
+Under \crefrange{ass:env}{ass:coverage}, $\ker H=\cU_P$. If $b>0$, then
+\[
+ K(D)=0\quad\Longleftrightarrow\quad
+ \imop D\subseteq\cU_P .
+\]
+In this case, $\pE$ remains optimal for every compatible reward and $W_\delta(\pLS^\delta)=\val_\delta=0$ for every admissible $\delta$. If $b=0$, the LS policy has zero worst-case regret for every target.
+\end{corollary}
+\ProofIn{app:local}
+
+\subsection{Guarantees at an Arbitrary Target}
+
+The following bound is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. Its proof uses a pair of opposite perturbations and applies without a small-shift restriction.
+
+\begin{proposition}[Symmetry bound]
+\label[proposition]{prop:center}
+Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
+\[
+ W_Q(\pLS^Q)\le 2\val_Q,\qquad \pLS^Q=\Opt_Q(\rLS).
+\]
+\end{proposition}
+\ProofIn{app:symmetry}
+
+We also use the following specialization of \cref{thm:relative}. For the family $P_\delta=P+\delta D$,
+\begin{equation}\label{eq:relative-linear}
+ W_\delta(\pLS^\delta)\le (1+C_D|\delta|)\val_\delta,\qquad
+ C_D=c_{\gamma,\lambda}\gamma b\norm{DG^{-1/2}}_{2\to\infty}.
+\end{equation}
+The matrix norm is the largest Euclidean row norm. \ProofIn{app:relative}
+
+\subsection{A Representative for All Directions}
+
+For fixed $D$ there can be many choices of $g$ for which $\norm{Dg}_H=0$ in \cref{cor:bc}. Requiring the comparison to hold in all directions is more restrictive.
+
+\begin{corollary}[A single choice for all directions]
+\label[corollary]{cor:unique}
+Under \crefrange{ass:env}{ass:budget}, suppose $P$ has strictly positive entries and $|\cA|\ge 2$. Among fixed compatible rewards, $\rLS$ is unique up to an additive constant in attaining excess $o(\delta^2)$ for every direction $D$ with $D\mathbf 1=0$.
+\end{corollary}
+\ProofIn{app:comparison}
+
+\subsection{The Sign of the Shift and the Size of the Cubic Term}
+
+The constant in \cref{thm:universal} depends on the set of possible shifts. If their sign is known, the approximation problem changes even with the same radius.
+
+\begin{corollary}[One-sided shifts]
+\label[corollary]{cor:oneside}
+Under the assumptions of \cref{thm:universal} including \eqref{eq:no-hidden}, but requiring only $0\le\delta\le h$ to be admissible for small $h$, one has
+\begin{equation}
+ \inf_{R\in\mathcal R_{\rm all}}\ \sup_{0\le\delta\le h}
+ \mathcal E_\delta(R)=
+ \frac{|\beta_D|\,h^3}{4(1+\sqrt{3}/2)^3}+O(h^4).
+ \label{eq:one-sided}
+\end{equation}
+\end{corollary}
+\ProofIn{app:universal}
+
+The next formula gives a model where the obstruction to a single reward is strict. The parameter $p$ measures the expert's preference at a decision state. The factor $|1-2p|$ shows what happens when the expert treats the two alternatives symmetrically.
+
+\begin{corollary}[Routing]
+\label[corollary]{cor:cubic-routing}
+In the three-state model of \cref{app:routing} with $b>0$, let $p=\pE(+1\mid0)$, $c=(0,-1,1)^\top$, and let $w_0$ be the discounted hub mass. With $a=\gamma b\sqrt{c^\top G^{-1}c}/\lambda$,
+\begin{equation}
+ |\beta_D|=\tfrac{\lambda w_0}{6}p(1-p)|1-2p|\,a^3 .
+ \label{eq:rho-routing}
+\end{equation}
+Both expansions in \eqref{eq:universal-price} apply. Thus for $p\ne1/2$ every choice of a single reward incurs worst-case excess at least of order $h^3$, even with the expert known exactly.
+\end{corollary}
+\ProofIn{app:cubic-routing}

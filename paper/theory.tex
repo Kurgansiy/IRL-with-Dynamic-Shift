@@ -1,119 +1,75 @@
-\section{Minimax transfer in finite MDPs}
+\section{Why the LS Reward Transfers}
 \label{sec:theory}
 
-\subsection{The local cost of reward ambiguity}
+A potential changes all returns by the same amount under its own kernel. When the target changes, the useful decomposition is
+\[
+       B_P f=B_Q f+\gamma(Q-P)f .
+\]
+Only the second term can affect regret in the target. In particular, the effective rewards under $P_\delta$ are
+\[
+         \rLS+\gamma\delta Df,\qquad f\in\F_b .
+\]
+This reduction holds for every candidate policy (\cref{lem:shift}). The ambiguity seen by a target planner shrinks linearly in $|\delta|$ even when compatible source rewards are far apart.
 
-Let $H=\nabla_R^2F_0(\rLS)$, with $\norm{h}_H^2=h^\top Hh$. The Hessian includes the normalization in \eqref{eq:J}. Define
-\begin{equation}
- K(D)=\frac{\gamma^2}{2}
- \max_{f\in\F_b}\norm{Df}_H^2.
- \label{eq:constant}
+\subsection{The Common Quadratic Term}
+
+Let $H=\nabla_R^2F_0(\rLS)$ and $\norm{y}_H^2=y^\top Hy$. This is a seminorm. A source potential has zero curvature because it changes $F_0$ affinely. Define
+\begin{equation}\label{eq:constant}
+ K(D)=\frac{\gamma^2}{2}\max_{f\in\F_b}\norm{Df}_H^2 .
 \end{equation}
 
-\begin{theorem}[Local minimax optimality]
-\label{thm:local}
+\begin{theorem}[Local minimax optimality]\label{thm:local}
 Under \crefrange{ass:env}{ass:budget}, for each fixed admissible direction $D$,
-\begin{align}
- \val_\delta&=\delta^2 K(D)+O(|\delta|^3),\nonumber\\
- W_\delta(\pLS^\delta)&=\delta^2 K(D)+O(|\delta|^3).
- \label{eq:expansion}
-\end{align}
-In particular, there exist $C,\delta_0>0$ depending only on the fixed problem and direction such that
-\begin{equation}
- 0\le W_\delta(\pLS^\delta)-\val_\delta\le C|\delta|^3
- \label{eq:excess}
+\begin{equation}\label{eq:expansion}
+ \val_\delta=\delta^2K(D)+O(|\delta|^3).
 \end{equation}
-for all admissible $|\delta|\le\delta_0$. If $K(D)>0$, then
-\[
- \frac{W_\delta(\pLS^\delta)}{\val_\delta}=1+O(|\delta|).
-\]
+There exist $C,\delta_0>0$ depending only on the source problem and $D$ such that, for every admissible $|\delta|\le\delta_0$,
+\begin{equation}\label{eq:excess}
+ 0\le W_\delta(\pLS^\delta)-\val_\delta\le C|\delta|^3 .
+\end{equation}
 \end{theorem}
+\ProofIn{app:local}
 
-\begin{corollary}[Computing the coefficient]
-\label[corollary]{cor:spectral}
-Under the assumptions of \cref{thm:local}, set
-\[
- \mathcal L_E=I-B_P(I-\gamma P^{\pE})^{-1}\Pi_{\pE}.
-\]
-Then
-\begin{align}
- H&=\lambda^{-1}\mathcal L_E^\top
- \diag(d_0^{\pE})\mathcal L_E,\label{eq:hessian}\\
- K(D)&=\frac{\gamma^2 b^2}{2}
- \lambda_{\max}\big(G^{-1/2}D^\top HDG^{-1/2}\big).
- \label{eq:spectral}
-\end{align}
-For any unit top eigenvector $u$ in \eqref{eq:spectral}, both rewards
-\[
- R_\pm=\rLS\pm bB_PG^{-1/2}u
-\]
-belong to $\cC_M$ and satisfy
-$\reg_\delta(\pLS^\delta,R_\pm)=\delta^2 K(D)+O(|\delta|^3)$.
-\end{corollary}
+Thus LS attains the exact coefficient of the unavoidable quadratic loss. For $K(D)>0$ the ratio of its worst regret to the minimax value tends to one. When $K(D)=0$, the additive result still holds. The next result also controls the relative error in this case.
 
-The stationary law $\rhoE$ determines the admissible reward perturbations through $G$. The discounted occupancy $d_0^{\pE}$ measures their effects on decisions through $H$. These laws coincide when $\nu=\mu_E$.
+\textbf{What determines the coefficient?}
+The Hessian measures the gain from reoptimizing beyond the linear change in the return of a fixed policy. Two opposite maximizers of \eqref{eq:constant} are equally difficult to second order. Their average regret lower bounds the worst loss of \emph{every} policy. Planning with LS attains that bound to second order.
 
-\begin{assumption}[Coverage for the zero-loss criterion]
-\label{ass:coverage}
-The state marginal $d_{0,S}^{\pE}$ is positive at every state.
-\end{assumption}
+There are two different weightings here. $G$ measures the size of a potential using stationary frequencies in the demonstrations. $H$ measures its effect on the decision using discounted frequencies from $\nu$. The coefficient is a generalized eigenvalue involving both matrices (\cref{cor:spectral}).
 
-A full-support $\nu$ or irreducibility of $P^{\pE}$ suffices for \cref{ass:coverage}.
+\subsection{Can LS Fail Far from the Source?}
 
-\begin{corollary}[When ambiguity costs nothing]
-\label[corollary]{cor:zero}
-Under \crefrange{ass:env}{ass:coverage}, $\ker H=\cU_P$. If $b>0$, then
-\[
- K(D)=0\quad\Longleftrightarrow\quad
- \imop D\subseteq\cU_P .
-\]
-In this case, $\pE$ remains optimal for every compatible reward and $W_\delta(\pLS^\delta)=\val_\delta=0$ for every admissible $\delta$. If $b=0$, the LS policy has zero worst-case regret for every target.
-\end{corollary}
-
-\subsection{A relative guarantee for any target kernel}
-
-Define the size of the change on admissible potentials by
-\begin{equation}
+For any target, measure the largest reward displacement remaining after removing target shaping by
+\begin{equation}\label{eq:shift-size}
  \varepsilon(P,Q)=\gamma\max_{f\in\F_b}\norm{(Q-P)f}_\infty.
- \label{eq:shift-size}
 \end{equation}
+A large change in transitions can have a small effect on these potentials.
 
-\begin{theorem}[Relative regret bound]
-\label{thm:relative}
-Under \crefrange{ass:env}{ass:budget}, for any stochastic kernel $Q$, let
-$c_{\gamma,\lambda}=(2+3\sqrt{2})/[2\lambda(1-\gamma)]$. Then
-\begin{equation}
+\begin{theorem}[Relative regret bound]\label{thm:relative}
+Under \crefrange{ass:env}{ass:budget}, let $c_{\gamma,\lambda}=(2+3\sqrt{2})/[2\lambda(1-\gamma)]$. For any stochastic kernel $Q$,
+\begin{equation}\label{eq:relative}
  W_Q(\pLS^Q)
  \le \big(1+\min\{1,c_{\gamma,\lambda}\varepsilon(P,Q)\}\big)\val_Q .
- \label{eq:relative}
 \end{equation}
-In particular, for $Q=P+\delta D$,
-\begin{align}
- W_\delta(\pLS^\delta)&\le (1+C_D|\delta|)\val_\delta,\nonumber\\
- C_D&=c_{\gamma,\lambda}\gamma b\norm{DG^{-1/2}}_{2\to\infty}.
- \label{eq:relative-linear}
-\end{align}
 \end{theorem}
-This bound holds even if $K(D)=0$ or some states have zero discounted occupancy. The norm in \eqref{eq:relative-linear} is the largest Euclidean row norm.
+\ProofIn{app:relative}
 
-\subsection{Comparing fixed reward representatives}
+The factor of two follows from symmetry alone (\cref{prop:center}). The refinement controls the third derivative by the second and allows unreachable states. Along any fixed direction, $\varepsilon(P,P_\delta)$ is proportional to $|\delta|$, so even if the quadratic coefficient vanishes LS has vanishing relative excess whenever the ratio is defined.
 
-A fixed potential $g$ selects a compatible reward before the target direction is revealed. Write $\pi_g^\delta=\Opt_\delta(\rLS+B_Pg)$. Behavioral cloning (BC) uses $g=-\fLS$ and returns $\pE$ under every target kernel.
+\subsection{What Can Be Lost by Cloning?}
 
-\begin{corollary}[Separation from behavioral cloning]
-\label[corollary]{cor:bc}
-Under \crefrange{ass:env}{ass:budget}, for each fixed $g$ there exists a finite $C_g$ such that, for all sufficiently small admissible shifts,
-\begin{equation}
+Fix a source-compatible representative $\rLS+B_Pg$ and denote the resulting target policy by $\pi_g^\delta$. The choice $g=-\fLS$ recovers $\rlog$ and hence implements BC.
+
+\begin{corollary}[Cost of a fixed representative]\label[corollary]{cor:bc}
+Under \crefrange{ass:env}{ass:budget}, for each fixed $g$ and every sufficiently small admissible shift,
+\begin{equation}\label{eq:separation}
  W_\delta(\pi_g^\delta)-\val_\delta
- \ge \frac{\gamma^2\delta^2}{2}\norm{Dg}_H^2-C_g|\delta|^3 .
- \label{eq:separation}
+ \ge \tfrac12\gamma^2\delta^2\norm{Dg}_H^2-C_g|\delta|^3
 \end{equation}
-In particular, if $\norm{D\fLS}_H>0$, BC incurs strictly larger worst-case regret than LS for every sufficiently small nonzero admissible shift.
+for a finite constant $C_g$.
 \end{corollary}
+\ProofIn{app:comparison}
 
-\begin{corollary}[A single choice for all directions]
-\label[corollary]{cor:unique}
-Under \crefrange{ass:env}{ass:budget}, suppose $P$ has strictly positive entries and $|\cA|\ge 2$. Among fixed compatible rewards, $\rLS$ is unique up to an additive constant in attaining excess $o(\delta^2)$ for every direction $D$ with $D\mathbf 1=0$.
-\end{corollary}
+If $\norm{D\fLS}_H>0$, BC pays a strictly positive quadratic excess and LS has smaller worst-case regret for every sufficiently small nonzero shift. With strictly positive $P$ and at least two actions, only LS, up to an additive constant, attains $o(\delta^2)$ excess in \emph{every} direction among fixed compatible rewards (\cref{cor:unique}).
 
-These comparisons concern worst-case regret. For the true reward $\rlog$, BC achieves zero regret under every target kernel. A choice of additive constant preserves this example whenever the centered log reward is feasible.
+The worst-case qualification is essential. If a centered version of $\rlog$ lies in the budget and is the actual reward, the expert is optimal for every target. A change in its decisions can then only hurt.

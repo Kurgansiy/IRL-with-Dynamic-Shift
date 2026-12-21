@@ -1,34 +1,91 @@
-\subsection{A lower bound against arbitrary reward lotteries}
+\section{Randomization When the True Reward Is Fixed}
 \label[appendix]{app:fixed-random}
 
-\begin{proof}[Proof of \cref{prop:fixed-random}]
-The deterministic upper bounds of \cref{thm:universal} remain feasible. For the converse, integrating \eqref{eq:four-tests} directly would let nature choose a worst reward separately for each draw. Instead, we construct a finite distribution on tests that is independent of the learned reward. Each test uses one shift and one \emph{fixed} true reward.
+For the criterion in \eqref{eq:fixed-mixed} the adversary must select
+both a shift and a true reward before the learner draws its reward.
+A direct average of \eqref{eq:four-tests} permits the worst true reward
+to change with each draw. To respect the order of play, we retain the
+sign of each endpoint loss and construct a probability distribution
+on \emph{fixed} shift--reward pairs. The same distribution works for
+every finite learned reward, regardless of its norm.
 
-\paragraph{Keeping the sign of each endpoint.}
-Retain $R_0=\rLS$, $\ell(y)=bz_1^\top Hy$ and the complement $V$ in \cref{lem:affine}. For $a\in\{-1,1\}$ write
+\subsection{Signed Tests for Arbitrary Reward Laws}
+
+\begin{proof}[Proof of \cref{prop:fixed-random}]
+The upper bounds of \cref{thm:universal} use deterministic rewards, so
+they apply under either order of play. For the lower bounds put
+$R_0=\rLS$, $\ell(y)=b z_1^\top H y$ and take $V$ from
+\cref{lem:affine}. For $a\in\{-1,1\}$ define
 \[
  R^a=R_0+a b B_PG^{-1/2}u_1,\qquad
  Z_{\delta,a}(S)=\reg_\delta(\Opt_\delta(S),R^a)-\val_\delta .
 \]
-The true rewards $R^a$ belong to $\cC_M$. Decompose $S=R_0+e+B_Pg$ and use the representative $R_0+y_\delta$ from \eqref{eq:affine-exact}. There exist $r,c,C>0$ independent of $S,\delta,a$ such that for all small shifts,
+Both $R^a$ lie in $\cC_M$. Each signed excess can be negative because
+we subtract the minimax value from the regret at one particular truth.
+
+\emph{Step 1. Obtain a lower bound for each sign.}
+Decompose an arbitrary finite reward as $S=R_0+e+B_Pg$, $e\in V$.
+By \eqref{eq:affine-exact} we can represent its deployment by
+$R_0+y_\delta$, with $y_\delta\in V$ and
+$\ell(y_\delta)=\ell(e)+\delta\ell(\gamma Dg)$.
+We claim that for some $r,c,C>0$, uniformly in $S$ and both signs,
 \begin{align}
  Z_{\delta,a}(S)
  &\ge a\delta\big(\delta^2\beta_D-\ell(e)-\delta\ell(\gamma Dg)\big)-C\delta^4
  &&\text{if }\norm{y_\delta}_2\le r,\label{eq:fixed-sign}\\
- Z_{\delta,a}(S)&\ge c &&\text{if }\norm{y_\delta}_2>r .
+ Z_{\delta,a}(S)&\ge c &&\text{if }\norm{y_\delta}_2>r
  \label{eq:fixed-far}
 \end{align}
-Indeed \cref{lem:shift} replaces $R^a$ by $R_0+a\delta b z_1$. The average of the two $Z_{\delta,a}$ equals
-$\Breg_{F_\delta}(R_0,R_0+y_\delta)+O(\delta^4)$ by \eqref{eq:pair} and \eqref{eq:pole-average} with \cref{thm:cubic}. The proof of \cref{lem:transverse} bounds the divergence below by $c_1\min\{\norm{y_\delta}_2^2,r^2\}$. For $\norm{y_\delta}_2\le r$, the same Taylor expansion gives the signed half-difference
-\[
- \frac{Z_{\delta,+}(S)-Z_{\delta,-}(S)}2
- =\delta^3\beta_D-\delta\ell(y_\delta)
-   +O\big(\delta^4+\delta^2\norm{y_\delta}_2+|\delta|\norm{y_\delta}_2^2\big).
-\]
-Use $C_1\delta^2\norm{y_\delta}_2\le c_1\norm{y_\delta}_2^2/2+C_1^2\delta^4/(2c_1)$ and take $|\delta|$ small enough to absorb the last quadratic error. Substitution of \eqref{eq:affine-exact} proves \eqref{eq:fixed-sign} for \emph{each} sign. Globally the half-difference has absolute value at most $2|\delta|b\norm{z_1}_\infty$, since both optimal and fixed-policy returns are $1$-Lipschitz in sup norm. This proves \eqref{eq:fixed-far} for either sign, even for unbounded sequences of learned rewards.
+for sufficiently small $|\delta|$.
 
-\paragraph{Four predetermined tests.}
-Take $s=\operatorname{sign}(\beta_D)$, with $s=1$ if $\beta_D=0$, and $h>0$. For $\epsilon=\pm1$, place weight $1/6$ on $(\epsilon h,\epsilon s)$ and $1/3$ on $(\epsilon h/2,-\epsilon s)$. If all four representatives are near, averaging \eqref{eq:fixed-sign} gives
+Indeed, write $x=\delta b z_1$ and $y=y_\delta$.
+By \cref{lem:shift,lem:bregman},
+$Z_{\delta,a}(S)=\Breg_{F_\delta}(R_0+ax,R_0+y)-\val_\delta$.
+For their mean $U$ and half-difference $V_1$ we obtain the identities
+\begin{align*}
+ U&=\tfrac12(Z_{\delta,+}(S)+Z_{\delta,-}(S))\\
+ &=\Breg_{F_\delta}(R_0,R_0+y)
+ +\tfrac12\big(F_\delta(R_0+x)+F_\delta(R_0-x)\big)-F_\delta(R_0)-\val_\delta,\\
+ V_1&=\tfrac12(Z_{\delta,+}(S)-Z_{\delta,-}(S))\\
+ &=\tfrac12\big(F_\delta(R_0+x)-F_\delta(R_0-x)\big)
+      -\inner{\nabla F_\delta(R_0+y)}{x}.
+\end{align*}
+The terms in $U$ after the divergence sum to $O(\delta^4)$ by
+\eqref{eq:pole-average} and \cref{thm:cubic}. The bound on the
+divergence in the proof of \cref{lem:transverse} gives
+$U\ge c_1\min\{\norm{y}_2^2,r^2\}-C_1\delta^4$.
+For $\norm{y}_2\le r$, Taylor expansion at $R_0$ yields
+\[
+ V_1=\delta^3\beta_D-\delta\ell(y)
+ +O\big(\delta^4+\delta^2\norm{y}_2+|\delta|\norm{y}_2^2\big).
+\]
+Here odd powers of $x$ remain in the first difference, the linear
+term at $R_0$ cancels, and
+$\nabla F_\delta(R_0+y)-\nabla F_\delta(R_0)
+=Hy+O(|\delta|\norm{y}_2+\norm{y}_2^2)$.
+For either sign, in $Z_{\delta,a}(S)=U+aV_1$ use
+\[
+ C_2\delta^2\norm{y}_2
+ \le \tfrac12 c_1\norm{y}_2^2+\frac{C_2^2}{2c_1}\delta^4,
+ \qquad C_2|\delta|\norm{y}_2^2\le\tfrac12 c_1\norm{y}_2^2
+\]
+after restricting $|\delta|$. The quadratic term in $U$ absorbs
+both errors. Substituting the exact affine identity for $\ell(y)$
+proves \eqref{eq:fixed-sign}. For arbitrary $y$, the optimal value
+is $1$-Lipschitz in sup norm and its gradient is a probability vector,
+so $|V_1|\le2|\delta|b\norm{z_1}_\infty$. For $\norm{y}_2>r$, the
+positive lower bound on $U$ therefore gives \eqref{eq:fixed-far}
+by decreasing the shift radius once more.
+
+\emph{Step 2. Choose the four tests before seeing $S$.}
+Take $s=\operatorname{sign}(\beta_D)$, with $s=1$ when $\beta_D=0$,
+and $h>0$. For each $\epsilon=\pm1$, assign weight $1/6$ to
+$(\delta,a)=(\epsilon h,\epsilon s)$ and $1/3$ to
+$(\epsilon h/2,-\epsilon s)$. For opposite shifts of the same magnitude
+the product $a\delta$ is constant and the coefficient of
+$\ell(\gamma Dg)$ has opposite signs. The weights then cancel the
+remaining intercept $\ell(e)$ across the two radii. If all four
+representatives are in the near region, \eqref{eq:fixed-sign} gives
 \begin{align}
  \sum_{\epsilon=\pm1}
  \left[\tfrac16 Z_{\epsilon h,\epsilon s}(S)
@@ -39,23 +96,83 @@ Take $s=\operatorname{sign}(\beta_D)$, with $s=1$ if $\beta_D=0$, and $h>0$. For
  &=\tfrac14|\beta_D|h^3-Ch^4 .
  \label{eq:fixed-four}
 \end{align}
-Opposite shifts cancel the slope $\ell(\gamma Dg)$ and the two radii cancel the intercept $\ell(e)$. If any representative is far, its test contributes at least $c/6$, while each other loss is at least $-\val_\delta\ge-C'h^2$. Hence \eqref{eq:fixed-four} holds uniformly for all sufficiently small $h$. For a compatible $S$ we have $e=0$, so the same argument at the two tests $(\epsilon h,\epsilon s)$ with equal weights gives $|\beta_D|h^3-Ch^4$.
+If one representative is far, its contribution is at least $c/6$.
+Every other loss is at least $-\val_\delta\ge-C'h^2$ by
+\cref{thm:local}. The left side is then at least $c/6-C'h^2$,
+which implies the same lower bound for all sufficiently small $h$.
+The allowed radius is independent of $S$.
 
-All $Z_{\delta,a}(S)$ are bounded uniformly in $S$, since the true rewards are bounded and the entropy lies in $[0,\log|\cA|]$. Integrate the finite weighted bound over any $\Lambda$ and take the largest of the fixed-test expectations. This gives both lower bounds, including for laws changing with $h$. At $h=0$ the value is zero.
-
-\paragraph{Averaging within the budget.}
-For $S=R_0+B_Pg\in\cC_M$, project $\delta\gamma Dg$ onto $V$ along $\imop B_{P_\delta}$ as in \cref{lem:affine}. The resulting $y_\delta$ is linear in $g$ and uniformly $O(h)$ by compactness and continuity of the projection. For a true effective displacement $x=\delta bAu$, $\norm{u}_2\le1$, the loss as a function of this representative is
+If $S$ is source-compatible then $e=0$. The two tests
+$(\epsilon h,\epsilon s)$ with equal weights already give
 \[
- y\longmapsto\Breg_{F_\delta}(R_0+x,R_0+y).
+ \tfrac12\sum_{\epsilon=\pm1} Z_{\epsilon h,\epsilon s}(S)
+ \ge|\beta_D|h^3-Ch^4
 \]
-Its Hessian at $\delta=0$, $x=y=0$ is $H$, positive definite on $V$. Continuity gives convexity on the entire projected ball for small $h$, uniformly over the tests. Jensen's inequality and convexity of $\cC_M$ give the claim for $\E_\Lambda S$. This argument needs only coverage and bounded compatible draws, independently of \eqref{eq:no-hidden}.
+by the same near and far bounds. This argument allows every
+source-compatible draw, even outside the budget.
+
+\emph{Step 3. Integrate the predetermined tests.}
+The two true rewards have finite sup norm, and entropy lies between
+zero and $\log|\cA|$. Thus all signed losses are bounded uniformly
+in the learned reward. For every law $\Lambda$ and either choice of
+weights $w_{\delta,a}$ above,
+\[
+ \sup_{\substack{|\delta|\le h\\R\in\cC_M}}
+ \left[\E_\Lambda\reg_\delta(\Opt_\delta(S),R)-\val_\delta\right]
+ \ge\sum_{\delta,a}w_{\delta,a}\,\E_\Lambda Z_{\delta,a}(S)
+ =\E_\Lambda\sum_{\delta,a}w_{\delta,a} Z_{\delta,a}(S).
+\]
+The pointwise bounds now apply inside this expectation. This proves
+both expansions for arbitrary laws, including laws varying with $h$.
+For $h=0$ the LS reward attains value zero.
+
+\emph{Step 4. Average draws inside the compatible budget.}
+For this step we may take any complement $V$ of $\imop B_P$,
+without requiring \eqref{eq:no-hidden}. It remains a complement of
+$\imop B_{P_\delta}$ for small shifts because the determinant formed
+by a basis of $V$ and the columns of $B_{P_\delta}$ is nonzero at zero.
+Suppose $S=R_0+B_Pg\in\cC_M$, so $\norm{G^{1/2}g}_2\le b$.
+Project $\delta\gamma Dg$ onto $V$ along $\imop B_{P_\delta}$.
+The resulting $y_\delta$ is linear in $g$ and uniformly $O(h)$,
+since the projection is continuous near zero and the potential ball
+is compact. For a true effective displacement $x=\delta bAu$ with
+$\norm{u}_2\le1$, the dependence of regret on $y$ is
+\[
+ g_{\delta,x}(y)=\Breg_{F_\delta}(R_0+x,R_0+y),\qquad
+ \nabla_y g_{\delta,x}(y)=\nabla^2F_\delta(R_0+y)(y-x).
+\]
+Its Hessian at $\delta=0$, $x=y=0$ equals $H$, positive definite on
+$V$ by coverage. Continuity thus gives convexity on the entire
+projected ball for sufficiently small $h$, uniformly over $x$ and
+$\delta$. The mean reward lies in $\cC_M$ and its representative
+is $\E_\Lambda y_\delta$. Jensen's inequality proves the claimed
+weak improvement for each fixed test. This last step needs only
+coverage and bounded compatible draws.
 \end{proof}
 
-\paragraph{Averaging policies at a known target.}
-Condition on the observed data and the shift. Let $\Pi$ denote the random output policy, $\bar d=\E d_\delta^\Pi$ and $\bar\pi$ the row normalization of $\bar d$ (arbitrary at zero rows). Linearity of the balance equations in \eqref{eq:occupancy} and uniqueness for $\bar\pi$ give $d_\delta^{\bar\pi}=\bar d$. For every true reward, canceling the linear reward term in \eqref{eq:J} yields
-\[
+\subsection{Eliminating Private Randomization at a Known Target}
+
+Condition on the data and the revealed shift. Let $\Pi$ denote the
+random policy and $\bar d=\E d_\delta^\Pi$ its mean occupancy.
+Normalize each nonzero row of $\bar d$ to obtain $\bar\pi$ and use
+an arbitrary fixed distribution at zero rows. The balance equations
+\eqref{eq:occupancy} are linear in occupancy, so $\bar d$ satisfies
+them. Substituting $\bar d(s,a)=\bar d_S(s)\bar\pi(a\mid s)$ and
+using uniqueness of the discounted state balance gives
+$d_\delta^{\bar\pi}=\bar d$. The reward terms in \eqref{eq:J} now
+cancel. Writing $d_{\delta,S}^\Pi$ for the state marginal, the entropy
+difference is
+\begin{align*}
  \E\reg_\delta(\Pi,R)-\reg_\delta(\bar\pi,R)
- =\lambda\,\E\sum_s d_{\delta,S}^{\Pi}(s)
- \KL\big(\Pi(\cdot\mid s)\Vert\bar\pi(\cdot\mid s)\big)\ge0,
-\]
-where $d_{\delta,S}^{\Pi}$ is the state marginal. Zero-mass terms are omitted, since a zero entry of $\bar d$ vanishes almost surely in each draw. Thus a Target rule can remove private randomness for every kernel. This construction depends on the target and need not yield a single BC policy or a common reward. Finally, for a fixed expert and shift, integrating the expected regret over any independent law of true rewards cannot exceed its supremum over single rewards. Point masses give the reverse inequality.
+ &=\lambda\,\E\sum_{s,a}d_\delta^\Pi(s,a)
+                 \log\frac{\Pi(a\mid s)}{\bar\pi(a\mid s)}\\
+ &=\lambda\,\E\sum_s d_{\delta,S}^\Pi(s)
+ \KL\big(\Pi(\cdot\mid s)\Vert\bar\pi(\cdot\mid s)\big)\ge0.
+\end{align*}
+Zero-mass terms are omitted because an entry of mean occupancy equal
+to zero vanishes almost surely. This policy improves the conditional
+expected performance simultaneously for every true reward. It depends
+on the target, so the construction need not produce a common BC policy
+or a single reward for IRL. Finally, averaging the expected loss over
+any law of true rewards chosen in advance cannot exceed the supremum
+over fixed rewards. Point masses give the reverse inequality.

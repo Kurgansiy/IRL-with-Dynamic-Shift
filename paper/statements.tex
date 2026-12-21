@@ -1,0 +1,45 @@
+\clearpage
+\section{Leading Constants and Randomized Decisions}
+\label[appendix]{app:additional-stat}
+
+\subsection{A Uniform Comparison of Fitted Rewards}
+
+The rates in \cref{tab:rates} do not distinguish LS from the optimal single reward. To compare their leading constants we require a uniform separation of the largest eigenvalue. By compactness, pointwise simplicity and positivity throughout $\Theta$ suffice.
+
+\begin{corollary}[Refinements under a uniform spectral gap]
+\label[corollary]{cor:sharp-stat}
+Under \cref{ass:experiment}, suppose the top eigenvalue is simple and positive throughout $\Theta$. Write $B_*=\max_{\theta\in\Theta}|\beta_D(\theta)|$ and $s_N(h)=N^{-1}+h/\sqrt N$. If \eqref{eq:no-hidden} holds at a maximizer, then
+\begin{align}
+ \mathfrak R_N^{\rm IRL}(h)
+ &=\tfrac14 B_*h^3+O(h^4+s_N(h)),\nonumber\\
+ \sup_{\theta,|\delta|\le h}\E_\theta L_{\theta,\delta}(\widehat\pi_\delta^{\rm LS})
+ &=B_*h^3+O(h^4+s_N(h)).
+ \label{eq:sharp-stat}
+\end{align}
+The first expansion is attained by fitting the unrestricted reward in \cref{thm:universal}. With the realized shift, fitting the corrected reward in \eqref{eq:corrected-reward} gives expected excess at most $C(s_N(h)+h^4)$ uniformly, hence achieves the target rate for $h\lesssim N^{-1/6}$.
+
+For the fixed criterion replace $\Risk$ by $\FixRisk$ and $\E_\theta L_{\theta,\delta}$ by $\widetilde L_{\theta,\delta}$ in \eqref{eq:sharp-stat}. Both expansions then have remainder $O(h^4+N^{-1})$. The fitted correction has fixed-reward excess $O(h^4+N^{-1})$, attaining the Target rate for $h\lesssim N^{-1/4}$.
+\end{corollary}
+\ProofIn{app:sharp-stat,app:fixed-stat}
+
+When $B_*>0$ and $h\to0$, the risk ratio of fitted LS to the best single reward tends to four whenever the sampling remainder is $o(h^3)$. This means $N^{1/4}h\to\infty$ under adaptive evaluation and $N^{1/3}h\to\infty$ under fixed evaluation. \Cref{app:routing-regularity} verifies the conditions in a neighborhood of one explicit expert.
+
+\subsection{What Randomization Can Achieve}
+
+Suppose the expert is known. The learner first selects a distribution over rewards. Nature may see that distribution and choose a shift and a true reward. The actual draw from the distribution is private. This order is essential for applying the next bound to the marginal law of a reward learned from random data.
+
+\begin{proposition}[Randomizing the learned reward]
+\label[proposition]{prop:fixed-random}
+In the population setting of \cref{thm:universal} under \eqref{eq:no-hidden}, draw $S\sim\Lambda$ independently of the realized shift. Define
+\begin{equation}
+ \widetilde{\mathfrak U}_h(\mathcal R)=
+ \inf_{\Lambda\in\mathcal P(\mathcal R)}
+ \sup_{\substack{|\delta|\le h\\R\in\cC_M}}
+ \left[\E_\Lambda\reg_\delta(\Opt_\delta(S),R)-\val_\delta\right].
+ \label{eq:fixed-mixed}
+\end{equation}
+Both expansions in \eqref{eq:universal-price} hold for $\widetilde{\mathfrak U}_h$, with coefficients $|\beta_D|/4$ for arbitrary finite rewards and $|\beta_D|$ for compatible rewards. No moment condition on $S$ is needed. For $\mathcal R=\cC_M$ and small $h$, replacing $S$ by its mean weakly improves every fixed test $(\delta,R)$.
+\end{proposition}
+\ProofIn{app:fixed-random}
+
+A Target rule can also remove its private randomness, by averaging discounted occupancies for the given target. Such an argument alone does not give a single reward that works for every shift.

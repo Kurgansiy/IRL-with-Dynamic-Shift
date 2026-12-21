@@ -1,5 +1,9 @@
-\subsection{One reward chosen before the shift}
+\section{The Cost of Selecting a Reward Before the Shift}
 \label[appendix]{app:universal}
+
+The upper bound in \cref{thm:universal} evaluates an explicit reward. For the converse the competitor can use an arbitrary finite reward at each radius $h$. Applying \cref{lem:cubic-max} directly would presuppose a uniform bound on the competitor's displacement. We instead first control displacements transverse to source shaping, then show that a single scalar relevant to the local loss must be affine in the realized shift. A small set of shifts is then sufficient to test every competitor.
+
+\subsection{Lower Bounds Uniform Over All Rewards}
 
 Write $S=\imop D$, $U=\cU_P$ and $U_\delta=\imop B_{P_\delta}$. We retain $R_0,m_\delta$ and $\ell$ from \cref{app:cubic}. By \cref{cor:zero}, $\ker H=U$ under the coverage assumption. We need an estimate uniform over all finite rewards, including sequences whose norms diverge as $h\downarrow0$.
 
@@ -16,20 +20,25 @@ Let $V$ be any fixed linear complement to $U$ in the reward space. There exist $
 \end{lemma}
 
 \begin{proof}
+\emph{Step 1. Retain both parts of the two-point bound.}
 Put $x=\delta b z_1$, $\pi_y=\Opt_\delta(R_0+y)$, and let $L_\pm$ be the regrets of $\pi_y$ at $R_0\pm x$. These effective rewards occur in the maximum defining $W_\delta$ by \cref{lem:shift}. The larger regret is the average plus the absolute half-difference. By \eqref{eq:pair}, \eqref{eq:pole-average} and the proved identity $\val_\delta=m_\delta+O(\delta^4)$,
 \begin{equation}
  \mathcal E_\delta(R_0+y)
  \ge \Breg_{F_\delta}(R_0,R_0+y)+\tfrac12|L_+-L_-|-C_0\delta^4 .
  \label{eq:lower-two-parts}
 \end{equation}
-The error here is independent of $y$. Since $H$ is positive definite on $V$, continuity gives an $r>0$ and $c_1>0$ such that $\nabla^2F_\delta(R_0+w)$ restricted to $V$ dominates $2c_1 I$ whenever $\norm{w}_2\le r$ and $|\delta|$ is small. For $y=s v$, $s=\norm{y}_2>0$, $\norm{v}_2=1$, convexity gives
+In particular, the error in \eqref{eq:lower-two-parts} comes entirely from the approximation of $\val_\delta$ by the symmetric pair and is independent of $y$.
+
+\emph{Step 2. Control displacements of arbitrary size.}
+Since $\ker H=U$ and $V\cap U=\{0\}$, $H$ is positive definite on $V$. By compactness of its unit sphere, continuity gives an $r>0$ and $c_1>0$ such that $\nabla^2F_\delta(R_0+w)$ restricted to $V$ dominates $2c_1 I$ whenever $\norm{w}_2\le r$ and $|\delta|$ is small. For $y=s v$, $s=\norm{y}_2>0$, $\norm{v}_2=1$, convexity gives
 \[
  \Breg_{F_\delta}(R_0,R_0+y)
  =\int_0^s t\,v^\top\nabla^2 F_\delta(R_0+tv)v\,dt
  \ge c_1\min\{s^2,r^2\}.
 \]
-The bound also holds at $s=0$. This proves \eqref{eq:far-lower} after reducing the range of shifts.
+Indeed, the integrand is nonnegative on the whole ray by convexity of $F_\delta$ as a supremum of affine functions. On $0\le t\le\min\{s,r\}$ it is at least $2c_1t$. The identity follows by differentiating the divergence with respect to $s$ and using its zero value at $s=0$. Taking $C_0\delta^4\le c_1r^2/2$ proves \eqref{eq:far-lower} with $c=c_1r^2/2$.
 
+\emph{Step 3. Absorb the local error into the center loss.}
 For $\norm{y}_2\le r$, Taylor expansion at the center gives
 \begin{align*}
  \tfrac12(L_+-L_-)
@@ -38,8 +47,18 @@ For $\norm{y}_2\le r$, Taylor expansion at the center gives
  &=\delta^3\beta_D-\delta\ell(y)
     +O\big(\delta^4+\delta^2\norm{y}_2+|\delta|\norm{y}_2^2\big).
 \end{align*}
-Indeed the gradient difference is $Hy+O(|\delta|\norm{y}_2+\norm{y}_2^2)$, and the cubic derivative changes by $O(|\delta|)$. The term $C_2\delta^2\norm{y}_2$ is at most $c_1\norm{y}_2^2/2+C_2^2\delta^4/(2c_1)$. For small $|\delta|$, the remaining $O(|\delta|\norm{y}_2^2)$ costs at most $c_1\norm{y}_2^2/2$. The center divergence in \eqref{eq:lower-two-parts} absorbs both quadratic terms. This proves \eqref{eq:near-lower}.
+Indeed, the gradient difference is $Hy+O(|\delta|\norm{y}_2+\norm{y}_2^2)$, and the cubic derivative changes by $O(|\delta|)$. Use $|a+b|\ge |a|-|b|$ in \eqref{eq:lower-two-parts} and the bound from Step~2. For a uniform $C_2$ this gives
+\[
+ \mathcal E_\delta(R_0+y)
+ \ge |\delta|\,|\delta^2\beta_D-\ell(y)|+c_1\norm{y}_2^2
+ -C_2\big(\delta^4+\delta^2\norm{y}_2+|\delta|\norm{y}_2^2\big).
+\]
+By Young's inequality the term $C_2\delta^2\norm{y}_2$ is at most $c_1\norm{y}_2^2/2+C_2^2\delta^4/(2c_1)$. For small $|\delta|$, the remaining $O(|\delta|\norm{y}_2^2)$ costs at most $c_1\norm{y}_2^2/2$. The center divergence in \eqref{eq:lower-two-parts} absorbs both quadratic terms. This proves \eqref{eq:near-lower}.
 \end{proof}
+
+\subsection{Eliminating Potential Directions Exactly}
+
+The preceding lemma measures reward displacements in a fixed complement $V$. To apply it at several targets with one and the same reward, one must relate the displacements in this complement. The relevant relation for $\ell$ is exact and does not require a Taylor expansion in an unbounded potential.
 
 \begin{lemma}[Reduction to an affine function of the shift]
 \label[lemma]{lem:affine}
@@ -59,15 +78,21 @@ Write $w=\gamma Dg\in S$ and decompose $w=v_\delta+B_{P_\delta}q_\delta$ with $v
 \[
  v_\delta+B_Pq_\delta=w+\delta\gamma Dq_\delta\in S .
 \]
-The choice of $V$ gives $v_\delta\in S$ and hence $B_Pq_\delta\in S$. Since $\ell$ vanishes on $U$, condition \eqref{eq:no-hidden} implies $\ell(v_\delta)=\ell(w)$. Finally
+The choice of $V$ gives $v_\delta\in S$ and hence $B_Pq_\delta\in S$. Because $\ell$ vanishes on $U$, applying it to the last display yields
+\[
+ \ell(v_\delta)=\ell(w)+\delta\gamma b z_1^\top HDq_\delta.
+\]
+Since $B_Pq_\delta\in\imop D$, the second term vanishes by \eqref{eq:no-hidden}. Finally
 \[
  R=R_0+e+\delta v_\delta+B_{P_\delta}(g+\delta q_\delta).
 \]
 Taking $y_\delta=e+\delta v_\delta$ proves \eqref{eq:affine-exact} by target shaping invariance. This is an exact identity even when $g$ depends on $h$ and grows as $h$ tends to zero.
 \end{proof}
 
-\clearpage
+\subsection{The Four-Shift Lower Bound and Matching Rewards}
+
 \begin{proof}[Proof of \cref{thm:universal}]
+\emph{Step 1. Eliminate the slope by averaging opposite shifts.}
 First assume \eqref{eq:no-hidden}. Define
 $L_R(t)=(\mathcal E_t(R)+\mathcal E_{-t}(R))/2$ for $t>0$.
 If both representatives in \cref{lem:affine} at $\pm t$ have norm at most $r$ after subtracting $R_0$, then \eqref{eq:near-lower} and the triangle inequality yield
@@ -77,7 +102,8 @@ If both representatives in \cref{lem:affine} at $\pm t$ have norm at most $r$ af
 \end{equation}
 Indeed, the two bounds in \eqref{eq:near-lower} contain $t|t^2\beta_D-\ell(e)\mp t\ell(\gamma Dg)|$. Averaging removes the linear term from the lower bound.
 
-\paragraph{Unrestricted rewards.}
+\emph{Step 2. Test two radii for unrestricted rewards.}
+The scalar $t^2\beta_D$ takes different values at $h$ and $h/2$ when $\beta_D\ne0$. The unknown intercept $\ell(e)$ must serve at both radii. Weighting the larger radius by $1/3$ and the smaller one by $2/3$ makes their factors in front of the absolute values equal.
 Test a single reward at the four shifts $\pm h,\pm h/2$. If all four displacements have norm at most $r$, then
 \begin{align}
  \tfrac13 L_R(h)+\tfrac23 L_R(h/2)
@@ -89,26 +115,41 @@ Test a single reward at the four shifts $\pm h,\pm h/2$. If all four displacemen
 \end{align}
 Otherwise at least one test gives excess at least $c$ by \eqref{eq:far-lower}. Its weight is at least $1/6$, and every other excess is nonnegative. Thus \eqref{eq:four-tests} still holds for all sufficiently small $h$, uniformly over $R$.
 
-For the matching upper bound set $y=3h^2 c_D z_1/4$. By \cref{lem:cubic-max} and the expansion of $\val_\delta$,
+\emph{Step 3. Find the best intercept.}
+Equating the two values $h|h^2\beta_D-\ell(e)|$ and $(h/2)|h^2\beta_D/4-\ell(e)|$ with the intercept between the two target values gives $\ell(e)=3h^2\beta_D/4$. This suggests taking $y=3h^2 c_D z_1/4$. By \cref{lem:cubic-max} and the expansion of $\val_\delta$,
 \[
  \mathcal E_\delta(R_0+y)
  =|\beta_D|\,h^3\,t\,|t^2-3/4|+O(h^4),
  \qquad t=|\delta|/h\in[0,1].
 \]
-The maximum of $t|t^2-3/4|$ on this interval is $1/4$, attained at both $1/2$ and $1$. This proves the first expansion.
+On $[0,\sqrt{3}/2]$ the derivative of the scalar factor is $3/4-3t^2$, so it attains its maximum $1/4$ at $t=1/2$. The factor increases from zero to $1/4$ on $[\sqrt{3}/2,1]$. Thus the two test radii already capture the largest leading loss on the entire interval, proving the first expansion.
 
-\paragraph{Source-compatible rewards.}
-Here $e=0$ by \eqref{eq:compatible}. At $t=h$, \eqref{eq:sign-pair} gives $L_R(h)\ge|\beta_D|h^3-Ch^4$, and a test outside the ball gives at least $c/2$ in the average. The matching upper bound follows from \cref{thm:cubic} with $R=\rLS\in\cC_M$. This also proves the expansion for the budgeted class. Both lower bounds use fixed probability weights on finitely many shifts. Integrating the inequalities over any law of $R$ independent of the realized shift and bounding the weighted mean by the largest expected excess proves the randomization assertion.
+\emph{Step 4. Restrict the reward to the compatible set.}
+Here $e=0$ by \eqref{eq:compatible}. At $t=h$, \eqref{eq:sign-pair} gives $L_R(h)\ge|\beta_D|h^3-Ch^4$, and a test outside the ball gives at least $c/2$ in the average. The matching upper bound follows from \cref{thm:cubic} with $R=\rLS\in\cC_M$. This also proves the expansion for the budgeted class.
 
-\paragraph{Failure of \eqref{eq:no-hidden}.}
-Choose $v$ such that $B_Pv\in S$ and $\ell(\gamma Dv)\ne0$. Pick $g$ with $\gamma Dg=B_Pv$ and put $k=\beta_D/\ell(\gamma Dv)$. The single source-compatible reward $R=R_0+kB_Pg$ satisfies
+\emph{Step 5. Allow a private random draw.}
+Let $w_i$ denote the fixed test probabilities on shifts $\delta_i$. For unrestricted rewards they are $1/6$ at each of $\pm h$ and $1/3$ at each of $\pm h/2$. For compatible rewards they are $1/2$ at each of $\pm h$. If $R$ is drawn independently of the realized shift, then
+\[
+ \sup_{|\delta|\le h}\E\mathcal E_\delta(R)
+ \ge \sum_i w_i \E\mathcal E_{\delta_i}(R)
+ =\E\left[\sum_i w_i\mathcal E_{\delta_i}(R)\right].
+\]
+The corresponding lower bounds hold pointwise inside the expectation. The deterministic choices from Steps~3 and~4 remain feasible, proving equality of the leading constants. This argument permits selection of the worst true reward after the draw. \Cref{prop:fixed-random} treats the other order of play.
+
+\emph{Step 6. Construct a single reward when \eqref{eq:no-hidden} fails.}
+Choose $v$ such that $B_Pv\in S$ and $\ell(\gamma Dv)\ne0$. Pick $g$ with $\gamma Dg=B_Pv$ and put $k=\beta_D/\ell(\gamma Dv)$. Apply $B_P=B_{P_\delta}+\gamma\delta D$ first to $g$ and then to $v$. Since $\gamma Dg=B_Pv$, the first-order displacement is itself a shaping term at the source. Consequently the single source-compatible reward $R=R_0+kB_Pg$ satisfies
 \[
  R=R_0+k\delta^2\gamma Dv+B_{P_\delta}(kg+k\delta v).
 \]
 The last term does not affect the target optimizer. Since $\ell(k\gamma Dv)=\beta_D$, \cref{lem:cubic-max} gives $\mathcal E_\delta(R)=O(\delta^4)$ for every sufficiently small shift. The reward need not lie in $\cC_M$.
 \end{proof}
 
+\subsection{A One-Sided Interval of Shifts}
+
 \begin{proof}[Proof of \cref{cor:oneside}]
+With shifts of only one sign, a competitor can use both an intercept and a slope in \eqref{eq:affine-exact}. The scalar problem becomes the uniform approximation of $t^3$ by linear combinations of $t$ and $t^2$ on $[0,1]$. We construct an error polynomial with three alternating extrema and then use those extrema to certify its optimality.
+
+\emph{Step 1. Construct a monic cubic with zero constant term.}
 Put $\kappa=\sqrt{3}/2$ and $q=1/[4(1+\kappa)^3]$. The polynomial
 \[
  P_3(t)=q\left[4\big((1+\kappa)t-\kappa\big)^3-3\big((1+\kappa)t-\kappa\big)\right]
@@ -116,6 +157,7 @@ Put $\kappa=\sqrt{3}/2$ and $q=1/[4(1+\kappa)^3]$. The polynomial
 \]
 is monic and has zero constant term. On $[0,1]$ it has absolute value at most $q$, since $4x^3-3x=\cos(3\arccos x)$ on $[-1,1]$. Its values at $t_1=(\kappa-1/2)/(1+\kappa)$, $t_2=(\kappa+1/2)/(1+\kappa)$ and $t_3=1$ are $q,-q,q$, respectively.
 
+\emph{Step 2. Test three shifts.}
 For any reward, use \cref{lem:affine} at $\delta=ht_i$. If a representative falls outside the ball in \cref{lem:transverse}, the maximum is bounded below by a positive constant. Otherwise, for $\beta_D\ne0$, \eqref{eq:near-lower} gives
 \[
  \max_i\mathcal E_{ht_i}(R)
@@ -124,5 +166,6 @@ For any reward, use \cref{lem:affine} at $\delta=ht_i$. If a representative fall
 \]
 The maximum of the three absolute polynomial values is at least $q$. A strictly smaller maximum would force the difference of the corresponding polynomial and $P_3$ to change sign twice at positive arguments. This is impossible for a polynomial of degree at most two that also vanishes at zero. For $\beta_D=0$ nonnegativity suffices.
 
+\emph{Step 3. Realize the coefficients with one reward.}
 For the upper bound use the single reward $R_0+c_D(a_1 h^2 z_1+a_2 h B_PG^{-1/2}u_1)$. At $\delta=ht$ it is equivalent under target shaping to $R_0+c_Dh^2(a_1+a_2 t)z_1$. By \cref{lem:cubic-max} the excess is $|\beta_D|h^3|P_3(t)|+O(h^4)$ uniformly for $0\le t\le1$.
 \end{proof}

@@ -1,0 +1,57 @@
+\section{Introduction}
+\label{sec:intro}
+
+A dispatcher usually sends a job to the left. Two explanations agree with this behavior. The left turn itself may be cheap, or the station it leads to may serve the job well. If the routes to the two stations are exchanged, the first explanation favors keeping the decision and the second favors reversing it. Even an unlimited record of the original decisions need not distinguish these explanations.
+
+Inverse reinforcement learning (IRL) learns a reward from demonstrations for planning under new dynamics. A perfect fit to the expert can still fail to adapt. For an expert policy $\pE$ in entropy-regularized control with temperature $\lambda$, the reward
+\[
+             \rlog(s,a)=\lambda\log\pE(a\mid s)
+\]
+reproduces the expert under \emph{every} transition kernel. With this choice, replanning achieves exactly what behavioral cloning (BC) achieves. Another compatible reward can change the decision at the very first state.
+
+\begin{center}
+\emph{Which reward should we commit to before learning the target dynamics?}
+\end{center}
+
+We measure worst-case regret over compatible rewards with bounded stationary second moment. Even a planner who knows the expert can face an irreducible loss. Subtracting the smallest worst-case loss achievable at each target isolates the cost of restricting what the learner can transfer.
+
+\textbf{Why least squares?}
+\citet{belomestny2025statistical} select the compatible reward of smallest stationary mean square and study its estimation. Why should an accurate estimate of this reward help a planner?
+We give a decision-theoretic justification for this choice. A change in dynamics turns the unidentified part of the reward into a small, symmetric set of perturbations about the least-squares (LS) reward. To second order, regret measures squared distance in a metric determined by the control problem. The same center works in every direction.
+
+\begin{table*}[t]
+\caption{Minimax expected excess regret from one source trajectory of length $N$ for shifts $|\delta|\le h$. Entries give orders under the regularity and separate lower-bound conditions of \cref{thm:fixed,thm:rates}. Fixed and adaptive refer to whether the worst compatible reward can depend on the fitted decision. In both columns the shift is fixed before the sample.}
+\label{tab:rates}
+\centering
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Class & What is chosen before the shift is revealed? & Fixed reward & Adaptive reward\\
+\midrule
+BC & One policy for all targets & $N^{-1}+h^2$ & $N^{-1}+h^2$\\
+IRL & One reward, followed by target planning & $N^{-1}+h^3$ & $N^{-1}+h/\sqrt N+h^3$\\
+Target & A decision rule with access to the shift & $N^{-1}$ & $N^{-1}+h/\sqrt N$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{What does a single reward cost?}
+For a change of size $h$, the excess of LS is at most cubic, whereas retaining the expert policy can cost order $h^2$. We identify when the cubic cost is unavoidable even for an arbitrary randomized choice of reward. Allowing a small mismatch with the source expert can reduce the leading cubic coefficient by a factor of four (\cref{thm:universal}).
+
+\textbf{When do demonstrations suffice?}
+With one Markov trajectory of length $N$ and a fixed true reward, there is a range
+\[
+                 N^{-1/2}\ll h\ll N^{-1/3}
+\]
+in which fitted LS improves in order on every single-policy rule in the minimax comparison and matches the best target-dependent rate. The upper boundary moves to $N^{-1/4}$ if a worst reward can be selected after seeing the fitted decision (\cref{tab:rates}). Here $a\ll b$ means $a/b\to0$. We also determine the limiting risks at the boundaries.
+
+\textbf{What if we know the target?}
+The mean of a least favorable distribution is exactly minimax. This gives an error certificate and a local solver (\cref{sec:dual}).
+
+\subsection{Relation to Prior Work}
+\label{sec:related}
+
+\textbf{Identification and transfer.}
+The potential representation of compatible rewards under entropy regularization is due to \citet{cao2021identifiability}. Additional environments can identify a reward under rank conditions \citep{rolland2022identifiability} and can be selected actively \citep{villin2026active}. We keep a single source throughout. For one expert, \citet[Theorem~3.11]{schlaginhaufen2024transfer} bound transfer loss using the separation between potential subspaces. Our comparison optimizes over the learner's decision, identifies the leading minimax constant and quantifies how much of the loss can be avoided. \citet{hao2026transfer} use an anchor condition in estimating target soft action values. Here the potential remains unknown.
+
+\textbf{Choosing a representative.}
+Minimum-norm representatives also arise when comparing rewards \citep{skalse2024starc}. The stationary LS projection of \citet{belomestny2025statistical} is the starting point for our analysis. We carry the error of this projection through target planning and prove matching statistical lower bounds. Reward centroids minimize an average loss \citep{lazzati2026centroids}. For the worst-case criterion studied by \citet{lazzati2026robust}, the choice of averaging law itself depends on the target. We connect that law to robust Bayes decisions \citep{grunwald2004game} and enclosing Bregman balls \citep{nielsen2008disk}.

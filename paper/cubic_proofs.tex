@@ -1,10 +1,16 @@
-\subsection{The cubic expansion and the corrected reward}
+\section{The Cubic Expansion and the Shift-Dependent Correction}
 \label[appendix]{app:cubic}
 
-Throughout this subsection assume the hypotheses of \cref{thm:cubic}. Recall $R_0=\rLS$. Use the linear functional $\ell(y)=b z_1^\top H y$ and the scalar
+The second-order problem has two opposite maximizing directions. At the next order, these directions can incur unequal losses under LS. We show that the entire maximizing problem can still be evaluated at the two original directions up to fourth-order error. The corrected reward then follows by equalizing their cubic terms.
+
+Throughout this section assume the hypotheses of \cref{thm:cubic}. Recall $R_0=\rLS$, $A=\gamma DG^{-1/2}$, $z_1=Au_1$ and $H_\delta=\nabla^2 F_\delta(R_0)$. We will use two quantities. The linear functional $\ell(y)=b z_1^\top H y$ measures the effect of changing the center by $y$ along the leading mode. The scalar
 \[
- m_\delta=\tfrac12 b^2\delta^2 z_1^\top H_\delta z_1.
+ m_\delta=\tfrac12 b^2\delta^2 z_1^\top H_\delta z_1
 \]
+is the common quadratic contribution at the two poles, with curvature evaluated at the shifted kernel.
+
+\subsection{A Uniform Reduction to Two Directions}
+
 Every effective reward in \cref{lem:shift} is $R_0+\delta b Au$ for some $\norm{u}_2\le1$. We first give a common expansion that also covers rewards selected using only an upper bound on $|\delta|$.
 
 \begin{lemma}[Uniform maximization over the reward ball]
@@ -18,13 +24,23 @@ Fix $0\le L<\infty$. Uniformly over admissible $|\delta|\le h$ and $\norm{y}_2\l
 \end{lemma}
 
 \begin{proof}
+\emph{Step 1. Expand the regret while keeping the two perturbations separate.}
 Let $x=\delta b Au$. By \cref{lem:bregman}, the regret at the effective reward $R_0+x$ equals
 \begin{align*}
  \Breg_{F_\delta}(R_0+x,R_0+y)
  &=\Breg_{F_\delta}(R_0+x,R_0)+\Breg_{F_\delta}(R_0,R_0+y)\\
  &\quad-\inner{\nabla F_\delta(R_0+y)-\nabla F_\delta(R_0)}{x}.
 \end{align*}
-By \cref{lem:derivatives}, all derivatives used below are bounded on a fixed compact neighborhood of $(0,R_0)$. Expanding in reward, then replacing the third derivative at $\delta$ by $T$ and the Hessian in the mixed term by $H$, gives
+All three terms are evaluated on a fixed compact subset of the analytic neighborhood in \cref{lem:derivatives} once $h$ is sufficiently small. Indeed, $\norm{x}_2\le b\norm{A}_{\rm op}|\delta|$ and $\norm{y}_2\le Lh^2$. Taylor expansion, first at fixed $\delta$ and then in $\delta$ at $0$, gives
+\begin{align*}
+ \Breg_{F_\delta}(R_0+x,R_0)
+ &=\tfrac12x^\top H_\delta x+\tfrac16 T[x,x,x]
+   +O\big(\norm{x}_2^4+|\delta|\norm{x}_2^3\big),\\
+ \Breg_{F_\delta}(R_0,R_0+y)&=O(\norm{y}_2^2),\\
+ \nabla F_\delta(R_0+y)-\nabla F_\delta(R_0)
+ &=Hy+O\big(|\delta|\norm{y}_2+\norm{y}_2^2\big).
+\end{align*}
+In the first line the error $|\delta|\norm{x}_2^3$ comes from replacing $\nabla^3 F_\delta(R_0)$ by $T$. In the last line $\norm{H_\delta-H}_{\rm op}=O(|\delta|)$. Substitution yields
 \begin{align}
  \Breg_{F_\delta}(R_0+x,R_0+y)
  &=\tfrac{\delta^2b^2}{2}\,u^\top A^\top H A u + p_{\delta,y}(u)+O(h^4),\nonumber\\
@@ -35,8 +51,14 @@ By \cref{lem:derivatives}, all derivatives used below are bounded on a fixed com
 \end{align}
 Indeed, the absolute remainder is bounded by a constant times
 $\norm{x}_2^4+|\delta|\norm{x}_2^3+\norm{y}_2^2+
-\norm{x}_2(|\delta|\norm{y}_2+\norm{y}_2^2)$, uniformly on the ball. The Lipschitz constant of $p_{\delta,y}$ there is at most $C|\delta|h^2$ since $H_\delta-H=O(|\delta|)$.
+\norm{x}_2(|\delta|\norm{y}_2+\norm{y}_2^2)$, uniformly on the ball. Differentiating the polynomial in $u$ on the unit ball bounds its gradient by a constant times
+\[
+ \delta^2\norm{H_\delta-H}_{\rm op}+|\delta|^3+|\delta|\norm{y}_2
+ \le C|\delta|h^2 .
+\]
+In particular, its Lipschitz bound retains the factor $|\delta|$ even for shifts much smaller than $h$.
 
+\emph{Step 2. Control directions away from the poles.}
 Write $u=t u_1+u_\perp$ with $u_\perp\perp u_1$, and let $s\in\{-1,1\}$ minimize $r=\norm{u-su_1}_2$. If $\omega_2$ denotes the largest eigenvalue on $u_1^\perp$ (zero for a trivial complement), then
 \begin{align*}
  \omega-u^\top A^\top H A u
@@ -49,16 +71,39 @@ Here $r^2\le 2(1-|t|)$ and $\omega-\omega_2>0$. Thus the polynomial in \eqref{eq
  -c_0\delta^2 r^2+C|\delta|h^2r\le C^2h^4/(4c_0),
  \qquad c_0=b^2(\omega-\omega_2)/4 .
 \]
-This bound is uniform down to $\delta=0$. Both poles are feasible, so the maximum equals the larger of the two pole values up to $O(h^4)$. Those values are $m_\delta\pm(\delta^3\beta_D-\delta\ell(y))$. This proves \eqref{eq:small-center}.
+The inequality follows by completing the square in $|\delta|r$, so it continues to hold at $\delta=0$. The uniform remainder in \eqref{eq:odd-perturbation} contributes at most a further $O(h^4)$ to the comparison.
+
+\emph{Step 3. Maximize over the two signs.}
+Both poles are feasible. Evaluating the polynomial at $u=su_1$ gives
+\[
+ \tfrac12\delta^2 b^2\omega+p_{\delta,y}(su_1)
+ =m_\delta+s\big(\delta^3\beta_D-\delta\ell(y)\big).
+\]
+The larger value is a lower bound up to $O(h^4)$ and Step~2 gives the matching upper bound. Maximizing over $s\in\{-1,1\}$ yields \eqref{eq:small-center}.
 \end{proof}
 
+\subsection{Identification of the Cubic Coefficient}
+
 \begin{proof}[Proof of \cref{thm:cubic,thm:correction}]
+\emph{Step 1. Bound the value from below.}
 The pair $u=\pm u_1$ gives a lower bound for every policy by \eqref{eq:two-point}. Odd powers of the reward displacement cancel in the average, so
 \begin{equation}
  \val_\delta\ \ge\ S_{P_\delta}(\delta b z_1)=m_\delta+O(\delta^4).
  \label{eq:pole-average}
 \end{equation}
-For an upper bound use $\Opt_\delta(R_0+\delta^2 c_Dz_1)$. Since $\ell(c_Dz_1)=\beta_D$, \cref{lem:cubic-max} with $h=|\delta|$ gives $m_\delta+O(\delta^4)$. This policy is precisely the one from \eqref{eq:corrected-reward}, since \cref{lem:shift} sends the added shaping term $\delta c_D B_PG^{-1/2}u_1$ to $\delta^2 c_D z_1$ in the target. Its source potential relative to $R_0$ is $\delta c_DG^{-1/2}u_1$, whose $G$-norm is $|\delta c_D|$. This proves feasibility under the stated bound. Changing the sign of $u_1$ also changes the sign of $c_D$, leaving their product invariant.
+The average removes the odd powers in the \emph{reward} perturbation. It still depends on the sign of the kernel perturbation through $H_\delta$.
 
-Consequently $\val_\delta=m_\delta+O(\delta^4)$ and \eqref{eq:fourth} follows. Now $H_\delta=H+\delta\dot H_0+O(\delta^2)$ and $K(D)=b^2\omega/2$ by \cref{cor:spectral}. This gives the expansion of $\val_\delta$. Taking $y=0$ in \eqref{eq:small-center} and subtracting $\val_\delta$ proves the LS excess formula.
+\emph{Step 2. Match the bound.}
+The imbalance in \eqref{eq:small-center} vanishes when $\ell(y)=\delta^2\beta_D$. Among displacements of the form $y=\delta^2 c z_1$, this equation reduces to $cb\omega=\beta_D$, since $z_1^\top H z_1=\omega$. Choosing $c=c_D$ and applying \cref{lem:cubic-max} with $h=|\delta|$ yields
+\[
+ W_\delta\big(\Opt_\delta(R_0+\delta^2 c_D z_1)\big)
+ =m_\delta+O(\delta^4).
+\] This policy is precisely the one from \eqref{eq:corrected-reward}, since \cref{lem:shift} sends the added shaping term $\delta c_D B_PG^{-1/2}u_1$ to $\delta^2 c_D z_1$ in the target. Its source potential relative to $R_0$ is $\delta c_DG^{-1/2}u_1$, whose $G$-norm is $|\delta c_D|$. This proves feasibility under the stated bound. Changing the sign of $u_1$ also changes the sign of $c_D$, leaving their product invariant.
+
+\emph{Step 3. Separate the two cubic terms.}
+Consequently $\val_\delta=m_\delta+O(\delta^4)$ and \eqref{eq:fourth} follows. Now $H_\delta=H+\delta\dot H_0+O(\delta^2)$ and $K(D)=b^2\omega/2$ by \cref{cor:spectral}. It follows that
+\[
+ m_\delta=\delta^2 K(D)+\tfrac12\delta^3 b^2 z_1^\top\dot H_0 z_1+O(\delta^4).
+\]
+By \eqref{eq:small-center} with $y=0$, the LS risk equals $m_\delta+|\beta_D||\delta|^3+O(\delta^4)$. Subtracting the minimax value cancels the signed cubic contribution, leaving \eqref{eq:cubic-excess}.
 \end{proof}

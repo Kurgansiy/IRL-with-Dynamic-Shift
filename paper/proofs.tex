@@ -1,9 +1,12 @@
-\section{Proofs for finite state and action spaces}
+\section{The Geometry of Reward Transfer}
 \label[appendix]{app:proofs}
 
+We compare planning with LS to optimizing over all policies after observing the target. First we determine which changes in the reward can affect a target decision. We then compare a policy's losses at opposite perturbations. This comparison supplies a lower bound for \emph{every} policy, including those that cannot be obtained by planning with a compatible reward.
+
+\paragraph{Conventions.}
 We use column vectors indexed by states or state-action pairs. All products and powers of functions are pointwise unless they denote matrix operations. For a law $\eta$ we write $\inner{x}{y}_\eta=\sum_i\eta_i x_i y_i$ and $\norm{x}_\eta^2=\inner{x}{x}_\eta$. When $\eta$ has incomplete support this is a seminorm. Throughout this appendix $R_0=\rLS$.
 
-\subsection{Compatible rewards and the effect of a change of kernel}
+\subsection{The Source Class and Its Image at the Target}
 \label[appendix]{app:geometry}
 
 For a kernel $Q$, let $V_{Q,R}$ denote the unnormalized optimal soft value vector. Its Bellman equation and the maximizing policy $\pi_{Q,R}=\Opt_Q(R)$ are
@@ -15,26 +18,45 @@ For a kernel $Q$, let $V_{Q,R}$ denote the unnormalized optimal soft value vecto
  F_Q(R)=(1-\gamma)\nu^\top V_{Q,R}.
  \label{eq:softpolicy}
 \end{align}
-Indeed, maximizing the entropy-regularized action score at a state gives the log-sum-exp and its unique softmax optimizer. The Bellman map is a $\gamma$-contraction in the sup norm, so its fixed point is unique.
+For completeness, fix scores $q_a$ at one state and set $Z=\sum_a e^{q_a/\lambda}$ and $\sigma_a=e^{q_a/\lambda}/Z$. For every action distribution $p$,
+\[
+ \sum_a p_a(q_a-\lambda\log p_a)
+ =\lambda\log Z-\lambda\KL(p\,\Vert\,\sigma),
+\]
+with $0\log 0=0$. This gives both the optimal value and its unique maximizer. The score vector in \eqref{eq:bellman} depends on the continuation value through $\gamma Q$. Changing that value by at most $\epsilon$ in sup norm changes the objective for each $p$ by at most $\gamma\epsilon$. Maximizing preserves the bound, so the Bellman map is a contraction. The policy in \eqref{eq:softpolicy} is thereby specified even at states outside the support of the discounted occupancy.
 
 \begin{proof}[Proof of \cref{prop:geometry}]
+\emph{Step 1. Characterize all source optimizers.}
 If $R=\rlog+B_Pf$, substitution of $f$ into the source Bellman map gives
 \[
  \lambda\log\sum_a\exp\big((\rlog(s,a)+f(s))/\lambda\big)
  =f(s)+\lambda\log\sum_a\pE(a\mid s)=f(s).
 \]
-Thus $V_{P,R}=f$ and \eqref{eq:softpolicy} gives $\pi_{P,R}=\pE$. Conversely, for any compatible $R$, \eqref{eq:softpolicy} yields $R=\rlog+B_PV_{P,R}$. This proves \eqref{eq:compatible}. For any stochastic $Q$,
+Thus $V_{P,R}=f$ and \eqref{eq:softpolicy} gives $\pi_{P,R}=\pE$. Conversely, for any compatible $R$, \eqref{eq:softpolicy} yields $R=\rlog+B_PV_{P,R}$. This proves \eqref{eq:compatible}.
+
+\emph{Step 2. Find the point of minimum norm.}
+For any stochastic $Q$,
 \begin{equation}
  \norm{B_Qf}_\infty\ge\norm{Ef}_\infty-\gamma\norm{Qf}_\infty
  \ge (1-\gamma)\norm{f}_\infty .
  \label{eq:injective}
 \end{equation}
-Hence $B_P$ has full column rank and \cref{ass:source} gives $G\succ0$. Minimizing $\norm{\rlog+B_Pf}_{\rhoE}^2$ gives the unique solution \eqref{eq:potential} and the normal equations $B_P^\top\diag(\rhoE)R_0=0$. Every compatible reward can therefore be written uniquely as $R_0+B_Pf$, with
+Thus $B_P$ has full column rank. Since every entry of $\rhoE$ is positive by \cref{ass:expert,ass:source}, $f^\top Gf=\norm{B_P f}_{\rhoE}^2>0$ for $f\ne0$. In particular the strictly convex quadratic
+\[
+ \norm{\rlog+B_P f}_{\rhoE}^2
+ =\norm{\rlog}_{\rhoE}^2+2f^\top B_P^\top\diag(\rhoE)\rlog+f^\top Gf
+\]
+has its unique minimum at \eqref{eq:potential}. The first-order equation is $B_P^\top\diag(\rhoE)R_0=0$.
+
+\emph{Step 3. Recenter the budget.}
+If the original potential is $\fLS+f$, the corresponding compatible reward is $R_0+B_Pf$. Its cross term with $R_0$ vanishes by the first-order equation, so
 \[
  \norm{R_0+B_Pf}_{\rhoE}^2=\norm{R_0}_{\rhoE}^2+f^\top Gf.
 \]
-The budget in \cref{ass:budget} ensures $b^2\ge0$. This proves \eqref{eq:ball}. In particular $\F_b$ is compact and symmetric about zero.
+An additive constant $c$ is itself a source shaping term, since $B_P(c\mathbf 1/(1-\gamma))=c\mathbf 1$. Thus the representative guaranteed by \cref{ass:budget} is compatible, and the minimum squared norm is at most $M^2$. This ensures $b^2\ge0$. This proves \eqref{eq:ball}. In particular $\F_b$ is compact and symmetric about zero.
 \end{proof}
+
+At the target we may remove a shaping term computed with $Q$. The residual in the following lemma is the only part of source shaping that can change the optimal policy.
 
 \begin{lemma}[Effective perturbation]
 \label[lemma]{lem:shift}
@@ -46,7 +68,7 @@ For a kernel $Q$ and any state vector $f$, put $z_f=\gamma(Q-P)f$. For every pol
 \end{equation}
 \end{lemma}
 \begin{proof}
-The Markov property and boundedness of $f$ give
+Conditional on $(S_t,A_t)$, the mean of $f(S_{t+1})$ equals $(Qf)(S_t,A_t)$. The residual terminal term after summing to step $n$ is bounded in absolute value by $(1-\gamma)\gamma^{n+1}\norm{f}_\infty$. Letting $n\to\infty$ gives
 \begin{align*}
  J_Q(\pi,R+B_Qf)-J_Q(\pi,R)
  &=(1-\gamma)\sum_{t\ge0}\gamma^t
@@ -56,10 +78,24 @@ The Markov property and boundedness of $f$ give
 The same increment applies to $F_Q$, so regret does not change. Moreover $V_{Q,R+B_Qf}=V_{Q,R}+f$ by \eqref{eq:bellman}. This preserves the optimizer at every state by \eqref{eq:softpolicy}. Use $B_Pf=B_Qf+z_f$ and \eqref{eq:ball}. The maximum exists by continuity on $\F_b$.
 \end{proof}
 
-\subsection{A lower bound valid for every policy}
+\paragraph{One policy evaluated against another.}
+Specialize \eqref{eq:softpolicy} to $Q=P_\delta$ and write $\pi_R^\delta=\Opt_\delta(R)$. For a candidate $\pi$ the potential in $R=\lambda\log\pi_R^\delta+B_{P_\delta}V_{P_\delta,R}$ contributes exactly $(1-\gamma)\nu^\top V_{P_\delta,R}=F_\delta(R)$ to $J_\delta(\pi,R)$. The remaining contribution is
+\[
+ \lambda\sum_{s,a}d_\delta^\pi(s,a)
+ \big(\log\pi_R^\delta(a\mid s)-\log\pi(a\mid s)\big),
+\]
+where zero-mass summands are omitted. Thus, writing $d_{\delta,S}^\pi$ for the state marginal,
+\begin{equation}
+ \reg_\delta(\pi,R)=\lambda\,\E_{S\sim d_{\delta,S}^\pi}
+   \KL\!\left(\pi(\cdot\mid S)\,\Vert\,\pi_R^\delta(\cdot\mid S)\right).
+ \label{eq:gap}
+\end{equation}
+The visitation law here belongs to the evaluated policy. In particular, small regret gives no direct pointwise control at rarely visited states.
+
+\subsection{A Two-Point Lower Bound for Arbitrary Policies}
 \label[appendix]{app:symmetry}
 
-For any displacement $z$ define
+We use equal weights on two opposite perturbations to eliminate the linear effect of the candidate policy. For any displacement $z$ define
 \begin{equation}
  S_Q(z)=\frac{F_Q(R_0+z)+F_Q(R_0-z)}{2}-F_Q(R_0).
  \label{eq:symmetric-difference}
@@ -81,7 +117,7 @@ Both $f$ and $-f$ are in $\F_b$ whenever $f$ is. By \cref{lem:shift} the worst r
 For $\pi=\pLS^Q$ the final term in \eqref{eq:pair} vanishes. Each of the two nonnegative regrets is therefore bounded by $2S_Q(z_f)$. Maximizing over $f$ proves the factor-two bound.
 \end{proof}
 
-\subsection{Differentiating the optimal return}
+\subsection{Occupancies and Derivatives of the Optimal Return}
 \label[appendix]{app:derivatives}
 
 Write $d_Q^\pi$ for the normalized discounted state-action occupancy of policy $\pi$ and $\mu_Q^\pi$ for its state marginal. Summing the geometric series for the state distributions gives
@@ -90,6 +126,8 @@ Write $d_Q^\pi$ for the normalized discounted state-action occupancy of policy $
  \qquad d_Q^\pi(s,a)=\mu_Q^\pi(s)\pi(a\mid s).
  \label{eq:occupancy}
 \end{equation}
+
+Here the ratio of consecutive time weights is $\gamma$. In particular $\mu_Q^\pi$ is a probability law even when the chain has several recurrent classes. Differentiating with this normalization gives the occupancy itself as the gradient. The curvature is a conditional variance of the perturbed action scores.
 
 \begin{lemma}[Derivatives of the soft value]
 \label[lemma]{lem:derivatives}
@@ -105,19 +143,29 @@ Then
 \end{equation}
 \end{lemma}
 \begin{proof}
+\emph{Step 1. Analytic dependence.}
 Subtract the right side of \eqref{eq:bellman} from $V$ to define the residual $\Psi(V,Q,R)$. This map is real analytic on the ambient Euclidean spaces. Its Jacobian with respect to $V$ at a solution is
 \[
  \partial_V\Psi(V_{Q,R},Q,R)=I-\gamma Q^\pi.
 \]
 Since $Q^\pi$ is stochastic and $\gamma<1$, this Jacobian has inverse $\sum_{k\ge0}\gamma^k(Q^\pi)^k$. The analytic implicit function theorem yields a local analytic solution. For nearby stochastic kernels the solution coincides with the unique Bellman fixed point. This also covers source kernels on the boundary of the stochastic simplex. Composing with $Q=P+\delta D$ and applying $(1-\gamma)\nu^\top$ proves the extension claim.
 
-To obtain both derivatives, let $V_t=V_{Q,R+th}$ and $\pi_t=\pi_{Q,R+th}$. Write $v=\dot V_0$. Differentiating \eqref{eq:bellman} gives
+\emph{Step 2. The linearized Bellman equation.}
+Let $V_t=V_{Q,R+th}$ and $\pi_t=\pi_{Q,R+th}$. Write $v=\dot V_0$. Differentiating \eqref{eq:bellman} gives
 \[
  v=\Pi_\pi(h+\gamma Qv),\qquad
  v=(I-\gamma Q^\pi)^{-1}\Pi_\pi h=v_h .
 \]
 Thus the first directional derivative of $F_Q$ is $(1-\gamma)\nu^\top v=\inner{d_Q^\pi}{h}$ by \eqref{eq:occupancy}.
-The residual $A_h=h+\gamma Qv-Ev$ satisfies $\Pi_\pi A_h=0$. From \eqref{eq:softpolicy},
+
+\emph{Step 3. Conditional centering.}
+In each state the residual is the action score perturbation minus its conditional mean,
+\[
+ A_h(s,a)
+ =h(s,a)+\gamma\sum_{s'}Q(s'\mid s,a)v(s')-v(s),
+ \qquad \sum_a\pi(a\mid s) A_h(s,a)=0.
+\]
+Differentiating the log policy in \eqref{eq:softpolicy} gives
 \begin{equation}
  \dot\pi_0(a\mid s)=\lambda^{-1}\pi(a\mid s)A_h(s,a).
  \label{eq:policy-derivative}
@@ -128,7 +176,12 @@ Differentiate $\dot V_t=\Pi_{\pi_t}(h+\gamma Q\dot V_t)$ once more and use $h+\g
  =\lambda^{-1}\Pi_\pi\big[A_h(A_h+Ev)\big]
  =\lambda^{-1}\Pi_\pi A_h^2.
 \]
-Applying $(1-\gamma)\nu^\top(I-\gamma Q^\pi)^{-1}$ to the right side gives the second identity of \eqref{eq:soft-derivatives}.
+The last equality uses $\Pi_\pi(A_hEv)=v\,\Pi_\pi A_h=0$. Applying the discounted state law to the right side gives
+\[
+ (1-\gamma)\nu^\top\ddot V_0
+ =\lambda^{-1}\sum_s\mu_Q^\pi(s)\sum_a\pi(a\mid s)A_h(s,a)^2,
+\]
+as claimed.
 \end{proof}
 
 \begin{lemma}[Regret as a Bregman divergence]
@@ -145,10 +198,10 @@ For any $R',R$ and stochastic $Q$,
 For any fixed $\pi$, $J_Q(\pi,R')=J_Q(\pi,R)+\inner{d_Q^\pi}{R'-R}$. Taking $\pi=\pi_{Q,R}$, the first term is $F_Q(R)$ and the second is the directional derivative from \cref{lem:derivatives}. Subtract from $F_Q(R')$.
 \end{proof}
 
-\subsection{The local minimax expansion and the leading constant}
+\subsection{Local Minimax Optimality and the Leading Coefficient}
 \label[appendix]{app:local}
 
-For $P_\delta=P+\delta D$ let $\cH=\{\gamma Df:f\in\F_b\}$. This is a compact symmetric set independent of $\delta$. Its elements give the displacements $z_f=\delta h$ in \cref{lem:shift}.
+For $P_\delta=P+\delta D$ let $\cH=\{\gamma Df:f\in\F_b\}$. This is a compact symmetric set independent of $\delta$. Its elements give the displacements $z_f=\delta h$ in \cref{lem:shift}. In this subsection $h$ denotes a reward direction. The same Taylor bound must hold at a maximizing direction that changes with $\delta$. This is why we establish the estimate on the whole set before taking any maximum.
 
 \begin{lemma}[Uniform expansion]
 \label[lemma]{lem:taylor}
@@ -162,7 +215,10 @@ There are $C_{\ref{lem:taylor}}<\infty$ and $\delta_0>0$ such that for all admis
 The same estimate holds with the two reward arguments reversed, and with $\cH$ replaced by any fixed compact set of directions, with a possibly different constant.
 \end{lemma}
 \begin{proof}
-Set $L_{\cH}=\max_{h\in\cH}\norm{h}_2$. By \cref{lem:derivatives}, the derivative of $(\delta,R)\mapsto\nabla_R^2F_\delta(R)$ is bounded by some $L$ on a closed ball around $(0,R_0)$ inside the analytic neighborhood. Choose $\delta_0$ small enough that $(\delta,R_0+t\delta h)$ lies in the ball for every $t\in[0,1]$ and $h\in\cH$. In operator norm,
+Writing $f=G^{-1/2}y$ with $\norm{y}_2\le b$ shows that
+\[
+ L_{\cH}:=\max_{h\in\cH}\norm{h}_2=\gamma b\norm{DG^{-1/2}}_{\rm op}.
+\] By \cref{lem:derivatives}, the derivative of $(\delta,R)\mapsto\nabla_R^2F_\delta(R)$ is bounded by some $L$ on a closed ball around $(0,R_0)$ inside the analytic neighborhood. Choose $\delta_0$ small enough that $(\delta,R_0+t\delta h)$ lies in the ball for every $t\in[0,1]$ and $h\in\cH$. In operator norm,
 \[
  \norm{\nabla_R^2 F_\delta(R_0+t\delta h)-H}_{\mathrm{op}}
  \le L|\delta|(1+t\norm{h}_2)
@@ -173,8 +229,11 @@ Taylor's formula with integral remainder gives
  \Breg_{F_\delta}(R_0+\delta h,R_0)
  =\delta^2\int_0^1(1-t)\,h^\top\nabla_R^2F_\delta(R_0+t\delta h)h\,dt.
 \]
-For the reverse divergence the weight is $t$ instead of $1-t$. Replacing the Hessian by $H$ costs at most
-$L(1+L_{\cH})L_{\cH}^2|\delta|^3/2$ in either integral. Both weights integrate to $1/2$.
+For the reverse divergence expand from $R_0+\delta h$ to $R_0$ and change the integration variable from $t$ to $1-t$. The weight becomes $t$. Since both weights integrate to $1/2$, the quadratic term agrees in the two directions and we may take
+\[
+ C_{\ref{lem:taylor}}=\tfrac12 L(1+L_{\cH})L_{\cH}^2.
+\]
+Only boundedness of the directions enters this calculation.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:local}]
@@ -186,17 +245,21 @@ By \cref{lem:shift,lem:bregman}, the LS risk is the maximum over $h\in\cH$ of th
  =\max_{h\in\cH}\Breg_{F_\delta}(R_0+\delta h,R_0).
  \label{eq:sandwich}
 \end{align}
-Both signs give the same quadratic form. Uniformity in \cref{lem:taylor} allows maximization without changing the error bound. Since $\max_{h\in\cH}\norm{h}_H^2/2=K(D)$,
+Both signs give the same quadratic form. To bound the left side from below, take a direction attaining the maximum of this form. To bound the right side from above, apply \cref{lem:taylor} at every direction and then maximize. These two operations use the same constant, irrespective of which directions maximize the original losses. Since $\max_{h\in\cH}\norm{h}_H^2/2=K(D)$,
 \[
  \delta^2K(D)-C_{\ref{lem:taylor}}|\delta|^3
  \le \val_\delta\le W_\delta(\pLS^\delta)
  \le\delta^2K(D)+C_{\ref{lem:taylor}}|\delta|^3.
 \]
-This proves \eqref{eq:expansion} and \eqref{eq:excess}. If $K(D)>0$, then $\val_\delta\ge\delta^2K(D)/2$ for all sufficiently small nonzero admissible shifts. Dividing the excess bound by this lower bound proves the ratio claim.
+This proves \eqref{eq:expansion} and \eqref{eq:excess}. If $K(D)>0$, then $\val_\delta\ge\delta^2K(D)/2$ for all sufficiently small nonzero admissible shifts. In particular, for these shifts,
+\[
+ 0\le\frac{W_\delta(\pLS^\delta)}{\val_\delta}-1
+ \le\frac{4C_{\ref{lem:taylor}}}{K(D)}|\delta| .
+\]
 \end{proof}
 
 \begin{proof}[Proof of \cref{cor:spectral}]
-At $(P,R_0)$ the optimizer is $\pE$, so $A_h=\mathcal L_E h$ in \cref{lem:derivatives}. This gives \eqref{eq:hessian}. Set $y=G^{1/2}f$ in \eqref{eq:constant}. The maximum is now over $\norm{y}_2\le b$ and the matrix of the quadratic form is $G^{-1/2}D^\top HDG^{-1/2}$. The Rayleigh quotient gives \eqref{eq:spectral}, equivalently
+At $(P,R_0)$ the optimizer is $\pE$, so $A_h=\mathcal L_E h$ in \cref{lem:derivatives}. Evaluating the quadratic form on all $h$ determines the symmetric Hessian by polarization, giving \eqref{eq:hessian}. Set $y=G^{1/2}f$ in \eqref{eq:constant}. The maximum is now over $\norm{y}_2\le b$ and the matrix of the quadratic form is $G^{-1/2}D^\top HDG^{-1/2}$. The Rayleigh quotient gives \eqref{eq:spectral}, equivalently
 \[
  K(D)=\frac{\gamma^2 b^2}{2\lambda}
  \norm{\diag(d_0^{\pE})^{1/2}\mathcal L_E DG^{-1/2}}_{\mathrm{op}}^2.
@@ -207,10 +270,10 @@ Both $y=\pm bu$ attain the maximum. Their potentials satisfy \eqref{eq:ball}. Ap
 \begin{proof}[Proof of \cref{cor:zero}]
 By \cref{ass:coverage} and positivity of $\pE$, \eqref{eq:soft-derivatives} vanishes in a direction $h$ exactly when $h=B_Pv_h$. Conversely, for $h=B_Pg$ one has $v_h=g$ since $\Pi_{\pE}B_P=I-\gamma P^{\pE}$. Hence $\ker H=\cU_P$. If $b>0$, $\F_b$ contains a neighborhood of zero. Thus $K(D)=0$ exactly when $Df\in\cU_P$ for every $f$.
 
-Under this inclusion, $D=B_PA$ for some matrix $A$. Then $B_{P_\delta}=B_P(I-\gamma\delta A)$, so $\imop B_{P_\delta}\subseteq\imop B_P$. Both operators have full column rank by \eqref{eq:injective}, and their images coincide. By \eqref{eq:compatible}, the sets of rewards inducing $\pE$ coincide in both environments. Hence the LS policy equals $\pE$ and is optimal for every reward in the set. Finally, when $b=0$ the class is the singleton $\{R_0\}$, which gives zero LS regret for every target.
+Under this inclusion we can solve $B_P U=D$ column by column. Then $B_{P_\delta}=B_P(I-\gamma\delta U)$, so $\imop B_{P_\delta}\subseteq\imop B_P$. Both operators have full column rank by \eqref{eq:injective}, and their images coincide. By \eqref{eq:compatible}, the sets of rewards inducing $\pE$ coincide in both environments. Hence the LS policy equals $\pE$ and is optimal for every reward in the set. Finally, when $b=0$ the class is the singleton $\{R_0\}$, which gives zero LS regret for every target.
 \end{proof}
 
-\subsection{A relative bound without a coverage condition}
+\subsection{A Relative Guarantee Without Coverage}
 \label[appendix]{app:relative}
 
 The additive expansion alone does not control a ratio when $K(D)=0$. We compare the two endpoint regrets directly by bounding the third directional derivative in terms of the second.
@@ -226,6 +289,8 @@ For a fixed stochastic kernel $Q$, finite $R,h$, and $\varphi(t)=F_Q(R+th)$, one
 \end{lemma}
 
 \begin{proof}
+We first bound the first two value derivatives independently of the policy. A third differentiation produces a mixed moment whose control uses the occupancy balance equation. This last step retains the factor $\varphi''(t)$ even when it is small.
+
 Fix $t$ and abbreviate $V=V_{Q,R+th}$, $\pi=\pi_{Q,R+th}$, $d=d_Q^\pi$ and $\mu=\mu_Q^\pi$. Dots denote derivatives along this line. Define
 \[
  v=\dot V,\qquad w=\lambda\ddot V,\qquad
@@ -239,7 +304,7 @@ The derivative equations in \cref{lem:derivatives} give
  \label{eq:third-identities}
 \end{equation}
 
-\paragraph{Uniform bounds.}
+\emph{Step 1. Uniform bounds on the value derivatives.}
 Put $L_h=\norm{h}_\infty/(1-\gamma)$. The resolvent formula for $v$ gives $\norm{v}_\infty\le L_h$, hence $\norm{q}_\infty\le L_h$ and $\norm{A}_\infty\le2L_h$. The nonnegative resolvent for $w$ gives $w\ge0$. To bound $w$ from above, apply convexity of the square and Jensen's inequality to obtain, componentwise,
 \[
  q^2=\left((1-\gamma)\frac{h}{1-\gamma}+\gamma Qv\right)^2
@@ -252,7 +317,7 @@ Since $g=\Pi_\pi q^2-v^2$, \eqref{eq:third-identities} implies
 \]
 Multiplication by $(I-\gamma Q^\pi)^{-1}$ yields $w+v^2\le L_h^2\mathbf 1$. In particular $0\le w\le L_h^2\mathbf 1$.
 
-\paragraph{Differentiating the second derivative.}
+\emph{Step 2. Differentiate the second-order equation.}
 Put $Z=\gamma Qw$. From \eqref{eq:policy-derivative} we have $\dot\pi=\pi A/\lambda$ and $\dot A=(Z-Ew)/\lambda$. Differentiating the equations for $g$ and $w$ gives
 \begin{align*}
  \lambda\dot g&=\Pi_\pi A^3+2\Pi_\pi[A(Z-Ew)]
@@ -266,13 +331,13 @@ The last contribution comes from differentiating the policy in $Q^\pi$. Since $\
  \label{eq:third-formula}
 \end{equation}
 
-\paragraph{Conditional centering.}
+\emph{Step 3. Center the mixed term conditionally on the state.}
 The cubic term is bounded by $|\E_d[A^3]|\le2L_h\norm{A}_d^2$. To bound the mixed term, note that $\Pi_\pi Z=w-g$ and the balance equation $\mu^\top=(1-\gamma)\nu^\top+\gamma\mu^\top Q^\pi$ implies
 \[
  \norm{Z}_d^2=\gamma^2\E_d[(Qw)^2]
  \le\gamma^2\mu^\top Q^\pi(w^2)\le\gamma\norm{w}_\mu^2.
 \]
-Conditional centering now gives
+Here $(Qw)^2\le Q(w^2)$ by Jensen's inequality. For a state function $u$, $\inner{Z}{Eu}_d=\inner{\Pi_\pi Z}{u}_\mu$ and $\norm{Eu}_d=\norm{u}_\mu$. Taking $u=w-g$ gives
 \begin{align*}
  \norm{Z-E\Pi_\pi Z}_d^2
  &=\norm{Z}_d^2-\norm{w-g}_\mu^2\\
@@ -299,7 +364,7 @@ Subtracting and changing the order of integration gives
  L_+-L_-=\int_0^1(1-t)\int_{-t}^t\varphi'''(u)\,du\,dt
          =\frac12\int_{-1}^1(1-|u|)^2\varphi'''(u)\,du.
 \]
-By \cref{lem:third} and $\varphi''\ge0$,
+The change of order is valid because $\varphi'''$ is continuous on the compact interval. Using \cref{lem:third}, the factor $1/2$ in front of the integral gives $c_{\gamma,\lambda}$ in \cref{thm:relative}. As $\varphi''\ge0$ and $(1-|u|)^2\le 1-|u|$,
 \begin{align*}
  |L_+-L_-|
  &\le c_{\gamma,\lambda}\norm{z}_\infty\int_{-1}^1(1-|u|)^2\varphi''(u)\,du\\
@@ -315,7 +380,7 @@ Maximizing over $f$ and invoking \cref{lem:shift} proves \eqref{eq:relative}. Fi
 $\varepsilon(P,P_\delta)=\gamma b|\delta|\norm{DG^{-1/2}}_{2\to\infty}$, proving \eqref{eq:relative-linear}.
 \end{proof}
 
-\subsection{Other compatible rewards and behavioral cloning}
+\subsection{Separation From Behavioral Cloning and Uniqueness}
 \label[appendix]{app:comparison}
 
 \begin{proof}[Proof of \cref{cor:bc}]
@@ -340,7 +405,7 @@ The quadratic coefficient is positive exactly when $\norm{D\fLS}_H>0$, or equiva
 \end{proof}
 
 \begin{proof}[Proof of \cref{cor:unique}]
-A constant $g$ changes $R_0$ by a constant and preserves the LS policy under every kernel. For a nonconstant $g$, choose states $i,j$ with $g_i\ne g_j$. Since $|\cA|\ge2$ and $B_P$ has full column rank, choose $h\in\R^{|\cS||\cA|}\setminus\cU_P$. Using the coordinate vectors $e_i,e_j$, define
+A constant $g$ changes $R_0$ by a constant and preserves the LS policy under every kernel. Thus it suffices to exhibit, for each nonconstant $g$, one direction for which the excess has a strictly positive quadratic lower bound. For a nonconstant $g$, choose states $i,j$ with $g_i\ne g_j$. Since $\dim\cU_P=|\cS|<|\cS||\cA|$, choose $h\in\R^{|\cS||\cA|}\setminus\cU_P$. Using the coordinate vectors $e_i,e_j$, define
 \[
  D=\frac{h(e_i-e_j)^\top}{g_i-g_j}.
 \]

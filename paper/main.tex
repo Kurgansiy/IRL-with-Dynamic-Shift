@@ -1,12 +1,13 @@
-% Working preprint. Add the agreed author list and contact before circulation.
 \documentclass{article}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage[hyperfootnotes=false]{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
-\usepackage[preprint]{icml2027}
+\usepackage{icml2027}
+\usepackage{bookmark}
 \usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{array}
 \usepackage[capitalize,noabbrev]{cleveref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -47,195 +48,98 @@
 \DeclareMathOperator{\spanop}{span}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
-\hypersetup{pdfsubject={Working preprint on inverse reinforcement learning under dynamics shift}}
-\icmltitlerunning{Least-Squares Reward Transfer under a Change of Dynamics}
+\newcommand{\Eff}{\mathcal E}
+\newcommand{\Risk}{\mathfrak R}
+\newcommand{\allR}{\mathcal R_{\mathrm{all}}}
+\newcommand{\FixRisk}{\widetilde{\mathfrak R}}
+\newcommand{\ProofIn}[1]{\emph{Proof in \cref{#1}.}}
+\newcommand{\appentry}[2]{\noindent\hyperref[#1]{\makebox[2.5em][l]{\ref*{#1}}#2}\dotfill\pageref{#1}\par}
+\hypersetup{pdfsubject={Minimax reward transfer in entropy-regularized control}}
+\icmltitlerunning{Which Reward Should Transfer? Minimax IRL under Dynamics Shifts}
 
 \begin{document}
 \twocolumn[
-\icmltitle{Which Reward Should Transfer?\texorpdfstring{\\}{ }
-Least-Squares Inverse Reinforcement Learning under a Change of Dynamics}
+\icmltitle{Which Reward Should Transfer?\texorpdfstring{\\}{ }%
+Minimax Inverse Reinforcement Learning under Dynamics Shifts}
 \begin{icmlauthorlist}
-  \icmlauthor{Anonymous Authors}{}
+\icmlauthor{Anonymous Authors}{anon}
 \end{icmlauthorlist}
-\icmlcorrespondingauthor{Project maintainers}{\href{https://github.com/Kurgansiy/IRL-with-Dynamic-Shift/issues}{GitHub issues}}
-\icmlkeywords{Inverse reinforcement learning, dynamics shift, minimax regret, reward ambiguity}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+\icmlkeywords{inverse reinforcement learning, minimax regret, reward ambiguity, dynamics shift}
 \vskip 0.3in
 ]
-\printAffiliationsAndNotice{Working preprint}
+\printAffiliationsAndNotice{}
+
+% The ICML style suppresses the contents file. Add PDF navigation only.
+\makeatletter
+\let\PaperSection\section
+\RenewDocumentCommand{\section}{s m}{%
+  \IfBooleanTF{#1}{\PaperSection*{#2}}{%
+    \PaperSection{#2}\bookmark[level=1,dest=\@currentHref]{#2}}}
+\makeatother
 
 \begin{abstract}
-Many rewards explain the same expert policy yet favor different actions after a change of dynamics. We study minimax regret over compatible rewards with bounded stationary second moment in finite entropy-regularized control. For any target kernel, the mean of a least favorable reward law is minimax. We give a certified Frank--Wolfe algorithm and, for small shifts under a spectral gap, a quadratically convergent Newton method initialized at the least-squares reward. In a regular tabular model with one trajectory of length $N$ and shifts up to $h$, the minimax expected excess for target-dependent decisions is of order $N^{-1}$ when the true reward is fixed before sampling and $N^{-1}+h/\sqrt N$ when it can depend on the fitted policy. Under nondegeneracy conditions, choosing one reward before the shift adds order $h^3$ even with randomization. Reusing one policy costs order $N^{-1}+h^2$. A streaming estimator attains both single-reward rates. We identify the local minimax constants at the statistical thresholds.
+Many rewards induce the same expert policy but prescribe different actions under new dynamics.
+Which reward should we learn if the target dynamics will only be revealed at deployment?
+In finite entropy-regularized control, we study worst-case regret over compatible rewards with a bounded stationary second moment.
+The least-squares reward achieves the exact leading minimax regret for every small change of dynamics.
+Under a spectral gap and a nondegeneracy condition on the shift, committing to one reward costs cubic excess in the shift radius even for randomized rules.
+For a fixed true reward and a trajectory of length $N$, we give conditions under which fitted least squares matches the best target-dependent rate and strictly improves on transferring a policy for shift radii $N^{-1/2}\ll h\ll N^{-1/3}$.
 \end{abstract}
 
-\section{Introduction}
-\label{sec:intro}
-
-A dispatcher chooses a route and then serves the arriving job. When a routing upgrade changes which jobs reach each station, how should the dispatcher adjust? In inverse reinforcement learning (IRL), we infer costs from the old routing decisions and plan again. Many costs can explain those decisions.
-
-Consider an expert maximizing discounted reward plus an entropy bonus with known temperature $\lambda$. One compatible reward is $\rlog(s,a)=\lambda\log\pE(a\mid s)$. Its soft value is zero under \emph{every} transition kernel, so planning with it always reproduces the expert. Other compatible rewards may favor different actions in the new environment. Which reward should we transfer, and what is the cost of choosing it before we know the target dynamics?
-
-\paragraph{Contributions.}
-We characterize and compute minimax rewards. For small shifts two active rewards suffice under a spectral gap. We derive the cubic cost of least squares (LS) and sharp lower bounds for arbitrary reward lotteries. With a fixed true reward, fitted LS achieves the target-dependent rate and improves in order on reusing a policy for $N^{-1/2}\ll h\ll N^{-1/3}$. Allowing nature to see the fitted policy moves the upper threshold to $N^{-1/4}$. At these thresholds we separate sampling error from transfer error and derive a confidence bound for realized excess.
-
-\section{The transfer problem}
-\label{sec:problem}
-
-\begin{assumption}[Environment]
-\label{ass:env}
-The state and action sets $\cS,\cA$ are finite and nonempty, $\gamma\in(0,1)$ and $\lambda>0$. The planner knows the source kernel $P$ and target kernel $Q$. The reward, discount and temperature are unchanged. For the local analysis, $Q=P_\delta=P+\delta D$ with fixed $D$ satisfying $D\mathbf 1=0$. We take $\delta\to0$ through stochastic kernels, allowing a one-sided limit.
-\end{assumption}
-
-For a fixed initial state law $\nu$ and stationary randomized policy $\pi$, write
-\begin{equation}
-\label{eq:J}
-\begin{aligned}
- J_\delta(\pi,R)&=(1-\gamma)\E_{\nu,P_\delta,\pi}
- \sum_{t\ge0}\gamma^t\big[R(S_t,A_t)\\[-2pt]
- &\hspace{73pt}{}-\lambda\log\pi(A_t\mid S_t)\big],\\
- F_\delta(R)&=\sup_\pi J_\delta(\pi,R),\\
- \reg_\delta(\pi,R)&=F_\delta(R)-J_\delta(\pi,R).
-\end{aligned}
-\end{equation}
-The normalized state-action occupancy $d_\delta^\pi$ is the law of $(S_T,A_T)$ at an independent time with $\Pr(T=t)=(1-\gamma)\gamma^t$.
-
-The subscript $Q$ denotes any target, and $0$ denotes the source $P$. The soft Bellman policy $\Opt_Q(R)$ is defined at every state.
-
-\begin{assumption}[Expert]
-\label{ass:expert}
-The expert satisfies $\pE=\Opt_0(R^\star)$ at every state for some unknown finite reward $R^\star$. In particular, $\pE(a\mid s)>0$ for every $(s,a)$.
-\end{assumption}
-
-\begin{assumption}[Source law]
-\label{ass:source}
-Fix a stationary state distribution $\mu_E$ of the source chain under $\pE$ with $\mu_E(s)>0$ for all $s$. Write $\rhoE(s,a)=\mu_E(s)\pE(a\mid s)$ and $\norm{R}_{\rhoE}^2=\E_{\rhoE}R^2$.
-\end{assumption}
-
-The population analysis assumes access to $\pE$ and requires no mixing rate. The initial law $\nu$ can differ from $\mu_E$.
-
-\begin{assumption}[Reward budget]
-\label{ass:budget}
-For a fixed finite $M$, the true reward admits a choice of additive constant with $\norm{R^\star}_{\rhoE}\le M$. The uncertainty set consists of all compatible rewards satisfying this bound.
-\end{assumption}
-
-\subsection{Compatible rewards}
-
-We view $P$ as a matrix with rows indexed by $(s,a)$ and columns by the next state. Define
-\[
- (Ef)(s,a)=f(s),\quad B_P=E-\gamma P,\quad
- \rlog=\lambda\log\pE .
-\]
-The operator $\Pi_\pi$ averages over actions under $\pi$ at each state. For any kernel $Q$ write $Q^\pi=\Pi_\pi Q$.
-
-Let $\cC_P(\pE)=\{R:\Opt_0(R)=\pE\}$ and $\cC_M=\{R\in\cC_P(\pE):\norm{R}_{\rhoE}\le M\}$. The LS reward of \citet[Definition~3.2]{belomestny2025statistical} is
-\begin{equation}
- \rLS=\argmin_{R\in\cC_P(\pE)}\norm{R}_{\rhoE}^2.
- \label{eq:ls}
-\end{equation}
-
-\begin{proposition}[Geometry of the reward class]
-\label[proposition]{prop:geometry}
-Under \crefrange{ass:env}{ass:budget}, the compatible class has the representation \citep{cao2021identifiability}
-\begin{equation}
- \cC_P(\pE)=\rlog+\cU_P,\qquad \cU_P=\imop B_P.
- \label{eq:compatible}
-\end{equation}
-The matrix $G=B_P^\top\diag(\rhoE)B_P$ is positive definite. The LS reward is unique and satisfies
-\begin{align}
- \rLS&=\rlog+B_P\fLS,\nonumber\\
- \fLS&=-G^{-1}B_P^\top\diag(\rhoE)\rlog .
- \label{eq:potential}
-\end{align}
-With $b^2=M^2-\norm{\rLS}_{\rhoE}^2$, the uncertainty set is
-\begin{equation}
- \cC_M=\rLS+B_P\F_b,\quad
- \F_b=\{f:f^\top Gf\le b^2\}.
- \label{eq:ball}
-\end{equation}
-\end{proposition}
-
-The same stationary law weights both the budget and the LS objective. A pointwise bound or a sign constraint can change the center of the uncertainty set.
-
-\subsection{A decision under reward ambiguity}
-
-Our population benchmarks are
-\begin{equation}
- W_\delta(\pi)=\sup_{R\in\cC_M}\reg_\delta(\pi,R),
- \qquad
- \val_\delta=\inf_\pi W_\delta(\pi).
- \label{eq:minimax}
-\end{equation}
-The infimum is over all stationary randomized policies with access to the expert, the budget and both kernels. Thus $\val_\delta$ measures the loss that remains even with unlimited demonstrations. The LS policy $\pLS^\delta=\Opt_\delta(\rLS)$ can be computed without knowing $M$.
-
-\begin{proposition}[Symmetry bound]
-\label[proposition]{prop:center}
-Under \crefrange{ass:env}{ass:budget}, for any target kernel $Q$,
-\[
- W_Q(\pLS^Q)\le 2\val_Q,\qquad \pLS^Q=\Opt_Q(\rLS).
-\]
-\end{proposition}
-This is the symmetry-point comparison for minimax regret \citep{conde2012symmetry}. Proofs appear in \cref{app:proofs,app:statistics}.
-
-\input{dual}
+\input{introduction}
+\input{problem}
 \input{theory}
 \input{cubic}
-
 \input{statistics}
-\input{minimax}
 \input{fixed}
-\input{newton}
-\input{online}
-
-\input{experiments}
-
-\section{Relation to prior work}
-\label{sec:related}
-
-Multiple environments enable identification under rank conditions \citep{rolland2022identifiability} and allow active selection \citep{villin2026active}. For one expert, \citet[Theorem~3.11]{schlaginhaufen2024transfer} give a quadratic transfer bound using angles between shaping subspaces. We derive the leading minimax constant and the cost of a single reward.
-
-Minimum-norm rewards arise in \citet{skalse2024starc} and \citet{belomestny2025statistical}. \citet{hao2026transfer} estimate target soft action values with an anchor normalization. We leave the potential unspecified. Reward centroids optimize an average loss \citep{lazzati2026centroids}. For the worst-case criterion of \citet{lazzati2026robust}, we determine the averaging law by robust Bayes duality \citep{grunwald2004game}. This connects soft control to enclosing Bregman balls \citep{nielsen2008disk} after removing directions invisible to the target.
-
-Averaging nonlinear two-timescale algorithms has a long asymptotic theory \citep{mokkadem2006averaging}. \citet{butyrin2026gaussian} study Gaussian approximation for linear TTSA with Markov noise. Here the policy estimate enters the reward nonlinearly. We exploit the invariance of the transfer loss to source shaping at zero shift to isolate a scalar noise term.
-
-\section{Outlook}
-Repeated leading eigenvalues, growing state spaces and unknown source dynamics remain open. The sharp constants concern local neighborhoods of a fixed expert.
+\input{minimax}
+\input{dual}
+\input{discussion}
 
 \section*{Impact Statement}
-A small budget can exclude the true reward. Even within budget, BC can outperform transfer for a particular reward.
+When demonstrations admit several explanations, a transferred policy can optimize an objective the expert never intended.
+The guarantee here limits regret over a stated set of rewards.
+It can give false reassurance if the chosen norm budget excludes plausible objectives or if the dynamics supplied to the planner are inaccurate.
+For example, a bound on the stationary second moment can allow very large incentives at rarely visited states. A target that makes these states common can expose a policy to harms that were hard to observe in the source. Applications involving consequential decisions require independent checks of both the reward set and the transition model.
+
+\section*{AI Disclosure Statement}
+OpenAI language models assisted with developing the research questions, deriving and revising mathematical arguments, reviewing related work, and drafting the manuscript.
+Checks included rederiving intermediate identities, examining boundary cases, and tracing the assumptions used in the proofs.
+These checks are not formal proof verification.
 
 \clearpage
+\pdfbookmark[1]{References}{references}
 \bibliography{references}
 \bibliographystyle{icml2027}
 
 \clearpage
-\appendix
 \onecolumn
+\appendix
+\numberwithin{equation}{section}
+\input{guide}
+\input{refinements}
 \input{proofs}
-\clearpage
 \input{cubic_proofs}
-\clearpage
 \input{universal_proofs}
-\clearpage
 \input{cubic_examples}
-\clearpage
+\input{planning}
 \input{dual_proofs}
-\clearpage
 \input{fw_proofs}
-\clearpage
-\input{statistical_proofs}
-\clearpage
 \input{exact_pair}
+\input{oracle}
+\input{statistical_proofs}
+\input{statements}
 \input{rate_lower}
 \input{rate_upper}
-\clearpage
 \input{fixed_random}
 \input{fixed_stat}
+\input{newton}
 \input{newton_proofs}
-\clearpage
+\input{online}
 \input{online_proofs}
-\clearpage
 \input{critical_proofs}
-\clearpage
 \input{local_proofs}
-\clearpage
 \input{models}
 \end{document}

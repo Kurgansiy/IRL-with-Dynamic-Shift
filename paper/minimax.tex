@@ -1,83 +1,37 @@
-\subsection{When does one learned reward suffice?}
-\label{sec:rates}
+\subsection{Protection After Fitting}
 
-We compare three ways to use demonstrations. Write $\theta$ for the unknown expert table and index population quantities by $\theta$. Let $r_\theta=R_{\mathrm{LS},\theta}$, $H_\theta=\nabla^2_R F_0(r_\theta)$ and
-\[
- Y_\theta=b_\theta\gamma DG_\theta^{-1/2},\qquad
- L_{\theta,\delta}(\pi)=W_{\theta,\delta}(\pi)-\val_{\theta,\delta}.
-\]
-The budgeted compatible rewards are $r_\theta+b_\theta B_PG_\theta^{-1/2}u$, $\norm{u}_2\le1$. Their effective target rewards are $r_\theta+\delta Y_\theta u$.
-
-\begin{assumption}[Tabular experiment]
-\label{ass:experiment}
-Fix the setting of \crefrange{ass:env}{ass:budget} with $P,D,\nu,\gamma,\lambda,M$ known and shifts of both signs admissible near zero. The class $\Theta$ is a compact set of positive expert tables with $b_\theta>0$ throughout. Observe $N$ consecutive source pairs, starting in stationarity or from a common initial state law with actions drawn from $\theta$. \Cref{ass:mix} holds uniformly with a common $\tau$. At some interior $\theta_0\in\Theta$, relative to the affine space of row sums one, $Y_{\theta_0}^\top H_{\theta_0}Y_{\theta_0}$ has a simple, positive largest eigenvalue.
-\end{assumption}
-
-\begin{theorem}[Two least favorable rewards]
-\label{thm:two-rewards}
-Under \cref{ass:experiment}, near $(\theta_0,0)$ there are analytic unit vectors $u_+,u_-$ and a weight $p\in(0,1)$. At the base point $u_\pm$ are opposite top eigenvectors of $Y_{\theta_0}^\top H_{\theta_0}Y_{\theta_0}$ and $p=1/2$. Put
+\begin{theorem}[Adaptive-reward rates]\label{thm:rates}
+Under \cref{ass:experiment}, for all $N\ge1$ and sufficiently small $h\ge0$,
 \begin{align}
- m&=p u_+ +(1-p)u_-,\nonumber\\
- \pi^m_{\theta,\delta}&=\Opt_\delta(r_\theta+\delta Y_\theta m).
- \label{eq:exact-policy}
+ \Risk_N^{\rm BC}(h)&\asymp N^{-1}+h^2,\label{eq:bc-rate}\\
+ \Risk_N^{\rm IRL}(h)&\asymp N^{-1}+h/\sqrt N+h^3,\label{eq:irl-rate}\\
+ \Risk_N^{\rm Target}(h)&\asymp N^{-1}+h/\sqrt N.\label{eq:target-rate}
 \end{align}
-This policy is minimax. For $\delta\ne0$ exactly the two compatible rewards indexed by $u_\pm$ attain its worst-case regret. The weighted average of their regrets, minimized over policies, equals $\val_{\theta,\delta}$.
+The BC and IRL lower bounds use the same additional conditions as in \cref{thm:fixed}. The same estimators suffice. The orders also hold for the $(1-\eta)$-quantile of $L_{\theta,\delta}(\widehat\pi_\delta)$ in place of its expectation, for fixed $0<\eta<1/4$.
 \end{theorem}
+\ProofIn{app:rate-lower,app:rate-upper}
 
-All rules know $P,D,\gamma,\lambda,\nu,M,\Theta$ and $h$, with $\theta$ unknown. They may randomize.
+\textbf{Why does the order of play matter?}
+A policy estimation error of size $N^{-1/2}$ interacts with the displacement of either extreme reward, of size $h$. When the truth is fixed, the signed first-order term averages to a bias of order at most $h/N$ for the smooth fitted decisions. When the truth can depend on the fit, it can select the adverse sign on each path. The absolute first-order error has order $h/\sqrt N$. Even a rule that knows the target before choosing its decision faces this cost. The spectral condition for its adaptive upper bound is correspondingly weaker.
 
-\begin{itemize}
- \item $\mathrm{BC}$ outputs one policy $\widehat\pi(\mathcal D_N)$ for all shifts.
- \item $\mathrm{IRL}$ chooses one finite reward $\widehat R(\mathcal D_N)$ before observing $\delta$, then deploys $\Opt_\delta(\widehat R)$.
- \item $\mathrm{Target}$ may output any policy $\widehat\pi(\mathcal D_N,\delta)$.
-\end{itemize}
+Equating $h^3$ with $h/\sqrt N$ moves the transition to $N^{-1/4}$. The lower boundary is unchanged. Thus the interval where IRL matches Target and improves in order on BC is wider under adaptive evaluation, although the absolute risk is larger.
 
-For each class $\mathcal A$, the minimax expected excess is
-\begin{equation}
- \mathfrak R_N^{\mathcal A}(h)=
- \inf_{\widehat\pi\in\mathcal A}\ \sup_{\theta\in\Theta}\ \sup_{|\delta|\le h}
- \E_\theta L_{\theta,\delta}(\widehat\pi_\delta).
- \label{eq:stat-game}
-\end{equation}
-The worst compatible reward in $W_{\theta,\delta}$ is chosen inside the expectation. The expert and shift are fixed before sampling.
+\subsection{What Rates Leave Unresolved}
 
-\begin{theorem}[Minimax rates from one trajectory]
-\label{thm:rates}
-Under \cref{ass:experiment}, for $N\ge1$ and $0\le h\le h_0$ with $h_0>0$ sufficiently small,
-\begin{align}
- \mathfrak R_N^{\rm Target}(h)&\asymp N^{-1}+h/\sqrt N,\label{eq:target-rate}\\
- \mathfrak R_N^{\rm IRL}(h)&\asymp N^{-1}+h/\sqrt N+h^3,\label{eq:irl-rate}\\
- \mathfrak R_N^{\rm BC}(h)&\asymp N^{-1}+h^2.\label{eq:bc-rate}
-\end{align}
-For the lower bound in \eqref{eq:irl-rate} assume also that $\beta_D(\theta_0)\ne0$ and \eqref{eq:no-hidden} holds at $\theta_0$. For the lower bound in \eqref{eq:bc-rate} assume $\norm{D f_{\mathrm{LS},\theta_0}}_{H_{\theta_0}}>0$. Constants are uniform in $N,h$ for the fixed experiment.
-
-Fit $\widehat\theta$ with a half-count per cell. The upper rates are attained by a minimax policy for $\widehat\theta$, by $\widehat\pi_\delta^{\rm LS}=\Opt_\delta(r_{\widehat\theta})$, and by $\widehat\theta$ itself, respectively. For the first rule, use zero residual radius if the fitted budget is infeasible. The rates also hold with expectation in \eqref{eq:stat-game} replaced by the $(1-\eta)$-quantile for any fixed $0<\eta<1/4$.
-
-For the target-dependent rule, using $T$ steps of \cref{alg:fw} on the fitted model with the grid in \cref{cor:fw-grid} gives expected excess
-\begin{equation}
- O\big(N^{-1}+h/\sqrt N+h^2/(T+1)\big).
- \label{eq:fw-stat}
-\end{equation}
-Taking $T=\max\{1,\lceil h\sqrt N\rceil\}$ suffices for the minimax rate.
-\end{theorem}
-
-Thus, under the lower bound conditions, all three rates agree for $h\lesssim N^{-1/2}$. For
+Rate equivalence permits different leading constants. For example, consider the local problem around a regular interior expert $\theta_0$ with $h=cN^{-1/3}$ and fixed truth. Write $\mu_{\theta_0}$ and $m_{\theta_0}$ for its stationary and discounted state laws and put
 \[
- N^{-1/2}\ll h\ll N^{-1/4},
+ V=\frac{\lambda(|\cA|-1)}{2}
+       \sum_s\frac{m_{\theta_0}(s)}{\mu_{\theta_0}(s)} .
 \]
-LS matches the target-dependent rate and its worst-case risk is $o(\mathfrak R_N^{\rm BC}(h))$. For $h\gg N^{-1/4}$, committing to one reward costs an additional order of $h^3$. Here $\ll$ denotes little-$o$. These comparisons concern excess over the population minimax value.
+Under the conditions of \cref{thm:efficient}, the limiting costs on multiplying the excess by $N$ are
+\[
+\begin{array}{ll}
+\text{Target} & V,\\
+\text{best single reward} & V+|\beta_D|c^3/4,\\
+\text{fitted LS} & V+|\beta_D|c^3.
+\end{array}
+\]
+Only the transfer term differs by a factor of four. For adaptive evaluation the local comparison involves a folded normal law, with a range of signal-to-noise ratios on which a corrected single reward attains the exact Target constant (\cref{cor:critical-ratio}).
 
-\begin{corollary}[Refinements under a uniform spectral gap]
-\label[corollary]{cor:sharp-stat}
-Under \cref{ass:experiment}, suppose the top eigenvalue is simple and positive throughout $\Theta$. Write $B_*=\max_{\theta\in\Theta}|\beta_D(\theta)|$ and $s_N(h)=N^{-1}+h/\sqrt N$. If \eqref{eq:no-hidden} holds at a maximizer, then
-\begin{align}
- \mathfrak R_N^{\rm IRL}(h)
- &=\tfrac14 B_*h^3+O(h^4+s_N(h)),\nonumber\\
- \sup_{\theta,|\delta|\le h}\E_\theta L_{\theta,\delta}(\widehat\pi_\delta^{\rm LS})
- &=B_*h^3+O(h^4+s_N(h)).
- \label{eq:sharp-stat}
-\end{align}
-The first expansion is attained by fitting the unrestricted reward in \cref{thm:universal}. With the realized shift, fitting the corrected reward in \eqref{eq:corrected-reward} gives expected excess at most $C(s_N(h)+h^4)$ uniformly, hence achieves the target rate for $h\lesssim N^{-1/6}$.
-\end{corollary}
-
-Under these conditions, for $B_*>0$, $h\to0$ and $N^{1/4}h\to\infty$, the ratio of the fitted LS risk to the optimal single-reward risk tends to four. A small closed ball around the routing expert satisfies the assumptions. See \crefrange{app:exact-pair}{app:sharp-stat} for proofs.
+\textbf{Other ways to fit LS.}
+The half-count estimator makes the rate comparison transparent. For a streaming alternative, \cref{thm:online} updates the policy and the potential on two time scales along the same trajectory. With suitable steps it attains both IRL rates without solving a stationary equation during training.

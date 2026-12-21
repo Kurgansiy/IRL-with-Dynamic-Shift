@@ -1,0 +1,104 @@
+\section{The Transfer Problem}
+\label{sec:problem}
+
+We first give the learner the entire source policy. This removes sampling error while retaining the ambiguity about what the expert optimizes. \Cref{sec:statistics} replaces this information by a single trajectory.
+
+\subsection{Two Dynamics, One Objective}
+
+\begin{assumption}[Environment]\label{ass:env}
+The state and action sets $\cS,\cA$ are finite and nonempty. The source kernel $P$, discount $\gamma\in(0,1)$ and entropy temperature $\lambda>0$ are known. The planner observes the target kernel $Q$ at deployment. The reward, discount and temperature are unchanged.
+\end{assumption}
+
+Let $\nu$ be the initial state law for evaluation. For a stationary randomized policy $\pi$, write $d_Q^\pi$ for the law of $(S_T,A_T)$ at an independent geometric time with $\Pr(T=t)=(1-\gamma)\gamma^t$, starting from $\nu$ under $Q$ and $\pi$. Define the normalized return, optimal return and regret by
+\begin{equation}\label{eq:J}
+\begin{aligned}
+ J_Q(\pi,R)&=\E_{d_Q^\pi}\big[R(S,A)-\lambda\log\pi(A\mid S)\big],\\
+ F_Q(R)&=\sup_\pi J_Q(\pi,R),\\
+ \reg_Q(\pi,R)&=F_Q(R)-J_Q(\pi,R).
+\end{aligned}
+\end{equation}
+We use the convention $0\log0=0$. The soft Bellman policy $\Opt_Q(R)$ is defined in every state, including states unreachable from $\nu$.
+
+For local comparisons we fix a direction $D$ with $D\mathbf1=0$ and put $P_\delta=P+\delta D$. A shift is admissible if $P_\delta$ is stochastic. Subscripts $\delta$ and $0$ stand for kernels $P_\delta$ and $P$ respectively. We allow one-sided limits unless both signs are explicitly required.
+
+\begin{assumption}[Expert]\label{ass:expert}
+The expert satisfies $\pE=\Opt_0(R^\star)$ in every state for an unknown finite reward $R^\star$.
+\end{assumption}
+
+The positive temperature gives $\pE(a\mid s)>0$. The set of source-compatible rewards is
+\[
+ \cC_P(\pE)=\{R:\Opt_0(R)=\pE\}.
+\]
+To measure their size we specify how frequently the expert encounters each state and action.
+
+\begin{assumption}[Source law]\label{ass:source}
+Fix a stationary state law $\mu_E$ of the source chain under $\pE$ with full support. Set $\rhoE(s,a)=\mu_E(s)\pE(a\mid s)$ and $\norm{R}_{\rhoE}^2=\E_{\rhoE}R^2$.
+\end{assumption}
+
+This law is given for the population problem. It may differ from the evaluation law $\nu$. A positive stationary law suffices here even when there is no uniform mixing rate.
+
+\begin{assumption}[Reward budget]\label{ass:budget}
+For some finite $M\ge0$, the true reward admits an additive normalization such that $\norm{R^\star}_{\rhoE}\le M$. The uncertainty set is
+$\cC_M=\{R\in\cC_P(\pE):\norm{R}_{\rhoE}\le M\}$.
+\end{assumption}
+
+The budget controls how large the hidden incentives can be. Adding a constant leaves both the policy and regret unchanged. The choice of a second moment under $\rhoE$ matters. A pointwise constraint on rewards generally gives a different center.
+
+\subsection{The Decision and Its Benchmark}
+
+For each target define the worst-case loss and the irreducible cost of ambiguity by
+\begin{equation}\label{eq:minimax}
+ W_Q(\pi)=\sup_{R\in\cC_M}\reg_Q(\pi,R),\qquad
+ \val_Q=\inf_\pi W_Q(\pi).
+\end{equation}
+The infimum allows any policy chosen with knowledge of $Q$, $\pE$, $P$, $\rhoE$ and $M$. We call $W_Q(\pi)-\val_Q$ the \emph{excess regret}. At $Q=P$ the expert attains zero regret for every compatible reward. At a new target even $\val_Q$ can be strictly positive.
+
+\subsection{The Least-Squares Representative}
+
+The source reward that we will transfer is
+\begin{equation}\label{eq:ls}
+ \rLS=\argmin_{R\in\cC_P(\pE)}\norm{R}_{\rhoE}^2,
+ \qquad \pLS^Q=\Opt_Q(\rLS).
+\end{equation}
+Its construction requires neither $M$ nor $Q$. View a kernel as a matrix with one row per state-action pair. For a state potential $f\in\R^{|\cS|}$ define
+\[
+ (B_Pf)(s,a)=f(s)-\gamma\sum_{s'}P(s'\mid s,a)f(s').
+\]
+Thus $B_P=E-\gamma P$ with $(Ef)(s,a)=f(s)$. Write $\Pi_\pi$ for action averaging under $\pi$ and $Q^\pi=\Pi_\pi Q$. Recall $\rlog=\lambda\log\pE$.
+
+\begin{proposition}[Geometry of compatible rewards]\label[proposition]{prop:geometry}
+Under \crefrange{ass:env}{ass:budget},
+\begin{equation}\label{eq:compatible}
+ \cC_P(\pE)=\rlog+\cU_P,\qquad \cU_P=\imop B_P .
+\end{equation}
+The matrix $G=B_P^\top\diag(\rhoE)B_P$ is positive definite. The unique LS solution is
+\begin{equation}\label{eq:potential}
+ \rLS=\rlog+B_P\fLS,\quad
+ G\fLS=-B_P^\top\diag(\rhoE)\rlog.
+\end{equation}
+For $b^2=M^2-\norm{\rLS}_{\rhoE}^2$ the uncertainty set is
+\begin{equation}\label{eq:ball}
+ \cC_M=\rLS+B_P\F_b,\qquad
+ \F_b=\{f:f^\top Gf\le b^2\}.
+\end{equation}
+\end{proposition}
+\ProofIn{app:geometry}
+
+The ambiguity set is symmetric about LS. Whenever adding a potential to LS is feasible, subtracting it is feasible as well.
+
+\subsection{Two Rewards for the Same Dispatcher}
+\label{sec:dispatcher}
+
+The dispatcher from the introduction chooses a direction $u\in\{-1,+1\}$ at a hub. The probability of reaching the left station is $[1+(q+\delta)u]/2$ with $0<q<1$ and $|q+\delta|\le1$. A job at either station returns to the hub with probability $r\in(0,1)$ and otherwise stays there. Both actions are available at every state.
+
+Fix $g>0$ and consider two explanations. The first pays $g$ for choosing $+1$ at the hub. The second pays
+\[
+                 \frac{g[1-\gamma(1-r)]}{\gamma q}
+\]
+per period at the left station. All other rewards are zero. For a budget containing both, the expert's source behavior cannot distinguish them. Both policies are uniform at either station and have log odds $g/\lambda$ of choosing $+1$ at the hub. In the target the corresponding log odds are
+\[
+          \frac{g}{\lambda}
+          \qquad\text{and}\qquad
+          \frac{g}{\lambda}\left(1+\frac{\delta}{q}\right).
+\]
+At $\delta=-2q$ the preferences reverse under the second reward alone (\cref{app:routing}). Even an arbitrarily small shift separates the two optimal policies.

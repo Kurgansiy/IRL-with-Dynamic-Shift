@@ -1,19 +1,73 @@
-\subsection{A fixed reward can sometimes implement the correction}
+\section{Two Examples That Distinguish the Lower Bound Conditions}
 \label[appendix]{app:exception}
 
-Here is a three-state example where $\beta_D\ne0$ but \eqref{eq:no-hidden} fails. Take two actions $-,+$, let every row of $P$ be uniform on the three states, and use $\pE(+\mid s)=p\in(0,1)\setminus\{1/2\}$ at every state. Set $M>\norm{R_0}_{\rhoE}$. The stationary state law is uniform and the discounted state law has full support. The centered log reward $R_0=\lambda(\log\pE-\E_{\rhoE}\log\pE)$ is compatible and has conditional mean zero at each state. This verifies the normal equations in \cref{prop:geometry} since all rows of $P$ coincide.
+The two examples below isolate the role of \eqref{eq:no-hidden}. Both have a simple positive leading eigenvalue and can have nonzero cubic LS excess. In the first, a single potential can implement the correction for every small shift. In the second, its leading effect cannot be hidden, and the cubic cost of committing to one reward is unavoidable.
+
+\subsection{A Source Potential With a Second-Order Effect}
+Take two actions $-,+$, let every row of $P$ be uniform on the three states, and use $\pE(+\mid s)=p\in(0,1)\setminus\{1/2\}$ at every state. Set $M>\norm{R_0}_{\rhoE}$. The stationary state law is uniform and the discounted state law has full support. The centered log reward $R_0=\lambda(\log\pE-\E_{\rhoE}\log\pE)$ is compatible and has conditional mean zero at each state. Indeed $B_Pf$ depends on the state alone, so the conditional mean property gives $\inner{R_0}{B_Pf}_{\rhoE}=0$ for every $f$. The centering constant is a shaping term. Together these observations verify \cref{prop:geometry}.
 
 Let $g,v$ be a basis of the zero-sum subspace of $\R^3$ and put $z(s,a)=\mathbf 1\{a=+\}$. Specify the linear map $D$ on a basis by
 \[
  D\mathbf 1=0,\qquad Dg=B_Pv,\qquad Dv=z.
 \]
-Strict positivity of $P$ allows both signs of the shift. The action-independent dynamics give
+Strict positivity of $P$ allows both signs of a small shift. The change $t z$ adds the same log-partition increment at every state. To see this, the new Bellman equation at the old value function adds $\lambda\log(1-p+p e^{t/\lambda})$ to each row's value. Adding a constant $a$ to that value function adds $\gamma a$ on the right. Consequently the change in the fixed point is the common increment divided by $1-\gamma$, giving
 \[
  F_0(R_0+t z)-F_0(R_0)=\lambda\log(1-p+p e^{t/\lambda}).
 \]
-Consequently $z^\top H z=p(1-p)/\lambda>0$ and $T[z,z,z]=p(1-p)(1-2p)/\lambda^2\ne0$. Since $H B_P=0$, $A^\top H A$ has rank one and $z_1=\alpha z+B_P f$ with $\alpha\ne0$. Adding $tB_P f$ changes $F_0$ by a linear function of $t$, so $T[z_1,z_1,z_1]=\alpha^3 T[z,z,z]\ne0$. Yet $B_Pv\in\imop D$ and $z_1^\top H Dv=\alpha z^\top H z\ne0$. Thus a nonzero cubic excess for LS alone does not imply a cubic lower bound for arbitrary fixed rewards.
+Consequently $z^\top H z=p(1-p)/\lambda>0$ and $T[z,z,z]=p(1-p)(1-2p)/\lambda^2\ne0$. Since $H B_P=0$, $A^\top H A$ has rank one and $z_1=\alpha z+B_P f$ with $\alpha\ne0$. Adding $tB_P f$ changes $F_0$ by a linear function of $t$, so $T[z_1,z_1,z_1]=\alpha^3 T[z,z,z]\ne0$. Yet $B_Pv\in\imop D$ and $z_1^\top H Dv=\alpha z^\top H z\ne0$. In fact, $B_Pg=B_{P_\delta}g+\gamma\delta B_Pv=B_{P_\delta}(g+\gamma\delta v)+\gamma\delta^2 z$. Since $\ell(z)=b\alpha z^\top H z\ne0$, choosing
+\[
+ R=R_0+\frac{\beta_D}{\gamma\ell(z)}B_Pg
+\]
+makes the scalar imbalance in \eqref{eq:small-center} vanish for every small $\delta$. This verifies the exceptional case of \cref{thm:universal} directly.
 
-\subsection{Sharpness in the routing model}
+\subsection{Routing With One Controllable Transition}
+\label[appendix]{app:routing}
+
+Consider a hub $0$ and two outlets $L,R$, with actions $u\in\{-1,+1\}$ available at each state. Start at the hub. At an outlet the next state is the hub with probability $r\in(0,1)$ and the current outlet otherwise. At the hub,
+\[
+ P_\delta(R\mid 0,u)=\tfrac12[1+(q+\delta)u],
+ \qquad P_\delta(L\mid 0,u)=1-P_\delta(R\mid 0,u),
+ \qquad |q|<1 .
+\]
+Here $L,R$ as state indices always denote the outlets. We keep the reward matrix arbitrary for the calculations below. One concrete model used to verify the statistical assumptions in \cref{app:routing-regularity} has
+\[
+ q=-1/4,\quad r=13/20,\quad\gamma=9/10,\quad\lambda=1,\quad
+ M=1/2,\qquad
+ R^\star=\begin{pmatrix}0&0\\0&0\\-3&-2/5\end{pmatrix},
+\]
+in state order $(0,L,R)$ and action order $(-1,+1)$.
+
+\paragraph{Optimal policies.}
+For a reward matrix $S$ let $z_i=\lambda\log\sum_u\exp(S(i,u)/\lambda)$ and write $V_i$ for its optimal value at state $i$. At each outlet $j$, the continuation value is independent of the chosen action, hence $V_j=z_j+\gamma rV_0+\gamma(1-r)V_j$. Both outlet policies are the softmaxes of their respective reward rows divided by $\lambda$. It follows that the outlet value difference and the hub log odds of action $+1$ are
+\[
+ V_R-V_L=\frac{z_R-z_L}{1-\gamma(1-r)},\qquad
+ \ell_0=\frac{S(0,+1)-S(0,-1)+\gamma(q+\delta)(V_R-V_L)}{\lambda}.
+\]
+For every policy the discounted hub mass satisfies $w_0=1-\gamma+\gamma r(1-w_0)$. Therefore $w_0=[1-\gamma(1-r)]/(1+\gamma r)$, and the stationary hub mass is $r/(1+r)$.
+
+For \cref{sec:dispatcher}, relabel $R$ as the station favored by action $+1$ at the source. With payment at the hub only, $z_R-z_L=0$ and the immediate reward difference is $g$. With payment at the station only, the immediate difference vanishes and $z_R-z_L=g[1-\gamma(1-r)]/(\gamma q)$. Substitution gives the two log odds in the main text. The station rewards are constant across actions, so both policies are uniform there.
+
+\paragraph{Extreme log odds.}
+For $S=R_0+B_Pf$, \cref{lem:shift} reduces the displacement to $\gamma\delta Df$. It vanishes at the outlets, and equals $\gamma\delta u(f_R-f_L)/2$ at the hub. The change in the hub log odds relative to LS is thus $\gamma\delta c^\top f/\lambda$ with $c=(0,-1,1)^\top$. Maximizing the two signed contrasts over $\F_b$ amounts to maximizing $\pm\inner{G^{-1/2}c}{G^{1/2}f}$ subject to $\norm{G^{1/2}f}_2\le b$. The extremal potentials are
+\[
+ f_\pm=\pm\frac{b G^{-1}c}{\sqrt{c^\top G^{-1}c}} .
+\]
+The two rewards $R_\pm=R_0+B_P f_\pm$ have log odds $\ell_\pm$ differing from LS by $\pm a\delta$ with $a$ as in \cref{cor:cubic-routing}.
+
+\paragraph{Exact minimax decision.}
+The effective rewards fill a segment. Since every fixed policy's regret is convex in the reward, its maximum occurs at one of the endpoints. Write $A(z)=\log(1+\exp z)$. A policy that is optimal at both outlets and chooses action $+1$ with probability $p'$ at the hub has, by \eqref{eq:gap}, endpoint regrets
+\[
+ \lambda w_0\big[A(\ell_\pm)-p'\ell_\pm+p'\log p'+(1-p')\log(1-p')\big].
+\]
+Equating these expressions gives the probability
+\begin{equation}
+ p_m=\frac{A(\ell_+)-A(\ell_-)}{\ell_+-\ell_-},
+ \qquad p_m=A'(\ell_-)\quad\text{if }\ell_+=\ell_- .
+ \label{eq:secant}
+\end{equation}
+The mean value theorem places $p_m$ between the two endpoint probabilities. The log odds vary affinely along the segment, so some mixture of the endpoints has this maximizing policy. This policy minimizes the average regret with the same mixture weights by affinity of $J_\delta$ in its reward. Since the endpoint losses agree, this average is its worst loss and a lower bound for every other policy.
+
+\subsection{Cubic Excess in the Routing Model}
 \label[appendix]{app:cubic-routing}
 
 \begin{proof}[Proof of \cref{cor:cubic-routing}]
@@ -29,27 +83,10 @@ Since $\nu$ puts unit mass at the hub, the change in $F_0$ is $(1-\gamma)x$, equ
  d^\top H d=\frac{w_0}{\lambda}p(1-p)>0,\qquad
  T[d,d,d]=\frac{w_0}{\lambda^2}p(1-p)(1-2p).
 \]
-In particular $\imop D=\spanop\{d\}$ intersects $\ker H=\cU_P$ only at zero, which implies \eqref{eq:no-hidden}. The matrix $A^\top H A$ has rank one, with a unit top eigenvector $u_1=G^{-1/2}c/\sqrt{c^\top G^{-1}c}$. Hence $b z_1=\lambda a d$, proving \eqref{eq:rho-routing} and the asserted lower bounds. In this model the correction \eqref{eq:corrected-reward} adds $(1-2p)a^2\delta^2/6$ to the target hub log odds of LS.
+In particular $\imop D=\spanop\{d\}$ intersects $\ker H=\cU_P$ only at zero, which implies \eqref{eq:no-hidden}. The matrix $A^\top H A$ has rank one, with a unit top eigenvector $u_1=G^{-1/2}c/\sqrt{c^\top G^{-1}c}$. Hence $b z_1=\lambda a d$. By trilinearity,
+\[
+ \beta_D=\tfrac16(\lambda a)^3 T[d,d,d]
+ =\tfrac16\lambda w_0 p(1-p)(1-2p)a^3.
+\]
+This gives \eqref{eq:rho-routing} for the chosen orientation, and the lower bounds follow from \cref{thm:universal}. Finally, $\omega=(\lambda a/b)^2d^\top H d$, so the correction \eqref{eq:corrected-reward} adds $\delta^2 c_D a/b=(1-2p)a^2\delta^2/6$ to the target hub log odds of LS.
 \end{proof}
-
-\paragraph{Numerical check.}
-For the parameters in \cref{sec:experiments}, $p=0.58310430$, $a=1.13408712$ and $(1-2p)a^2/6=-0.03562830$. Write $R_h=\rLS+3 h^2 c_D z_1/4$ and $\mathcal T_h=\{-h,-h/2,h/2,h\}$. We use the two endpoint losses and the secant in \eqref{eq:secant} to compute the excesses below. At positive shift $h$ the first column of excesses approaches $|\beta_D|=0.00424499$, and the second tests the fourth-order bound. The last column checks the four specific shifts used in the lower bound, with predicted limit $|\beta_D|/4=0.00106125$.
-
-\begin{table}[h]
-\centering
-\caption{Rescaled excess regret in routing. The last column uses the same reward at all four shifts.}
-\label{tab:cubic}
-\begin{tabular}{rrrr}
-\toprule
-$h$ & $\mathcal E_h(\rLS)/h^3$ & $\mathcal E_h(R_{\rm corr}^h)/h^4$ &
-$\max_{\delta\in \mathcal T_h}\mathcal E_\delta(R_h)/h^3$\\
-\midrule
-$10^{-2}$ & 0.00417046 & 0.00783156 & 0.00113775\\
-$10^{-3}$ & 0.00423755 & 0.00781369 & 0.00106892\\
-$10^{-4}$ & 0.00424424 & 0.00781189 & 0.00106201\\
-$10^{-5}$ & 0.00424491 & 0.00781171 & 0.00106132\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The script \texttt{code/check\_cubic.py} computes the source geometry in double precision and uses 50-digit decimal arithmetic for the endpoint and secant calculations to resolve the small differences of regrets.

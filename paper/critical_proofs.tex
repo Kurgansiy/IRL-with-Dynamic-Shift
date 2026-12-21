@@ -1,119 +1,331 @@
-\subsection{The effective noise and the two critical laws}
+\section{Which Estimation Errors Affect the Transfer Decision?}
 \label[appendix]{app:critical}
 
-All estimates below are uniform on sufficiently small closed neighborhoods of a positive expert with a simple positive top eigenvalue, inside the experiment of \cref{ass:experiment}. Choose the leading eigenvector analytically in each neighborhood. The law of the loss is invariant under reversal of its sign.
+We first derive the Gaussian limit of the one-pass reward. We then show
+that its projection onto the directions relevant for transfer agrees with
+that of the half-count fit. Two different expansions of the decision loss
+yield \eqref{eq:fixed-critical} and \eqref{eq:folded}. Finally we give a
+quantitative scalar approximation for \cref{cor:online-ga}.
 
-\paragraph{Reward covariance.}
-Let $T=T_\theta$ and use the matrices and noises of \eqref{eq:online-mean}--\eqref{eq:online-linear}. Put
-\begin{align}
- g(x)&=[I\ \ B_P]C^{-1}\big(\zeta(x)+K_* A^{-1}\xi(x)\big),\qquad
- U_g=\sum_{j\ge0}T^jg,\nonumber\\
- \Sigma_R&=\E_{\rho_\theta}\big[
- (U_g(X_1)-TU_g(X_0))(U_g(X_1)-TU_g(X_0))^\top\big].
+The arguments are uniform on a sufficiently small closed neighborhood of
+a positive expert with a simple positive top eigenvalue within
+\cref{ass:experiment}. Choose the leading eigenvector analytically there
+by the implicit function theorem for a normalized simple eigenpair.
+A reversal of orientation leaves the distribution of the loss unchanged.
+
+\subsection{The Limiting Covariance of the Streaming Reward}
+\label[appendix]{app:online-covariance}
+
+Write $T=T_\theta$ and use the matrices and noises in
+\eqref{eq:online-mean} and \eqref{eq:online-linear}. Define
+\begin{equation}
+\begin{aligned}
+ g(x)&=[I\ \ B_P]\mathsf C^{-1}
+             \big(\zeta(x)+K_*\mathsf A^{-1}\xi(x)\big),
+ &U_g&=\sum_{j\ge0}T^jg,\\
+ D_g(X_0,X_1)&=U_g(X_1)-TU_g(X_0),
+ &\Sigma_R&=\E_{\rho_\theta}[D_g(X_0,X_1)D_g(X_0,X_1)^\top].
+\end{aligned}
  \label{eq:online-cov}
-\end{align}
-Both contributions use the same trajectory. The covariance thus retains their cross terms. By \eqref{eq:online-pr}--\eqref{eq:online-weights}, for fixed moment order and schedule,
+\end{equation}
+The expectation uses a stationary pair and its successor. The same
+observation drives the two updates, so the covariance includes their
+cross terms. The series is well defined since $g$ is bounded and centered.
+
+\paragraph{Replacing the weights.}
+For any bounded centered vector function $b$ and deterministic matrices
+$M_j$, conditioning on the earlier index in each cross term gives
+\[
+ \E_\theta\left\|\sum_{j<N}M_j b(X_j)\right\|_2^2
+ \lesssim \sum_{0\le i\le j<N}
+ 4^{-\lfloor(j-i)/\tau\rfloor}\|M_i\|\|M_j\|
+ \lesssim\sum_{j<N}\|M_j\|^2 .
+\]
+The first estimate uses $T^{j-i}b(X_i)$ for the conditional mean. The
+second uses $2xy\le x^2+y^2$ and sums the geometric lags. This argument
+works for either allowed initial law. By \cref{lem:stream-average} the
+weight differences in \eqref{eq:online-weights} are bounded with summed
+norm $O(N^{a_s})$. Replacing the two weights by their limits therefore
+costs $O(N^{(a_s-1)/2})$ in normalized $L^2$. From \eqref{eq:online-pr}
+we obtain
 \begin{equation}
  \sqrt N(\widehat R_N-r_\theta)
- =N^{-1/2}\sum_{j<N}g(X_j)+o_{L^2}(1).
+ =N^{-1/2}\sum_{j<N}g(X_j)
+    +O_{L^2}\big(N^{(a_s-1)/2}+N^{1/2-a_f}\big).
  \label{eq:online-infl}
 \end{equation}
-Indeed for bounded centered $b(X_j)$ and deterministic matrices $M_j$, conditioning on the earlier pair in each cross term and summing geometric lags gives
-$\E\|\sum_j M_j b(X_j)\|^2\lesssim\sum_j\|M_j\|^2$.
-Thus replacing the weights costs $O(N^{(b-1)/2})$ in normalized $L^2$, and the remainder costs $O(N^{1/2-a})$.
 
-For completeness, a bounded centered function of the pair chain obeys a central limit theorem under either start. Its sum differs from the sum of Poisson martingale differences by bounded endpoints, as in \eqref{eq:online-pois}. In any scalar projection let $D_j$ denote the differences and $v_j$ their conditional second moments, bounded functions of $X_j$. The same geometric lag bound shows $N^{-1}\sum_j v_j$ converges in $L^2$ to its stationary mean $v$. For fixed real $r$, a conditional Taylor expansion gives
-$\E[\exp(irD_j/\sqrt N+r^2v_j/(2N))\mid X_0,\ldots,X_j]=1+O_r(N^{-3/2})$.
-Partial products have bounded modulus. Telescoping expectations and replacing the variance average by $v$ yields the characteristic function $\exp(-r^2v/2)$ in the limit. This proof works also along converging sequences of tables, by uniform mixing and continuity. It proves the claimed Gaussian limit even if \eqref{eq:online-cov} is singular.
-
-\paragraph{Only the log policy contributes at first order.}
-The top block of $C^{-1}(\zeta+K_* A^{-1}\xi)$ is exactly $\psi$ of \eqref{eq:influence}. Thus $g-\psi$ takes values in $\imop B_P$. Since $H_\theta B_P=0$, both $H_\theta$ and $\ell$ annihilate the potential error. Moreover $\Pi_\theta\psi(X)=0$ and $\psi(X_j)$ is centered conditionally on the current state and past. Its covariance under the stationary law is block diagonal with blocks
+\paragraph{A central limit argument under either start.}
+The sum of $g$ equals the sum of the martingale differences
+$D_g(X_j,X_{j+1})$ plus $U_g(X_0)-U_g(X_N)$. We may extend the trajectory
+by one transition for this identity. Both boundary values are bounded.
+For a scalar projection of these increments let $D_j$ denote the projected
+increment and $v_j=\E_\theta[D_j^2\mid X_0,\ldots,X_j]$. Each $v_j$ is
+the same bounded function evaluated at $X_j$. The preceding lag estimate
+applied to the centered function gives
+$N^{-1}\sum_{j<N}v_j=v+O_{L^2}(N^{-1/2})$, where $v$ is its stationary mean.
+For $r\in\R$ fixed, conditional centering and boundedness give
 \[
- \frac{\lambda^2}{\mu_\theta(s)}
- \left[\diag(1/\theta(\cdot\mid s))-\mathbf 1\mathbf 1^\top\right].
+ \E_\theta\!\left[
+ \exp\left(irD_j/\sqrt N+r^2v_j/(2N)\right)\bigm| X_0,\ldots,X_j\right]
+ =1+O_r(N^{-3/2}).
 \]
-Its range is $\ker\Pi_\theta$, a complement of $\imop B_P$ since $\Pi_\theta B_P=I-\gamma P^\theta$ is invertible. As $\ell(z_1)=b_\theta\omega>0$, this proves $\sigma^2>0$. By \eqref{eq:hessian} and orthogonality of the conditional increments,
+The product of the factors through $j-1$ is measurable under the
+conditioning and has bounded modulus. Telescoping expectations of the
+partial products gives $1+O_r(N^{-1/2})$ for the final expectation.
+Replacing the average variance by $v$ changes this by $O_r(N^{-1/2})$.
+Consequently the characteristic function of the normalized sum tends to
+$\exp(-r^2v/2)$. Applying this argument in every scalar projection gives
+the Gaussian limit with covariance \eqref{eq:online-cov}, including singular
+cases. The same proof works along converging sequences of tables since
+the series for $U_g$ converges uniformly and every finite summand depends
+continuously on the table.
+
+\subsection{Removing Source Shaping from the Statistical Error}
+
+The upper block of $\mathsf C^{-1}(\zeta+K_*\mathsf A^{-1}\xi)$ equals
+$\psi$ in \eqref{eq:influence}. The remaining contribution to $g$ is in
+$\imop B_P$. Both $H_\theta$ and $\ell$ annihilate this space by
+\eqref{eq:hessian}. Thus we may replace $g$ by $\psi$ in the projected
+central limit calculation. In particular $\Pi_\theta\psi(X)=0$ for
+each $X$, and $\psi(X_j)$ has mean zero given $S_j$ and the past. Its
+covariance at stationarity has one block per state,
+\[
+ \Sigma_{\psi,s}=\frac{\lambda^2}{\mu_\theta(s)}
+ \left[\diag(1/\theta(\cdot\mid s))-\mathbf1\mathbf1^\top\right].
+\]
+The null vector of this block is $\theta(\cdot\mid s)$, and the block has
+rank $|\cA|-1$ by equality in weighted Cauchy--Schwarz. Hence the range of
+$\Sigma_\psi$ is $\ker\Pi_\theta$. This subspace complements $\imop B_P$
+because $\Pi_\theta B_P=I-\gamma P^\theta$ is invertible. The functional
+$\ell$ vanishes on the latter space but satisfies
+$\ell(z_1)=b_\theta\omega>0$, so $\ell\Sigma_\psi\ell^\top>0$.
+
+Since $\mathcal L_E\psi=\psi$ for the residual operator in
+\eqref{eq:hessian}, orthogonality of the conditional increments now yields
 \begin{equation}
  \tfrac12\operatorname{tr}(H_\theta\Sigma_R)
  =\tfrac1{2\lambda}\E_{\rho_\theta}\|\psi(X)\|_{d_0^\theta}^2
- = V_\theta,\qquad
- \ell\Sigma_R\ell^\top=\sigma^2,
+ =V_\theta,\qquad
+ \ell\Sigma_R\ell^\top=\sigma^2 .
  \label{eq:online-trace}
 \end{equation}
-where $\ell$ also denotes its row vector. In particular the variance in the decision problem does not require solving a Poisson equation.
+Here $\ell$ also denotes the row representing that functional. To see
+the value of the trace, insert the block variances and use
+$d_0^\theta(s,i)=m_\theta(s)\theta(i\mid s)$. Summing
+$\theta(i\mid s)(1/\theta(i\mid s)-1)$ over $i$ gives $|\cA|-1$.
+This calculation requires no Poisson solve for the decision variance.
 
-\paragraph{Comparison with the half-count estimator.}
-For $X_j$ let $\chi_{si}(X_j)=\mathbf1_{\{S_j=s\}}(\mathbf1_{\{A_j=i\}}-\theta(i\mid s))/\mu_\theta(s)$. By \eqref{eq:online-pois} the empirical table differs from $\rho_\theta$ by $O_{L^p}(\sqrt{p/N})$ for $2\le p\le N$. Row normalization is smooth near $\rho_\theta$. Taylor expansion there gives
+\paragraph{Half-count estimation.}
+Let $\widehat\rho_N=N^{-1}\sum_{j<N}e_{X_j}$ be the observed pair
+frequency, and define
+\[
+ \chi_{si}(X_j)=
+ \frac{\mathbf1_{\{S_j=s\}}(\mathbf1_{\{A_j=i\}}-\theta(i\mid s))}
+      {\mu_\theta(s)}.
+\]
+By \cref{lem:stream-poisson} with weights $I/N$ and constant multiplier,
+$\|\widehat\rho_N-\rho_\theta\|_{L^p}\lesssim\sqrt{p/N}$.
+The map normalizing each row is smooth near $\rho_\theta$ since its row
+sums are bounded below. Applying its derivative to $e_{X_j}-\rho_\theta$
+gives $\chi(X_j)$. In that neighborhood the added half counts perturb
+normalization by $O(N^{-1})$, so Taylor expansion yields
 \begin{equation}
  \widehat\theta-\theta=N^{-1}\sum_{j<N}\chi(X_j)+O_{L^p}(N^{-1})
  \label{eq:online-batch}
 \end{equation}
-for fixed $p$, since half counts cost $O(N^{-1})$. The complement of this neighborhood has probability $O(N^{-k})$ for every fixed $k$ by the same moment bound. In arguments for smooth fitted rewards we may replace the fit there by its population counterpart for analysis, since true losses are uniformly bounded. For $r_{\widehat\theta}$ the differential of $\lambda\log\theta$ applied to $\chi$ is $\psi$ and the remaining differential is source shaping. Hence \eqref{eq:online-trace} holds for the limiting batch covariance as well, even though the full covariances need not agree.
+for each fixed $p$. Indeed the quadratic error uses the frequency estimate
+at $2p$, and the probability of leaving the neighborhood is $O_k(N^{-k})$
+for each fixed $k$ by higher moments. The table and its linearization
+are bounded there as well.
+
+The derivative of $\lambda\log\theta$ maps $\chi$ to $\psi$. The derivative
+of the remaining term $B_P f_{\mathrm{LS},\theta}$ takes values in
+$\imop B_P$. Both maps are smooth in a positive neighborhood by
+\cref{prop:geometry} and the stationary balance equations. Thus
+\eqref{eq:online-trace} also holds for the limiting covariance of the
+half-count LS reward, although its full covariance can differ. For Taylor
+estimates of the fitted reward we may replace it by $r_\theta$ outside
+this neighborhood. The resulting change in expected losses is
+$O_k(N^{-k})$ for any fixed $k$ since all true rewards are uniformly
+bounded and the entropy is bounded. This replacement is used only in
+the proof.
+
+\subsection{From Reward Errors to the Two Losses}
 
 \begin{proof}[Proof of \cref{thm:critical}]
-It remains to transfer this calculation to excess. Let $y$ denote the fitted reward minus $r_\theta$ and $x=\delta Y_\theta u$ a true effective displacement. For either fit, $\|y\|_{L^p}=O(N^{-1/2})$ for each fixed $p$ by the same proof with a sufficiently large fixed offset, or by restarting after a fixed prefix. For the latter, condition on the prefix, whose iterates have deterministic bounds by the Lipschitz updates, and apply the moment argument with shifted offset. Constants may then depend on $p$. The mean is $O(N^{-a})$ for TTSA and $O(N^{-1})$ for the batch fit.
+The reward limit was established in \cref{app:online-covariance}. Set
+$y=\widehat R_N-r_\theta$ for either estimator, using the preceding
+localization for the batch fit, and let $x=\delta Y_\theta u$ with
+$\|u\|_2\le1$. For every fixed $p$ we have
+$\|y\|_{L^p}=O(N^{-1/2})$, where the constant may depend on $p$.
+For the streaming estimator at a fixed offset, a higher moment may
+require a larger initial offset in \cref{lem:stream-remainder}. In that
+case condition on a fixed prefix long enough for the shifted offset to
+meet all the step inequalities. The initial iterates then have deterministic
+bounds by the Lipschitz updates. All Markov sum estimates are uniform over
+the starting state and the discarded prefix has weight $O(N^{-1})$
+in the average. The bias is $O(N^{-a_f})$ for streaming and $O(N^{-1})$
+for the batch fit.
 
-\paragraph{Fixed truth.}
-By the three-point identity in \cref{app:sharp-stat}, the change from LS in the expected loss at $x$ is
+\emph{Step 1. Averaging before choosing the reward.}
+The three-point identity of \cref{lem:cubic-max} gives the following
+expected change in regret relative to LS for each fixed $x$,
 \begin{align}
- &\E\Breg_{F_\delta}(r_\theta,r_\theta+y)
-  -\inner{\E[\nabla F_\delta(r_\theta+y)-\nabla F_\delta(r_\theta)]}{x}
+ &\E_\theta\Breg_{F_\delta}(r_\theta,r_\theta+y)
+  -\inner{\E_\theta[\nabla F_\delta(r_\theta+y)-\nabla F_\delta(r_\theta)]}{x}
  \nonumber\\
- &\qquad=\tfrac12\E[y^\top H_\theta y]
-    +O\big(\E\|y\|^3+|\delta|\E\|y\|^2+|\delta|\|\E y\|\big).
+ &\qquad=\tfrac12\E_\theta[y^\top H_\theta y]
+    +O\big(\E_\theta\|y\|^3+|\delta|\E_\theta\|y\|^2
+                    +|\delta|\|\E_\theta y\|\big).
  \label{eq:online-fixed-taylor}
 \end{align}
-The Taylor estimates hold on a fixed neighborhood. Outside it bounded gradients and the global Hessian bound give the same remainder by enlarging the constant. At $|\delta|\le cN^{-1/3}$, $a>2/3$, the remainder is $o(N^{-1})$ uniformly in $u$. Equations \eqref{eq:online-infl}--\eqref{eq:online-batch} give $N\E[y^\top H_\theta y]/2\to V_\theta$. Taking the maximum over $u$ after this comparison and using \cref{thm:cubic} proves \eqref{eq:fixed-critical}. The same argument holds after adding a deterministic displacement of order $h^2$ to both population and fitted centers. The gradient is then expanded at the displaced center, changing the quadratic term by $O(h^2\E\|y\|^2)$.
+Indeed the first term has Hessian $H_\theta+O(|\delta|)$ at zero and
+bounded third derivatives nearby. In the inner product the gradient
+difference is linear in $y$ up to a quadratic remainder, and
+$\|x\|=O(|\delta|)$. Outside a fixed neighborhood, bounded gradients
+and the global Hessian bound give the same remainder estimates after
+enlarging the constants.
 
-\paragraph{Adaptive truth.}
-We need a remainder that is uniform also when $y$ is larger than $\delta^2$. For small $\delta,y$,
+At $|\delta|\le cN^{-1/3}$, multiplying the remainder by $N$ costs
+$O(N^{-1/2}+N^{-1/3}+N^{2/3-a_f})$ for streaming and
+$O(N^{-1/2}+N^{-1/3})$ for the batch fit. This explains the strict
+condition $a_f>2/3$ for the limiting constant. The fourth moment bound
+ensures uniform integrability of the quadratic term. Hence
+\eqref{eq:online-trace} gives $N\E_\theta[y^\top H_\theta y]/2\to V_\theta$.
+The leading term is independent of $u$ and the error is uniform in $u$.
+Taking the maximum over the ball after averaging and applying
+\cref{thm:cubic} proves \eqref{eq:fixed-critical}.
+
+The same expansion holds after adding a deterministic displacement of
+size $O(h^2)$ to both the population and fitted centers. Expand at the
+displaced center and replace $x$ by its displacement relative to this new
+center. The quadratic coefficient changes by $O(h^2)$ and the inner
+product now uses $\|x_{\rm new}\|=O(|\delta|+h^2)$, still $O(h)$.
+
+\emph{Step 2. Choosing the reward before averaging.}
+For an adaptive choice we need a pointwise expansion valid also when the
+fitted error exceeds $\delta^2$. For small $\delta,y$ we claim
 \begin{equation}
  L_{\theta,\delta}(\Opt_\delta(r_\theta+y))
  =|\delta|\,|\delta^2\beta_D-\ell(y)|
        +O\big(\delta^4+\delta^2\|y\|+\|y\|^2\big).
  \label{eq:online-fold}
 \end{equation}
-Indeed in \eqref{eq:odd-perturbation} the perturbation now has Lipschitz constant $C|\delta|(\delta^2+\|y\|)$ on the ball. Completing the square against the negative quadratic gap in the proof of \cref{lem:cubic-max} costs $O((\delta^2+\|y\|)^2)$ for $\delta\ne0$. The two pole values give the matching lower bound. At zero shift use \cref{lem:curvature} directly. For $\delta=tN^{-1/4}$ the normalized remainder is $O(N^{-1/4})$ in $L^1$, including the exceptional event by higher moments. The scalar central limit theorem and \eqref{eq:online-trace} yield \eqref{eq:folded}. Uniform integrability follows from the second moment bound on $\sqrt N\ell(y)$. Uniformity over compact $t$ follows by the same argument along any converging sequence of $t$.
+For $\delta\ne0$ use \eqref{eq:odd-perturbation}, retaining the Taylor
+error $O(\delta^4+\|y\|^2+\delta^2\|y\|)$ from its derivation.
+The perturbing polynomial has Lipschitz constant at most
+$C|\delta|(\delta^2+\|y\|)$ on the ball. If $r$ denotes distance to the
+nearest pole, completing the square gives
+\[
+ -c_0\delta^2r^2+C|\delta|(\delta^2+\|y\|)r
+ \le C^2(\delta^2+\|y\|)^2/(4c_0).
+\]
+The two poles are feasible, so the larger of their values approximates
+the maximum to this accuracy. Subtracting \eqref{eq:pole-average} together
+with the matching upper bound from \cref{thm:cubic} proves the claim.
+At $\delta=0$ use \cref{lem:curvature} directly.
+
+Take $\delta=tN^{-1/4}$. The error after multiplication by $N^{3/4}$
+is $O(N^{-1/4})$ in $L^1$, uniformly for bounded $t$, using higher moments
+to control the complement of a fixed neighborhood. The leading term is
+$|t|\,|t^2\beta_D-\sqrt N\ell(y)|$. The projected limit
+\eqref{eq:online-trace} gives \eqref{eq:folded}. Bounded second moments
+of $\sqrt N\ell(y)$ imply convergence of expectations. Applying the same
+argument along every converging sequence of $t$ in the compact interval
+gives the stated uniformity.
 \end{proof}
 
-\paragraph{Implementing the local corrections.}
-For a simple eigenvalue orient the eigenvector continuously on a small closed chart about $\theta_0$ inside the regular neighborhood. Use the fitted coefficients there and use zero correction outside it. The probability of leaving the chart at local alternatives is smaller than any inverse polynomial by \eqref{eq:online-batch} and its proof. The product $c_Dz_1$ is smooth and sign invariant. In the fixed game the random perturbation to the deterministic correction is $O_{L^p}(h^2/\sqrt N)$ for fixed $p$. By the three-point identity its expected loss cost is $O((h+N^{-1/2})h^2/\sqrt N+h^4/N)=o(N^{-1})$ at the fixed threshold. In the adaptive game $\sigma>0$ and $J_c$ is continuous and coercive. Its minimizer is unique since each positive-$t$ term is strictly convex and a maximizer at any finite $d$ has $t>0$. Minimizers lie between $0$ and $c^2\beta_D$ in either order, by monotonicity of the expected absolute Gaussian shift outside that interval. Compactness then gives continuous dependence on the coefficients. Changing orientation changes the sign of the minimizer and leaves the correction unchanged. Consequently the fitted adaptive correction differs from the deterministic one by $o_{L^p}(N^{-1/2})$, negligible by \eqref{eq:online-fold}. No independence between estimates is required.
+\subsection{Estimating the Coefficients of the Local Corrections}
+\label[appendix]{app:local-plug}
 
-\clearpage
-\subsection{A scalar normal approximation for realized excess}
+The corrections in \eqref{eq:local-rewards} can use the same observations
+as the LS estimator. Orient the leading eigenvector continuously on a
+small closed chart about $\theta_0$ on which the spectral gap stays
+positive. Use the fitted coefficients inside it and zero correction
+outside. For the local alternatives the probability of leaving this
+chart is $O_k(N^{-k})$ for every fixed $k$ by the argument for
+\eqref{eq:online-batch}.
+
+\paragraph{Fixed truth.}
+The product $c_Dz_1$ is smooth and independent of orientation. Hence the
+error $e$ from replacing the oracle displacement by the fitted displacement
+is $O_{L^p}(h^2/\sqrt N)$ for fixed $p$. Let $r'$ denote the fitted LS
+reward plus the oracle displacement and let $R$ be any effective truth.
+The three-point identity bounds the absolute change of the corresponding
+regret by a constant times
+$\|e\|^2+\|e\|\,\|R-r'\|$. The second factor
+$\|R-r'\|$ has $L^2$ norm $O(h+N^{-1/2})$ on the chart, uniformly over
+truths. By Cauchy--Schwarz the expected cost is consequently
+\[
+ O\big((h+N^{-1/2})h^2/\sqrt N+h^4/N\big)=o(N^{-1})
+ \qquad(h=cN^{-1/3}).
+\]
+
+\paragraph{Adaptive truth.}
+Each positive-$t$ term in \eqref{eq:folded-game} is strictly convex in $d$
+because $\sigma>0$. A maximizer in $t$ at any finite $d$ is positive.
+Applying strict convexity of that active term at an interior point of a
+line segment gives strict convexity of the maximum. The function is also
+coercive by the term $t=c$. Its unique minimizer lies between $0$ and
+$c^2\beta_D$ in either order, by monotonicity of the expected absolute
+Gaussian shift outside this interval. The minimizer depends continuously
+on the coefficients, since a convergent subsequence of bounded minimizers
+must minimize the limiting objective. Reversing orientation changes the
+sign of both $d_*$ and $z_1$, leaving the displacement unchanged. The
+fitted correction therefore differs from the oracle one by
+$o_{L^p}(N^{-1/2})$ for each fixed $p$, by boundedness on the chart and
+consistency. Its contribution in \eqref{eq:online-fold} is
+$o_{L^1}(N^{-3/4})$ at the adaptive scale.
+
+\subsection{A Scalar Normal Approximation for Realized Excess}
 \label[appendix]{app:online-ga}
+
+The preceding weak limit does not give an error bound for confidence
+statements. We obtain one by replacing only the component that survives
+the projection. This avoids any lower bound on the other eigenvalues of
+$\Sigma_R$.
 
 \begin{proof}[Proof of \cref{cor:online-ga}]
 The first block of $L^\Sigma_{j,N}\zeta(X_j)$ vanishes. Let $a_j$ be the row obtained by applying $\ell$ to the first block of $T^\Sigma_{j,N}$ and set $D_j=a_j\xi(X_j)$. Then $\|a_j\|\le C$ and $D_j$ is centered given the history through $S_j$ before action $A_j$. Write $v_j(s)=\E[D_j^2\mid S_j=s]$ and $\bar v_j=\sum_s\mu_\theta(s)v_j(s)$. By \eqref{eq:online-weights} and \eqref{eq:online-trace},
 \[
- \left|N^{-1}\sum_{j<N}\bar v_j-\sigma^2\right|\lesssim N^{b-1}.
+ \left|N^{-1}\sum_{j<N}\bar v_j-\sigma^2\right|\lesssim N^{a_s-1}.
 \]
-We give the scalar martingale comparison explicitly to allow singular covariance in the other coordinates and either start.
+The implicit constant is uniform for the horizon-dependent choice of $a_s$.
+In particular, the Gaussian used for comparison will have variance bounded away from zero.
 
-\paragraph{Gaussian replacement.}
-Let $S'_j=N^{-1/2}\sum_{i<j}D_i$ and take independent $G_j\sim{\cal N}(0,\bar v_j/N)$ independent of the data. Smooth an indicator of a half-line with an independent smooth density supported in $[-\epsilon,\epsilon]$. For the replacement at $j$ convolve this smoothed indicator with the law of $\sum_{i>j}G_i$, obtaining $f_j$. Its derivatives of orders $l=1,2,3$ are bounded by $C_l r_j^{-l/2}$ where $r_j=\epsilon^2+\sum_{i>j}\bar v_i/N$. This follows by differentiating the wider smoothing kernel. Telescope by keeping the actual prefix and Gaussian suffix. Taylor expansion at $S'_j$ cancels the linear terms and bounds the sum of absolute errors by
+\emph{Step 1. Replacing the projected increments by independent Gaussians.}
+Let $S'_j=N^{-1/2}\sum_{i<j}D_i$ and take independent $G_j\sim{\cal N}(0,\bar v_j/N)$ independent of the data. Smooth an indicator of a half-line with an independent smooth density supported in $[-\epsilon,\epsilon]$. For the replacement at $j$ convolve this smoothed indicator with the law of $\sum_{i>j}G_i$, obtaining $f_j$. Its derivatives of orders $l=1,2,3$ are bounded by $C_l r_j^{-l/2}$ where $r_j=\epsilon^2+\sum_{i>j}\bar v_i/N$. Indeed the cumulative distribution of the smoothing noise has $l$th derivative bounded by $C_l\epsilon^{-l}$. The analogous Gaussian bound uses the standard deviation of the suffix in place of $\epsilon$. Differentiate the kernel with larger scale and convolve with the remaining probability measure. The larger scale is at least $\sqrt{r_j/2}$. Telescope by keeping the actual prefix and Gaussian suffix. Taylor expansion at $S'_j$ cancels the linear terms and bounds the sum of absolute errors by
 \begin{equation}
  C\sum_{j<N}\frac{\bar v_j}{N^{3/2}r_j^{3/2}}
  +\frac1{2N}\sum_{j<N}
  \left|\E\big[f_j''(S'_j)(v_j(S_j)-\bar v_j)\big]\right|.
  \label{eq:online-replacement}
 \end{equation}
-Indeed $0\le v_j(s)\le\bar v_j/\min_s\mu_\theta(s)$ and the absolute third moments before scaling are $O(\bar v_j)$ by bounded increments and Gaussian moments.
+In the quadratic terms the two conditional variances differ by $(v_j(S_j)-\bar v_j)/N$. To bound the cubic remainders use $0\le v_j(s)\le\bar v_j/\min_s\mu_\theta(s)$ and
+\[
+ \E|D_j|^3\le\|D_j\|_\infty\E[D_j^2]\lesssim\bar v_j,\qquad
+ \E|\sqrt N G_j|^3\lesssim \bar v_j^{3/2}\lesssim\bar v_j .
+\]
 
+\emph{Step 2. Controlling the random conditional variances.}
 For the second sum telescope $f_j''(S'_j)$ from $f_j''(0)$. The constant term costs $C r_j^{-1}\bar v_j\,4^{-\lfloor j/\tau\rfloor}$ before division by $N$. The increment from $i$ to $i+1$, $i<j$, has size $O(N^{-1/2}r_j^{-3/2})$ and is measurable through $X_i$. The conditional mean of $v_j(S_j)-\bar v_j$ given this history is at most $C\bar v_j\,4^{-\lfloor(j-i)/\tau\rfloor}$ in absolute value. Summing the geometric series reduces \eqref{eq:online-replacement} to
 \[
  O\left(\frac{1}{N\epsilon^2}+
   \frac1{\sqrt N}\sum_{j<N}\frac{\bar v_j/N}{r_j^{3/2}}\right)
  =O\left(\frac{1}{N\epsilon^2}+\frac{1}{\sqrt N\,\epsilon}\right)
 \]
-when $\epsilon\ge N^{-1/2}$. For the last step compare with the integral of $x^{-3/2}$ from $\epsilon^2$ upwards, since adjacent variance levels have bounded ratio. Gaussian anti-concentration removes the smoothing at cost $O(\epsilon)$ by shifting the test threshold by $\pm\epsilon$. Taking $\epsilon=N^{-1/4}$ and comparing Gaussian variances gives Kolmogorov error $O(N^{-1/4}+N^{b-1})$ for $S'_N$ against $\sigma Z$.
+when $\epsilon\ge N^{-1/2}$. For the last step compare with the integral of $x^{-3/2}$ from $\epsilon^2$ upwards, since adjacent variance levels have bounded ratio. For a half-line ending at $u$, the smoothed tests at $u-\epsilon$ and $u+\epsilon$ bound its indicator from below and above. The comparison Gaussian has bounded density uniformly in $N$, so removing the smoothing costs $O(\epsilon)$. Taking $\epsilon=N^{-1/4}$ and comparing Gaussian variances gives Kolmogorov error $O(N^{-1/4}+N^{a_s-1})$ for $S'_N$ against $\sigma Z$.
 
-\paragraph{Transferring the comparison.}
+\emph{Step 3. Passing to the folded loss and the estimated quantile.}
 Use \eqref{eq:online-pr} with $p=\lceil\log N\rceil$ and the schedule in \cref{cor:online-ga}. Except on an event of probability $O(N^{-2})$, by Markov's inequality with a fixed sufficiently large factor,
 \[
  \big|\sqrt N\ell(\widehat R_N-r_\theta)-S'_N\big|
  \lesssim N^{-1/4}\log N,\qquad
  \|\widehat R_N-r_\theta\|\lesssim\sqrt{\log N/N}.
 \]
-The exponent $b$ stays uniformly below one for large $N$ and $N^{b-1}=N^{-1/4}\log N$. The rescaled error in \eqref{eq:online-fold} is $O(N^{-1/4}\log N)$ on the same event. A folded sublevel set is an interval, and for fixed nonzero $t$ the limiting law has bounded density. This proves the Kolmogorov claim. Finally the half-count table is within $O(\sqrt{\log N/N})$ of $\theta$ with the same probability bound by \eqref{eq:online-pois}. Locally the coefficients are smooth and the folded density at the stated quantile is positive. Implicit differentiation of the distribution function thus makes the quantile locally Lipschitz. Sandwiching the random threshold between the two deterministic perturbations proves the coverage claim.
+The exponent $a_s$ stays uniformly below one for large $N$ and $N^{a_s-1}=N^{-1/4}\log N$. The rescaled error in \eqref{eq:online-fold} is $O(N^{-1/4}\log N)$ on the same event. For $u\ge0$ the event $|t|\,|t^2\beta_D-S'_N|\le u$ is the interval test
+$S'_N\in[t^2\beta_D-u/|t|,t^2\beta_D+u/|t|]$. Its probability therefore changes by at most twice the scalar Kolmogorov distance. For fixed nonzero $t$ the limiting folded law has density bounded by $2/(|t|\sigma\sqrt{2\pi})$. This proves the Kolmogorov claim.
+
+Finally the half-count table is within $O(\sqrt{\log N/N})$ of $\theta$ with the same probability bound by \eqref{eq:online-pois}. Locally the coefficients are smooth and the folded density at the stated quantile is positive. Implicit differentiation of the distribution function thus makes the quantile locally Lipschitz. Sandwiching the random threshold between the two deterministic perturbations proves the coverage claim.
 \end{proof}
